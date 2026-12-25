@@ -65,7 +65,7 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
   win: 'Steady lah！这叫实力，不是运气 one hor！',
   lose: 'Paiseh paiseh，coins 不够 lah…你去 win 多几把再来 one！',
   shop: '钱就是要花 one！你看我这个 outfit，very stylo lah！',
-  greet: 'Oi！Góa sī Melvin lah！一天三班，eat 到饱、dance 到爽、gym 到赢，steady bom bibi！',
+  greet: 'Oi！Wóa sī Melvin lah！一天三班，eat 到饱、dance 到爽、gym 到赢，steady bom bibi！',
   eatwin: 'Burp～这一桌 all finished liao，shiok ah！食力值 very power one！',
   dancewin: '看到没有？我的 move 很 power leh，auntie uncle 全部让路 lah！',
   fightwin: '一百下 finished liao！这个 muscle 是 gym 练出来 one，不是吹 hor！',
@@ -80,7 +80,7 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
   click1: 'Oi！poke 我做么？手很痒是不是？',
   click2: 'Wah lau，再戳我，我就当场举铁给你看 liao hor！',
   click3: '不要 poke 我 lah，我这个肉很贵 one，一天吃三碗饭养出来 leh！',
-  introA: 'Oi！Góa sī Melvin lah！',
+  introA: 'Oi！Wóa sī Melvin lah！',
   introB: '新加坡来的，Singlish 一级棒，steady！',
   motto: 'Wā gǎ lī gòn，a small lie can become a big lie in the future，记住没有？',
   traineat: 'Oi，开动 liao！kopitiam 先来一桌，食力值 steady 上！',
@@ -190,6 +190,7 @@ export function playVoice(key: VoiceKey): void {
 export function voiceLineOf(key: VoiceKey): string {
   return VOICE_LINES[key];
 }
+
 
 
 
