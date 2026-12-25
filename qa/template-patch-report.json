@@ -1,30 +1,30 @@
 {
   "patches": [
     {
-      "file": "src/renderer/pet/index.ts",
-      "before": "707a590cefd9a6d32b48e1f66d335d3361182848a2c214e36893f308ca2fcf05",
-      "after": "37788921b18e02cdc6ab4744707368fe99cf76df40489702c4d279d447d2698a",
-      "reason": "桌宠窗口的互动（特训/换行头/面壁/嘲讽）只有气泡没有声音：模板脚本拿不到 IPC，新增 melvin:activity 广播把动作转给模板配音，并在模板接管时取消原反馈气泡。",
-      "verification": "npm run check 全绿；size 复现脚本 work/sizetest3.cjs（setSize 缩不动、setBounds 正常）；dev 冒烟与 e2e 交互恢复通过。"
-    },
-    {
       "file": "src/main.ts",
-      "before": "430e2420793f3a2b1fea9c82d80024f4aed00a66d2b23de2f1d3138e59fad569",
-      "after": "ee07226ebceeb224b2570c9e449835a9c826f10b22bb2ce73acf4b6819529282",
+      "before": "ee07226ebceeb224b2570c9e449835a9c826f10b22bb2ce73acf4b6819529282",
+      "after": "f56c8658a20dabb0af00b4a3abd23e73c22c9eff522ce3a4fc31cc97ae10fac9",
       "reason": "applyPetSettings 用 setSize(size, size, true)：透明无边框不可缩放窗口只能变大不能变小（实测 264→176 不动），桌宠大小切不回去，改为 setBounds 并以脚底为锚点；另加贴边自动隐藏/鼠标扫过探头（屏幕外轮询光标）与从托盘唤回时先解除贴边。",
       "verification": "npm run check 全绿；size 复现脚本 work/sizetest3.cjs（setSize 缩不动、setBounds 正常）；dev 冒烟与 e2e 交互恢复通过。"
     },
     {
+      "file": "src/renderer/pet/index.ts",
+      "before": "37788921b18e02cdc6ab4744707368fe99cf76df40489702c4d279d447d2698a",
+      "after": "d40fa2958727f652b4d9924d9ea590e33e023400ad94a8fe6d8b7ac89bced761",
+      "reason": "桌宠窗口的互动（特训/换行头/面壁/嘲讽）只有气泡没有声音：模板脚本拿不到 IPC，新增 melvin:activity 广播把动作转给模板配音，并在模板接管时取消原反馈气泡。",
+      "verification": "npm run check 全绿；size 复现脚本 work/sizetest3.cjs（setSize 缩不动、setBounds 正常）；dev 冒烟与 e2e 交互恢复通过。"
+    },
+    {
       "file": "package.json",
-      "before": "84227a5cfbe4d4af3e3362ccbb6f7ab3e230fbdf69a0e301ee21f47d054c32aa",
-      "after": "618257053ce4637662207a257f482b0395693a12ba72e3321b8c9b6b4cfd7129",
+      "before": "618257053ce4637662207a257f482b0395693a12ba72e3321b8c9b6b4cfd7129",
+      "after": "aff7aa46450ae4410a14f22a76f4fd5c86631264d573ecae10da582b51f83303",
       "reason": "版本号 1.0.0 → 1.1.0：贴边自动隐藏、无文字、俚语配音属于功能性更新，需要新版本号才能让 Squirrel 干净地装成 app-1.1.0，不必清缓存覆盖安装。",
       "verification": "npm run check 全绿；size 复现脚本 work/sizetest3.cjs（setSize 缩不动、setBounds 正常）；dev 冒烟与 e2e 交互恢复通过。"
     },
     {
       "file": "package-lock.json",
-      "before": "ae3fc7bac29de09fa3917607dc6efa2bbe5f7ee7b343a9e0720404308bb84771",
-      "after": "efcacd13d0eb2a4f52b56c9df0d13e1e6bb8c5850f267f426213d1fdfab1f336",
+      "before": "efcacd13d0eb2a4f52b56c9df0d13e1e6bb8c5850f267f426213d1fdfab1f336",
+      "after": "e9ec489440adea639eefd952e9dc477b193c3c40183ccbd649fcca28850bba8d",
       "reason": "版本号 1.0.0 → 1.1.0：贴边自动隐藏、无文字、俚语配音属于功能性更新，需要新版本号才能让 Squirrel 干净地装成 app-1.1.0，不必清缓存覆盖安装。",
       "verification": "npm run check 全绿；size 复现脚本 work/sizetest3.cjs（setSize 缩不动、setBounds 正常）；dev 冒烟与 e2e 交互恢复通过。"
     }

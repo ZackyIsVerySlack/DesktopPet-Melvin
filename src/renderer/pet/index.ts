@@ -184,8 +184,9 @@ window.petAPI?.events.onStateActivity((activity: StateActivity) => {
   }
   // 桌宠窗口的音频都内联在模板脚本里（index.ts 这层拿不到），所以只广播动作，
   // 模板认出这个动作就自己配音+出字幕，并 cancel 掉这里的气泡，避免字幕和声音两套说法。
+  // kind 也带出去：贴边躲/探头在 spec 里没有对应状态，模板只能靠 kind 认领声音和动画。
   const cancelled = !window.dispatchEvent(new CustomEvent('melvin:activity', {
-    detail: { stateId: activity.stateId ?? '', silent: activity.kind.endsWith(':quiet') },
+    detail: { stateId: activity.stateId ?? '', kind: activity.kind, silent: activity.kind.endsWith(':quiet') },
     cancelable: true,
   }));
   if (!cancelled && activity.feedback) {

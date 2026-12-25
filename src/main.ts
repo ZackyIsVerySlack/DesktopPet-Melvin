@@ -237,7 +237,8 @@ function applyPetSettings(): void {
 // 贴边自动隐藏：停在屏幕边缘时缩到只露一条边，鼠标扫到再探头问一句「做莫？」。
 // 用定时轮询而不是 pointerenter，是因为躲起来时窗口大半在屏幕外，只有露出的十几像素收得到指针事件。
 type EdgeDock = { edge: 'left' | 'right' | 'top'; full: Rect; tucked: Rect; peeked: Rect; out: boolean };
-const EDGE_DOCK_TOUCH_PX = 8;
+// 8px 太苛刻：拖到边缘附近随手一放，差十几个像素就判不成贴边，用户会觉得「有时候不生效」。
+const EDGE_DOCK_TOUCH_PX = 28;
 const EDGE_TUCK_VISIBLE_PX = 16;
 const EDGE_PEEK_VISIBLE_RATIO = 0.55;
 let edgeDock: EdgeDock | undefined;
@@ -261,37 +262,73 @@ function computeEdgeDock(): EdgeDock | undefined {
   const hit = gaps.filter(([, gap]) => gap <= EDGE_DOCK_TOUCH_PX).sort((a, b) => a[1] - b[1])[0];
   if (!hit) return undefined;
   const edge = hit[0];
-  const size = bounds.width;
+  const bounded = petWindow.getBounds();
+  const size = bounded.width;
   const peekVisible = Math.round(size * EDGE_PEEK_VISIBLE_RATIO);
   const tuck = size - EDGE_TUCK_VISIBLE_PX;
   const peek = size - peekVisible;
+  // full 先吸到边缘上：判进来的容差是 28px，不吸的话「躲起来」会留一条黑缝，看着像没贴住。
   if (edge === 'left') {
-    return { edge, full: bounds, tucked: { ...bounds, x: work.x - tuck }, peeked: { ...bounds, x: work.x - peek }, out: false };
+    const full = { ...bounded, x: work.x };
+    return { edge, full, tucked: { ...full, x: work.x - tuck }, peeked: { ...full, x: work.x - peek }, out: false };
   }
   if (edge === 'right') {
     const right = work.x + work.width;
-    return { edge, full: bounds, tucked: { ...bounds, x: right - EDGE_TUCK_VISIBLE_PX }, peeked: { ...bounds, x: right - peekVisible }, out: false };
+    const full = { ...bounded, x: right - size };
+    return { edge, full, tucked: { ...full, x: right - EDGE_TUCK_VISIBLE_PX }, peeked: { ...full, x: right - peekVisible }, out: false };
   }
-  return { edge, full: bounds, tucked: { ...bounds, y: work.y - tuck }, peeked: { ...bounds, y: work.y - peekVisible }, out: false };
+  const full = { ...bounded, y: work.y };
+  return { edge, full, tucked: { ...full, y: work.y - tuck }, peeked: { ...full, y: work.y - peekVisible }, out: false };
+}
+
+let edgeAnim: ReturnType<typeof setInterval> | undefined;
+
+/** 逐帧挪窗口做缓动。setBounds 的 animate 参数在透明无边框窗口上等于没有，只能自己画。 */
+function animateBounds(target: Rect, durationMs: number): void {
+  if (!petWindow || petWindow.isDestroyed()) return;
+  if (edgeAnim) clearInterval(edgeAnim);
+  const from = petWindow.getBounds();
+  if (from.x === target.x && from.y === target.y) return;
+  const started = Date.now();
+  edgeAnim = setInterval(() => {
+    if (!petWindow || petWindow.isDestroyed()) {
+      if (edgeAnim) clearInterval(edgeAnim);
+      edgeAnim = undefined;
+      return;
+    }
+    const t = Math.min(1, (Date.now() - started) / durationMs);
+    const eased = 1 - Math.pow(1 - t, 3);
+    markSelfMove();
+    petWindow.setBounds({
+      x: Math.round(from.x + (target.x - from.x) * eased),
+      y: Math.round(from.y + (target.y - from.y) * eased),
+      width: target.width,
+      height: target.height,
+    }, false);
+    if (t < 1) return;
+    if (edgeAnim) clearInterval(edgeAnim);
+    edgeAnim = undefined;
+    petWindow.setBounds(target, false);
+  }, 16);
 }
 
 function peekFromEdge(): void {
   if (!edgeDock || !petWindow || petWindow.isDestroyed() || edgeDock.out) return;
   edgeDock.out = true;
   edgeInsideAt = Date.now();
-  markSelfMove();
-  petWindow.setBounds(edgeDock.peeked, true);
-  void logger?.write('info', 'edge-peek', { edge: edgeDock.edge, bounds: petWindow.getBounds() });
-  // 探头这一下要出声：stateId 走 spec 里的 peek，声音由桌宠窗口模板按 stateId 认领。
+  // 先出声再挪窗口：模板那边收到 edge-peek 会同时放「叫我做莫？」和弹跳动画。
   sendActivity({ kind: 'edge-peek', stateId: 'peek', durationMs: 2600 });
+  animateBounds(edgeDock.peeked, 320);
+  void logger?.write('info', 'edge-peek', { edge: edgeDock.edge, bounds: edgeDock.peeked });
 }
 
 function tuckToEdge(): void {
   if (!edgeDock || !petWindow || petWindow.isDestroyed() || !edgeDock.out) return;
   edgeDock.out = false;
-  markSelfMove();
-  petWindow.setBounds(edgeDock.tucked, true);
-  void logger?.write('info', 'edge-tuck', { edge: edgeDock.edge });
+  // 躲回去时先喊一句「饿 liǎo，我去 Tapao Mac」，再慢慢滑出去，别一帧消失。
+  sendActivity({ kind: 'edge-dock', durationMs: 700 });
+  animateBounds(edgeDock.tucked, 420);
+  void logger?.write('info', 'edge-tuck', { edge: edgeDock.edge, bounds: edgeDock.tucked });
 }
 
 function watchEdgeDock(): void {
@@ -308,19 +345,29 @@ function watchEdgeDock(): void {
   }, 150);
 }
 
-/** 拖放或改完尺寸后调用：停到边缘就缩回去，离开边缘就恢复正常。 */
-function syncEdgeDock(): void {
+/**
+ * 拖放或改完尺寸后调用：停到边缘就缩回去，离开边缘就恢复正常。
+ * announce 只在用户亲手放过去时为 true，否则开机/改尺寸也会突然喊一句「我去 Tapao Mac」。
+ */
+function syncEdgeDock(announce = false): void {
   if (!petWindow || petWindow.isDestroyed()) return;
   const next = computeEdgeDock();
   edgeDock = next;
   if (!next) return;
-  markSelfMove();
-  petWindow.setBounds(next.tucked, true);
+  // 先吸到边缘（full）再滑出去：这样躲起来的过程是一段可见的位移，不像瞬间跳到屏幕外。
+  if (petWindow.getBounds().x !== next.full.x || petWindow.getBounds().y !== next.full.y) {
+    markSelfMove();
+    petWindow.setBounds(next.full, false);
+  }
+  if (announce) sendActivity({ kind: 'edge-dock', durationMs: 700 });
+  animateBounds(next.tucked, 420);
   void logger?.write('info', 'edge-dock', { edge: next.edge, tucked: next.tucked, peeked: next.peeked });
   watchEdgeDock();
 }
 
 function releaseEdgeDock(): void {
+  // 拖拽/唤回时先掐掉正在播的滑动动画，否则它会把窗口又拽回边缘，跟手抢位置。
+  if (edgeAnim) { clearInterval(edgeAnim); edgeAnim = undefined; }
   if (!edgeDock || !petWindow || petWindow.isDestroyed()) { edgeDock = undefined; return; }
   markSelfMove();
   petWindow.setBounds(edgeDock.full, false);
@@ -753,7 +800,7 @@ function registerIpc(): void {
       const state = stateForTrigger('window:edge-snap');
       sendActivity({ kind: 'edge-snap', stateId: state?.id, durationMs: 900 });
     }
-    syncEdgeDock();
+    syncEdgeDock(true);
   });
   ipcMain.handle('window:show-context-menu', (event) => {
     assertSender(event, ['pet']);

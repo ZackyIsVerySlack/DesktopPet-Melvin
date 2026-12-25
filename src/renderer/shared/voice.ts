@@ -51,14 +51,16 @@ export type VoiceKey =
   | 'slang16'
   | 'slang17'
   | 'slang18'
-  | 'slang19';
+  | 'slang19'
+  | 'tapao'
+  | 'call';
 
 /** 配音对应的字幕；除升级那句固定的「Oi 我 level up 了」，其余都按 Singlish 的嘴法写。 */
 export const VOICE_LINES: Record<VoiceKey, string> = {
   levelup: 'Oi！我 level up liao！',
   levelup2: 'Wah lao，又 up 一级 liao！Steady lah！',
   phase: '换 shift 了 lah！早上 makan，下午 dance，晚上 gym，我 Melvin 不会累 one！',
-  jail: 'Aiyo，被关进小黑屋 liao…先 lepak 一个钟 lah，sian。',
+  jail: 'Aiyo，被关进小黑屋 liao…先 lepak 一个钟 lah，显。',
   out: '出来 liao！养足精神，who wants to try？Come come，不要 shy lah！',
   win: 'Steady lah！这叫实力，不是运气 one hor！',
   lose: 'Paiseh paiseh，coins 不够 lah…你去 win 多几把再来 one！',
@@ -91,22 +93,25 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
   slang1: 'Eh，bo jio ah！出去 chiong 没有叫我 leh！',
   slang2: 'Anything lor，你讲吃什么都行 lah。',
   slang3: 'Wah，this guy guai lan 到不行，难搞 liao。',
-  slang4: 'Wah lau eh！又迟到？我等到 sian liao。',
+  slang4: 'Wah lau eh！又迟到？我等到 显 liao。',
   slang5: 'Oi，几点了？太阳都下山 liao leh。',
   slang6: 'Pai seh pai seh，我来迟 liao，不好意思 ah。',
   slang7: 'Kao pei kao bu 一整天，耳朵都痛 liao。',
   slang8: 'Last warning hor，再 kacau 我就不理你 liao。',
   slang9: 'Eee-yer，这样也敢拿出来，geli 到。',
   slang10: 'GG lah bro，deadline 明天，你还在 Slack。',
-  slang11: 'You xiao ah？这种天气在看电脑？',
+  slang11: '你笑 ah？这种天气在看电脑？',
   slang12: 'Wah steady leh，come I clap for you。',
   slang13: 'Eh，no link leh，你讲这个跟我有什么关系？',
-  slang14: 'Kena pang seh again，一个人吃饭真 sian。',
+  slang14: 'Kena pang seh again，一个人吃饭真 显。',
   slang15: 'Jialat liao，钱包忘记带，怎么 makan？',
-  slang16: 'Sian max，每天同样 pattern，闷到。',
+  slang16: '显 max，每天同样 pattern，闷到。',
   slang17: 'Steady lah bro，这件事包在我身上。',
   slang18: 'Liddat also can ah？你真的很 power。',
   slang19: 'Simi sai？Simi taiji？讲清楚一点 lah！',
+  // 贴边隐藏与唤回各配一句，动作和声音一起走，别让窗口默默滑走。
+  tapao: '饿 liǎo，我去 Tapao Mac。',
+  call: '叫我做莫？',
 };
 
 /** 赢了要跪地求饶、输了要嘲讽——用户明确要求的反常结算演出。 */
@@ -185,4 +190,7 @@ export function playVoice(key: VoiceKey): void {
 export function voiceLineOf(key: VoiceKey): string {
   return VOICE_LINES[key];
 }
+
+
+
 
