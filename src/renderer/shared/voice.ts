@@ -1,0 +1,138 @@
+import { VOICE_DATA } from './voice-data';
+
+export type VoiceKey =
+  | 'levelup'
+  | 'levelup2'
+  | 'phase'
+  | 'jail'
+  | 'out'
+  | 'win'
+  | 'lose'
+  | 'shop'
+  | 'greet'
+  | 'eatwin'
+  | 'dancewin'
+  | 'fightwin'
+  | 'beg'
+  | 'beg2'
+  | 'taunt'
+  | 'taunt2'
+  | 'taunt3'
+  | 'taunt4'
+  | 'taunt5'
+  | 'taunt6'
+  | 'click1'
+  | 'click2'
+  | 'click3'
+  | 'introA'
+  | 'introB'
+  | 'motto'
+  | 'traineat'
+  | 'traindance'
+  | 'traingym'
+  | 'equip';
+
+/** 配音对应的字幕；除升级那句固定的「Oi 我 level up 了」，其余都按 Singlish 的嘴法写。 */
+export const VOICE_LINES: Record<VoiceKey, string> = {
+  levelup: 'Oi！我 level up 了 liao！',
+  levelup2: 'Wah lao，又 up 一级 liao！Steady lah！',
+  phase: '换 shift 了 lah！早上 makan，下午 dance，晚上 gym，我 Melvin 不会累 one！',
+  jail: 'Aiyo，被关进小黑屋 liao…先 lepak 一个钟 lah，sian。',
+  out: '出来 liao！养足精神，who wants to try？Come come，不要 shy lah！',
+  win: 'Steady lah！这叫实力，不是运气 one hor！',
+  lose: 'Paiseh paiseh，coins 不够 lah…你去 win 多几把再来 one！',
+  shop: '钱就是要花 one！你看我这个 outfit，very stylo lah！',
+  greet: 'Oi！我 Melvin lah！一天三班，eat 到饱、dance 到爽、gym 到赢，steady bom bibi！',
+  eatwin: 'Burp～这一桌 all finished liao，shiok ah！食力值 very power one！',
+  dancewin: '看到没有？我的 move 很 power leh，auntie uncle 全部让路 lah！',
+  fightwin: '一百下 finished liao！这个 muscle 是 gym 练出来 one，不是吹 hor！',
+  beg: 'Aiyo aiyo，我认输 lah，我错了 leh，不要打我这个肥仔 hor！',
+  beg2: 'Paiseh paiseh，大佬手下留情 lah，我认输 liao…',
+  taunt: 'Dustbin 在哪里啊？这里有个小垃圾 leh～',
+  taunt2: 'Come and see！This one cannot make it one lah，回家睡觉 better！',
+  taunt3: 'Wah lau，liddat also can lose？你 very suagu leh，blur like sotong！',
+  taunt4: '拿 basket 来 lah，这里有 rubbish 要丢 sia～',
+  taunt5: 'Aiyo yaya papaya，result 一出来就 gostan liao，jialat 到笑！',
+  taunt6: '你看这个，play 到我睡着 liao，really 没眼看 lah！',
+  click1: 'Oi！poke 我做么？手很痒是不是？',
+  click2: 'Wah lau，再戳我，我就当场举铁给你看 liao hor！',
+  click3: '不要 poke 我 lah，我这个肉很贵 one，一天吃三碗饭养出来 leh！',
+  introA: 'Oi！大家好，我是 Melvin lah！',
+  introB: '新加坡来的，Singlish 一级棒，steady！',
+  motto: '老婆讲啊，a small lie can become a big lie in the future，记住没有？',
+  traineat: 'Oi，开动 liao！kopitiam 先来一桌，食力值 steady 上！',
+  traindance: 'Music on！zouk 走起，脚不要停 hor！',
+  traingym: '上铁 liao！一下一下来，不要 cheat one！',
+  equip: '换行头 liao！这个 look 走出去，auntie 都要回头 one！',
+};
+
+/** 赢了要跪地求饶、输了要嘲讽——用户明确要求的反常结算演出。 */
+export const WIN_LINES: VoiceKey[] = ['beg', 'beg2'];
+/** 输了就挨一顿新加坡式嘲讽；pool 越杂越像真人嘴碎，「老婆讲啊」那句也在里面当道德课。 */
+export const LOSE_LINES: VoiceKey[] = ['taunt', 'taunt2', 'taunt3', 'taunt4', 'taunt5', 'taunt6', 'motto'];
+export const CLICK_LINES: VoiceKey[] = ['click1', 'click2', 'click3'];
+/** 三个特训 + 换行头各配一句，按动作区分，别让四种操作听起来一模一样。 */
+export const TRAIN_LINES = {
+  eat: 'traineat',
+  dance: 'traindance',
+  fight: 'traingym',
+  equip: 'equip',
+} as const satisfies Record<string, VoiceKey>;
+
+export function pickLine(pool: readonly VoiceKey[]): VoiceKey {
+  return pool[Math.floor(Math.random() * pool.length)] ?? pool[0]!;
+}
+
+const EXTRA_TAUNTS = [
+  '练着呢，不要 kacau 我，回头一拳给你打飞。',
+  '你瞅啥？再看我把你做成 satay。',
+  '这屋里就我一个高手，剩下全是观众 lah。',
+  '我这肚子不是胖，是内力太足 one。',
+  '一小时涨一点，我这是稳扎稳打 hor。',
+];
+
+let enabled = true;
+let current: HTMLAudioElement | null = null;
+let lastPlayedAt = 0;
+
+export function setVoiceEnabled(value: boolean): void {
+  enabled = value;
+  if (!value && current) {
+    current.pause();
+    current = null;
+  }
+}
+
+export function isVoiceEnabled(): boolean {
+  return enabled;
+}
+
+export function randomTaunt(): string {
+  return EXTRA_TAUNTS[Math.floor(Math.random() * EXTRA_TAUNTS.length)] ?? EXTRA_TAUNTS[0]!;
+}
+
+/** 同一时刻只放一条，新的直接掐掉旧的，避免一小时一次的播报叠成一团。 */
+export function playVoice(key: VoiceKey): void {
+  if (!enabled) return;
+  const source = VOICE_DATA[key];
+  if (!source) return;
+  const now = Date.now();
+  // 600ms 太宽：连点两个按钮时第二下只出动画不出声，用户会当成没配音。只挡同一帧的重复触发。
+  if (current && now - lastPlayedAt < 150) return;
+  try {
+    if (current) current.pause();
+    const audio = new Audio(source);
+    audio.volume = 0.9;
+    current = audio;
+    lastPlayedAt = now;
+    void audio.play().catch(() => {
+      // 没有音频设备或被系统拦下时静默失败，不影响玩法。
+    });
+  } catch {
+    // data URI 解码失败同样不该打断修炼计时。
+  }
+}
+
+export function voiceLineOf(key: VoiceKey): string {
+  return VOICE_LINES[key];
+}

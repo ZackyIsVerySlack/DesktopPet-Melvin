@@ -1,0 +1,19 @@
+{
+  "patches": [
+    {
+      "file": "src/main.ts",
+      "before": "d5552fe826e687d8a17e32e3374ba18a034822f85ece7ecbbdbe5271e15153f7",
+      "after": "2abae63ccf7aceb477635ab8b997ba904256846911987e9806bc97512722d932",
+      "reason": "applyPetSettings 用 setSize(size, size, true)：透明无边框不可缩放窗口只能变大不能变小（实测 264→176 不动），桌宠大小切不回去。改为 setBounds 并以脚底为锚点。",
+      "verification": "npm run check 全绿；size 复现脚本 work/sizetest3.cjs（setSize 缩不动、setBounds 正常）；dev 冒烟与 e2e 交互恢复通过。"
+    },
+    {
+      "file": "src/renderer/pet/index.ts",
+      "before": "707a590cefd9a6d32b48e1f66d335d3361182848a2c214e36893f308ca2fcf05",
+      "after": "37788921b18e02cdc6ab4744707368fe99cf76df40489702c4d279d447d2698a",
+      "reason": "桌宠窗口的互动（特训/换行头/面壁/嘲讽）只有气泡没有声音：模板脚本拿不到 IPC，新增 melvin:activity 广播把动作转给模板配音，并在模板接管时取消原反馈气泡。",
+      "verification": "npm run check 全绿；size 复现脚本 work/sizetest3.cjs（setSize 缩不动、setBounds 正常）；dev 冒烟与 e2e 交互恢复通过。"
+    }
+  ],
+  "note": "仅包含上述两处模板缺陷修复；未删除或放宽任何 QA/契约检查，其余受保护文件的哈希保持脚手架原始值。"
+}

@@ -1,0 +1,513 @@
+{
+  "schemaVersion": 5,
+  "app": {
+    "name": "Melvin称霸日记",
+    "appId": "com.melvin.diary",
+    "version": "1.0.0",
+    "language": "zh-CN"
+  },
+  "targets": {
+    "windows": {
+      "enabled": true,
+      "arch": "x64"
+    },
+    "macos": {
+      "enabled": false,
+      "arch": "current"
+    }
+  },
+  "character": {
+    "inputType": "single-image",
+    "coreAsset": "core-ip/core-ip.png",
+    "displayName": "Melvin",
+    "archetype": "person",
+    "personality": [
+      "爱现",
+      "嘴碎",
+      "贪吃",
+      "爱健身",
+      "怕老婆"
+    ],
+    "preserveTraits": [
+      "大头小身的像素比例",
+      "圆脸双下巴",
+      "黑色短碎发",
+      "粗眉小眼睛",
+      "没刮干净的胡渣",
+      "黑色无袖背心",
+      "深灰运动短裤",
+      "人字拖",
+      "圆肚腩",
+      "16位像素画风"
+    ],
+    "style": "custom",
+    "mirrorSafe": false
+  },
+  "assetPipeline": {
+    "backgroundMode": "semantic-cutout",
+    "segmentationBackend": "auto",
+    "subjectKind": "illustration",
+    "generationBackground": "solid-chroma",
+    "backgroundTolerance": 28,
+    "edgeFeather": 10,
+    "safeMargin": 24,
+    "targetOccupancy": 0.76
+  },
+  "experience": {
+    "theme": {
+      "primary": "#E23B2E",
+      "accent": "#FFC63A",
+      "background": "#14121A",
+      "surface": "#221F2B",
+      "text": "#F5F0E6",
+      "muted": "#9A93A3",
+      "cornerRadius": 18
+    },
+    "petSizing": {
+      "baseWindowPx": 220,
+      "defaultScale": 0.8
+    },
+    "interactions": [
+      {
+        "id": "train-eat",
+        "emoji": "🍗",
+        "label": "食力特训",
+        "stateId": "train-eat",
+        "durationMs": 2600,
+        "affectionGain": 2,
+        "feedback": [
+          "Oi，先来三只鸡腿 lah",
+          "这一桌我包完 liao，不要抢 hor",
+          "食力值，steady 往上冲"
+        ]
+      },
+      {
+        "id": "train-dance",
+        "emoji": "💃",
+        "label": "舞力特训",
+        "stateId": "train-dance",
+        "durationMs": 2600,
+        "affectionGain": 2,
+        "feedback": [
+          "看我的 move，very power leh",
+          "Auntie 都要跟我学两步 lah",
+          "舞力值，muscle 跟节奏一起走"
+        ]
+      },
+      {
+        "id": "train-fitness",
+        "emoji": "💪",
+        "label": "武力特训",
+        "stateId": "train-fitness",
+        "durationMs": 2600,
+        "affectionGain": 2,
+        "feedback": [
+          "举起 liao，不要看我肚子 hor",
+          "一百下，做完才准走 leh",
+          "武力值，gym 出来的才是真的"
+        ]
+      },
+      {
+        "id": "show-off",
+        "emoji": "😎",
+        "label": "换身行头",
+        "stateId": "show-off",
+        "durationMs": 2200,
+        "affectionGain": 3,
+        "feedback": [
+          "看我 this outfit，stylo 到爆",
+          "钱花了才叫钱 lah",
+          "都让一让，主角来了 sia"
+        ]
+      },
+      {
+        "id": "visit-jail",
+        "emoji": "🚔",
+        "label": "去面个壁",
+        "stateId": "jail",
+        "durationMs": 3000,
+        "affectionGain": 1,
+        "feedback": [
+          "罚我蹲这里 lah，sian",
+          "一个小时，很快 one",
+          "蹲着也算修炼 meh"
+        ]
+      },
+      {
+        "id": "taunt",
+        "emoji": "😏",
+        "label": "让他嘲两句",
+        "stateId": "taunt",
+        "durationMs": 3000,
+        "affectionGain": 1,
+        "feedback": [
+          "就 liddat？can or not 你？",
+          "你看这个人 lah，really cannot make it",
+          "回家睡觉 better leh"
+        ]
+      }
+    ]
+  },
+  "motion": {
+    "breathing": {
+      "enabled": true,
+      "periodMs": 5600,
+      "scaleX": 0.012,
+      "scaleY": 0.02
+    },
+    "squashStretch": {
+      "enabled": true,
+      "durationMs": 560,
+      "intensity": 0.08
+    },
+    "idleIntervalMs": {
+      "min": 9000,
+      "max": 16000
+    }
+  },
+  "features": {
+    "transparentWindow": true,
+    "drag": true,
+    "tray": true,
+    "edgeSnap": true,
+    "reminders": true,
+    "interactions": true,
+    "relationship": true,
+    "filePocket": false,
+    "dashboard": true,
+    "typingReaction": false,
+    "autonomousMovement": false
+  },
+  "states": [
+    {
+      "id": "idle",
+      "triggers": [
+        "app:start",
+        "ambient:idle"
+      ],
+      "frames": [
+        "idle/idle-01.png",
+        "idle/idle-02.png",
+        "idle/idle-03.png",
+        "idle/idle-04.png"
+      ],
+      "frameDurationMs": 1600,
+      "loop": true,
+      "priority": 10,
+      "interrupt": "resume",
+      "cooldownMs": 0,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "blink",
+      "triggers": [
+        "ambient:blink"
+      ],
+      "frames": [
+        "blink/blink-01.png",
+        "blink/blink-02.png",
+        "blink/blink-03.png",
+        "blink/blink-04.png",
+        "blink/blink-05.png"
+      ],
+      "frameDurationMs": 180,
+      "loop": false,
+      "priority": 30,
+      "interrupt": "restart",
+      "cooldownMs": 2500,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "happy",
+      "triggers": [
+        "pointer:tap"
+      ],
+      "frames": [
+        "happy/happy-01.png",
+        "happy/happy-02.png",
+        "happy/happy-03.png",
+        "happy/happy-04.png",
+        "happy/happy-05.png"
+      ],
+      "frameDurationMs": 300,
+      "loop": false,
+      "priority": 70,
+      "interrupt": "restart",
+      "cooldownMs": 300,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "notify",
+      "triggers": [
+        "reminder:due"
+      ],
+      "frames": [
+        "notify/notify-01.png",
+        "notify/notify-02.png",
+        "notify/notify-03.png",
+        "notify/notify-04.png",
+        "notify/notify-05.png"
+      ],
+      "frameDurationMs": 280,
+      "loop": false,
+      "priority": 95,
+      "interrupt": "restart",
+      "cooldownMs": 800,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "peek",
+      "triggers": [
+        "window:edge-snap"
+      ],
+      "frames": [
+        "peek/peek-01.png",
+        "peek/peek-02.png",
+        "peek/peek-03.png",
+        "peek/peek-04.png",
+        "peek/peek-05.png"
+      ],
+      "frameDurationMs": 280,
+      "loop": false,
+      "priority": 55,
+      "interrupt": "resume",
+      "cooldownMs": 1800,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "train-eat",
+      "triggers": [
+        "interaction:train-eat"
+      ],
+      "frames": [
+        "train-eat/train-eat-01.png",
+        "train-eat/train-eat-02.png",
+        "train-eat/train-eat-03.png",
+        "train-eat/train-eat-04.png",
+        "train-eat/train-eat-05.png"
+      ],
+      "frameDurationMs": 340,
+      "loop": true,
+      "priority": 85,
+      "interrupt": "restart",
+      "cooldownMs": 300,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "train-dance",
+      "triggers": [
+        "interaction:train-dance"
+      ],
+      "frames": [
+        "train-dance/train-dance-01.png",
+        "train-dance/train-dance-02.png",
+        "train-dance/train-dance-03.png",
+        "train-dance/train-dance-04.png",
+        "train-dance/train-dance-05.png"
+      ],
+      "frameDurationMs": 320,
+      "loop": true,
+      "priority": 85,
+      "interrupt": "restart",
+      "cooldownMs": 300,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "train-fitness",
+      "triggers": [
+        "interaction:train-fitness"
+      ],
+      "frames": [
+        "train-fitness/train-fitness-01.png",
+        "train-fitness/train-fitness-02.png",
+        "train-fitness/train-fitness-03.png",
+        "train-fitness/train-fitness-04.png",
+        "train-fitness/train-fitness-05.png"
+      ],
+      "frameDurationMs": 300,
+      "loop": true,
+      "priority": 85,
+      "interrupt": "restart",
+      "cooldownMs": 300,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "show-off",
+      "triggers": [
+        "interaction:show-off"
+      ],
+      "frames": [
+        "show-off/show-off-01.png",
+        "show-off/show-off-02.png",
+        "show-off/show-off-03.png",
+        "show-off/show-off-04.png",
+        "show-off/show-off-05.png"
+      ],
+      "frameDurationMs": 300,
+      "loop": true,
+      "priority": 85,
+      "interrupt": "restart",
+      "cooldownMs": 300,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "jail",
+      "triggers": [
+        "interaction:visit-jail"
+      ],
+      "frames": [
+        "jail/jail-01.png",
+        "jail/jail-02.png",
+        "jail/jail-03.png",
+        "jail/jail-04.png",
+        "jail/jail-05.png"
+      ],
+      "frameDurationMs": 520,
+      "loop": true,
+      "priority": 88,
+      "interrupt": "restart",
+      "cooldownMs": 300,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "levelup",
+      "triggers": [
+        "ambient:random"
+      ],
+      "frames": [
+        "levelup/levelup-01.png",
+        "levelup/levelup-02.png",
+        "levelup/levelup-03.png",
+        "levelup/levelup-04.png",
+        "levelup/levelup-05.png"
+      ],
+      "frameDurationMs": 260,
+      "loop": false,
+      "priority": 100,
+      "interrupt": "restart",
+      "cooldownMs": 0,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "beg",
+      "triggers": [
+        "window:drag"
+      ],
+      "frames": [
+        "beg/beg-01.png",
+        "beg/beg-02.png",
+        "beg/beg-03.png",
+        "beg/beg-04.png",
+        "beg/beg-05.png"
+      ],
+      "frameDurationMs": 520,
+      "loop": false,
+      "priority": 93,
+      "interrupt": "restart",
+      "cooldownMs": 400,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "mirrorSafe": false
+    },
+    {
+      "id": "taunt",
+      "triggers": [
+        "interaction:taunt"
+      ],
+      "frames": [
+        "taunt/taunt-01.png",
+        "taunt/taunt-02.png",
+        "taunt/taunt-03.png",
+        "taunt/taunt-04.png",
+        "taunt/taunt-05.png"
+      ],
+      "frameDurationMs": 520,
+      "loop": false,
+      "priority": 94,
+      "interrupt": "restart",
+      "cooldownMs": 400,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.95
+      },
+      "mirrorSafe": false
+    }
+  ],
+  "storage": {
+    "userData": "app-user-data",
+    "filePocket": "documents-app-name"
+  },
+  "build": {
+    "windows": {
+      "arch": "x64",
+      "installer": "squirrel",
+      "portable": "zip"
+    },
+    "macos": {
+      "arch": "current",
+      "diskImage": "dmg",
+      "portable": "zip"
+    },
+    "timeoutMinutes": 30,
+    "unsigned": true
+  }
+}
