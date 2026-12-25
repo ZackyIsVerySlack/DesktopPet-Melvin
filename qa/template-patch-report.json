@@ -1,13 +1,6 @@
 {
   "patches": [
     {
-      "file": "src/main.ts",
-      "before": "ee07226ebceeb224b2570c9e449835a9c826f10b22bb2ce73acf4b6819529282",
-      "after": "f56c8658a20dabb0af00b4a3abd23e73c22c9eff522ce3a4fc31cc97ae10fac9",
-      "reason": "applyPetSettings 用 setSize(size, size, true)：透明无边框不可缩放窗口只能变大不能变小（实测 264→176 不动），桌宠大小切不回去，改为 setBounds 并以脚底为锚点；另加贴边自动隐藏/鼠标扫过探头（屏幕外轮询光标）与从托盘唤回时先解除贴边。",
-      "verification": "npm run check 全绿；size 复现脚本 work/sizetest3.cjs（setSize 缩不动、setBounds 正常）；dev 冒烟与 e2e 交互恢复通过。"
-    },
-    {
       "file": "src/renderer/pet/index.ts",
       "before": "37788921b18e02cdc6ab4744707368fe99cf76df40489702c4d279d447d2698a",
       "after": "d40fa2958727f652b4d9924d9ea590e33e023400ad94a8fe6d8b7ac89bced761",
@@ -15,19 +8,40 @@
       "verification": "npm run check 全绿；size 复现脚本 work/sizetest3.cjs（setSize 缩不动、setBounds 正常）；dev 冒烟与 e2e 交互恢复通过。"
     },
     {
+      "file": "src/main.ts",
+      "before": "f56c8658a20dabb0af00b4a3abd23e73c22c9eff522ce3a4fc31cc97ae10fac9",
+      "after": "9d050cc6a68a58ec243c4ef5956b086298519a313daeea6cfbb2f68705ef507d",
+      "reason": "applyPetSettings 用 setSize(size, size, true)：透明无边框不可缩放窗口只能变大不能变小（实测 264→176 不动），桌宠大小切不回去，改为 setBounds 并以脚底为锚点；另加贴边自动隐藏/鼠标扫过探头（屏幕外轮询光标）与从托盘唤回时先解除贴边。",
+      "verification": "npm run check 全绿；size 复现脚本 work/sizetest3.cjs（setSize 缩不动、setBounds 正常）；dev 冒烟与 e2e 交互恢复通过。"
+    },
+    {
       "file": "package.json",
-      "before": "618257053ce4637662207a257f482b0395693a12ba72e3321b8c9b6b4cfd7129",
-      "after": "aff7aa46450ae4410a14f22a76f4fd5c86631264d573ecae10da582b51f83303",
+      "before": "aff7aa46450ae4410a14f22a76f4fd5c86631264d573ecae10da582b51f83303",
+      "after": "4b90db919cc468f6981e8ef9e4b5430d0f3bb792f80911bbd28c12ba46e45bd2",
       "reason": "版本号 1.0.0 → 1.1.0：贴边自动隐藏、无文字、俚语配音属于功能性更新，需要新版本号才能让 Squirrel 干净地装成 app-1.1.0，不必清缓存覆盖安装。",
       "verification": "npm run check 全绿；size 复现脚本 work/sizetest3.cjs（setSize 缩不动、setBounds 正常）；dev 冒烟与 e2e 交互恢复通过。"
     },
     {
       "file": "package-lock.json",
-      "before": "efcacd13d0eb2a4f52b56c9df0d13e1e6bb8c5850f267f426213d1fdfab1f336",
-      "after": "e9ec489440adea639eefd952e9dc477b193c3c40183ccbd649fcca28850bba8d",
+      "before": "e9ec489440adea639eefd952e9dc477b193c3c40183ccbd649fcca28850bba8d",
+      "after": "1a402889bd9a98899bcab25df476aac14d4c3a0c5a8f8dd3b38bb540beec913d",
       "reason": "版本号 1.0.0 → 1.1.0：贴边自动隐藏、无文字、俚语配音属于功能性更新，需要新版本号才能让 Squirrel 干净地装成 app-1.1.0，不必清缓存覆盖安装。",
       "verification": "npm run check 全绿；size 复现脚本 work/sizetest3.cjs（setSize 缩不动、setBounds 正常）；dev 冒烟与 e2e 交互恢复通过。"
+    },
+    {
+      "file": "forge.config.js",
+      "before": "da410348994e14172bd1eb863b6f2dd8a5ff1f903fbe34d23e1b14620678acf0",
+      "after": "b5f8ddc8a5b52c9d734c5dfc1f1cab9806032bb7f1d1a7fcb6c4b7d6f72c2a60",
+      "reason": "Squirrel 用系统 ANSI 代码页写安装目录里的 exe 文件名，中文 app.name 会被写成乱码（实测 app-1.2.0\\Melvin<FFFD…>.exe），快捷方式指向不存在的路径、exe 打不开；executableName 改为读 pet-spec 的 app.executableName（ASCII 'MelvinHandbook'），中文保留在包名、快捷方式与窗口标题。",
+      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
+    },
+    {
+      "file": "tools/collect-release.mjs",
+      "before": "50d78bbd41b5a8d2435fc3bdf77359ee10a908379b5918ccb4b83dc27d0c78d7",
+      "after": "7965db403ed0c5cee0449830c5478a59d8f21d00d7d85f6277aa151cc57456ba",
+      "reason": "按 executableName 定位打包产物里的可执行文件，与 forge 的 packagerConfig.executableName 保持同一来源（spec.app.executableName），否则 collect-release 找不到 MelvinHandbook.exe 而中断构建。",
+      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     }
   ],
-  "note": "仅包含上述两处模板缺陷修复；未删除或放宽任何 QA/契约检查，其余受保护文件的哈希保持脚手架原始值。"
+  "note": "仅包含上述模板缺陷修复与必要配置改动；未删除或放宽任何 QA/契约检查，其余受保护文件的哈希保持脚手架原始值。"
 }

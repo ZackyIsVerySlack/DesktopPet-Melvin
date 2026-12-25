@@ -52,9 +52,12 @@ if (mode === 'package') {
     await execFileAsync('codesign', ['--force', '--deep', '--sign', '-', appBundle]);
     await execFileAsync('codesign', ['--verify', '--deep', '--strict', appBundle]);
   }
+  // 可执行文件名可能与中文展示名不同（Windows 上用 ASCII 才能被 Squirrel 正确安装），
+  // 这里必须跟 forge 的 packagerConfig.executableName 取同一来源。
+  const executableName = spec.app.executableName || spec.app.name;
   const executable = platform === 'win32'
-    ? path.join(destination, `${spec.app.name}.exe`)
-    : path.join(destination, `${spec.app.name}.app`, 'Contents', 'MacOS', spec.app.name);
+    ? path.join(destination, `${executableName}.exe`)
+    : path.join(destination, `${spec.app.name}.app`, 'Contents', 'MacOS', executableName);
   await stat(executable);
   artifacts.push(await hashedRecord(executable, path.relative(release, executable), 'ready-to-run'));
 } else {

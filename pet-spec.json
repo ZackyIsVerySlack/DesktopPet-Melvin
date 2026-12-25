@@ -1,9 +1,10 @@
 {
   "schemaVersion": 5,
   "app": {
-    "name": "Melvin称霸日记",
+    "name": "Melvin修炼手册",
+    "executableName": "MelvinHandbook",
     "appId": "com.melvin.diary",
-    "version": "1.1.3",
+    "version": "1.2.0",
     "language": "zh-CN"
   },
   "targets": {
@@ -511,6 +512,8 @@
     "unsigned": true
   }
 }
+
+
 
 
 

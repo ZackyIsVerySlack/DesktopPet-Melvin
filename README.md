@@ -1,4 +1,4 @@
-# Melvin称霸日记（Melvin Conquer Diary）
+# Melvin修炼手册（Melvin Training Handbook）
 
 新加坡人 Melvin 的桌面宠物：像素立绘（大头、黑背心、深灰短裤、人字拖），普通话带浓重新加坡腔，英文走 Singlish，全部配音来自本人录音克隆。
 
@@ -41,8 +41,8 @@ npm install
 npm run check        # tsc + spec/asset/UI/experience 全套校验
 npm run dev          # 源码模式起桌宠与两个副窗口
 npm run test:dev-smoke
-npm run package:win  # 免安装目录 release/Melvin称霸日记-win32-x64-ready-to-run
-npm run make:win     # NSIS 安装包 release/Melvin称霸日记-1.0.0-x64-Setup.exe
+npm run package:win  # 免安装目录 release/Melvin修炼手册-win32-x64-ready-to-run
+npm run make:win     # NSIS 安装包 release/Melvin修炼手册-1.0.0-x64-Setup.exe
 ```
 
 Windows 产物未签名，首次运行 SmartScreen 会提示「更多信息 → 仍要运行」。
@@ -66,3 +66,4 @@ Windows 产物未签名，首次运行 SmartScreen 会提示「更多信息 → 
 改配音后不要手改 `src/renderer/pet/index.html`，跑第 4 步重新生成。
 
 音色依据本人 27 秒录音做单参考克隆（`../work/ref-melvin-27s.wav`），提示词只要求「照本人音色、音高、口音、语速、语气，不美化、不播音腔」，加任何情绪修饰都会跑味。
+

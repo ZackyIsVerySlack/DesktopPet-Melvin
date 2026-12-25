@@ -9,7 +9,7 @@ interface Entry {
 
 /** UI 文案表：中英成对写在一起，渲染代码里只出现 key，切语言不必到处埋 if。 */
 const STRINGS: Record<string, Entry> = {
-  'app.name': { zh: 'Melvin称霸日记', en: 'Melvin Conquer Diary' },
+  'app.name': { zh: 'Melvin修炼手册', en: 'Melvin Training Handbook' },
   'topbar.coins': { zh: '金币', en: 'Coins' },
   'topbar.close': { zh: '收起小屋', en: 'Hide dashboard' },
 
@@ -150,3 +150,4 @@ export function applyStaticText(root: ParentNode = document): void {
     if (key) node.title = t(key);
   }
 }
+

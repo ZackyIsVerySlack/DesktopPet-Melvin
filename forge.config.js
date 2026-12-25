@@ -47,7 +47,9 @@ module.exports = {
     asar: true,
     appBundleId: spec.app.appId,
     name: spec.app.name,
-    executableName: spec.app.name,
+    // Squirrel 按系统 ANSI 代码页写安装目录里的 exe 名，中文名会变成乱码文件、快捷方式指向不存在的路径，
+    // 所以可执行文件固定用 ASCII（pet-spec 的 app.executableName），中文只留在包名、快捷方式与窗口标题上。
+    executableName: spec.app.executableName || spec.app.name,
     osxSign: false,
     download: process.env.PET_VERIFIED_ELECTRON_CACHE === '1' ? {
       cacheRoot: process.env.PET_ELECTRON_CACHE_ROOT,

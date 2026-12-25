@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, shell, Tray, type IpcMainInvokeEvent } from 'electron';
 import { copyFile, lstat, mkdir, readFile } from 'node:fs/promises';
+import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import specData from '../pet-spec.json';
@@ -43,6 +44,28 @@ const runtimeEvidenceEnabled = !app.isPackaged || process.env.PET_PREVIEW_MODE =
 const e2eMode = process.env.PET_E2E === '1';
 
 if (process.env.PET_E2E_USER_DATA) app.setPath('userData', path.resolve(process.env.PET_E2E_USER_DATA));
+
+// 应用改名叫「Melvin修炼手册」后 userData 目录跟着变，旧目录里的等级和设置得搬过来，
+// 否则老用户一升级就变成全新的一级小号。
+const legacyUserDataName = 'Melvin称霸日记';
+function migrateLegacyUserData(): void {
+  try {
+    const appData = app.getPath('appData');
+    const next = app.getPath('userData');
+    const previous = path.join(appData, legacyUserDataName);
+    if (path.resolve(next) === path.resolve(previous)) return;
+    if (existsSync(path.join(next, 'settings.json'))) return;
+    if (!existsSync(previous)) return;
+    mkdirSync(next, { recursive: true });
+    for (const file of ['settings.json', 'pet-stats.json']) {
+      const from = path.join(previous, file);
+      if (existsSync(from)) copyFileSync(from, path.join(next, file));
+    }
+  } catch {
+    // 迁移失败不该拦着启动，大不了用默认设置。
+  }
+}
+migrateLegacyUserData();
 
 const defaultSettings: Settings = {
   edgeSnap: spec.features.edgeSnap,
