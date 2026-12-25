@@ -218,6 +218,8 @@ function petSize(): number { return Math.round(spec.experience.petSizing.baseWin
 
 function applyPetSettings(): void {
   if (!petWindow || petWindow.isDestroyed()) return;
+  // 尺寸一变，贴边那套 tucked/peeked 坐标就作废了，先散掉再重算。
+  edgeDock = undefined;
   const size = petSize();
   // setSize(size, size, true) 的 animate 在透明无边框窗口上会吞掉缩小（实测 264→176 不动），
   // 只能走 setBounds；顺带以脚底为基准缩放，否则窗口一变小人物会往上跳。
@@ -225,9 +227,104 @@ function applyPetSettings(): void {
   const area = screen.getDisplayMatching(current).workArea;
   const x = Math.min(Math.max(area.x, current.x + Math.round((current.width - size) / 2)), area.x + area.width - size);
   const y = Math.min(Math.max(area.y, current.y + current.height - size), area.y + area.height - size);
+  markSelfMove();
   petWindow.setBounds({ x, y, width: size, height: size });
   petWindow.setAlwaysOnTop(settings.alwaysOnTop);
   petWindow.setIgnoreMouseEvents(settings.clickThrough, { forward: true });
+  syncEdgeDock();
+}
+
+// 贴边自动隐藏：停在屏幕边缘时缩到只露一条边，鼠标扫到再探头问一句「做莫？」。
+// 用定时轮询而不是 pointerenter，是因为躲起来时窗口大半在屏幕外，只有露出的十几像素收得到指针事件。
+type EdgeDock = { edge: 'left' | 'right' | 'top'; full: Rect; tucked: Rect; peeked: Rect; out: boolean };
+const EDGE_DOCK_TOUCH_PX = 8;
+const EDGE_TUCK_VISIBLE_PX = 16;
+const EDGE_PEEK_VISIBLE_RATIO = 0.55;
+let edgeDock: EdgeDock | undefined;
+let edgeDockEnabled = true;
+let edgeWatch: ReturnType<typeof setInterval> | undefined;
+let edgeInsideAt = 0;
+// 自己 setBounds 也会触发 move，靠这个时间窗把手动的搬动和自己搬的区分开，否则会自激。
+let edgeSelfMoveUntil = 0;
+let edgeSyncTimer: ReturnType<typeof setTimeout> | undefined;
+function markSelfMove(): void { edgeSelfMoveUntil = Date.now() + 600; }
+
+function computeEdgeDock(): EdgeDock | undefined {
+  if (!petWindow || petWindow.isDestroyed() || !edgeDockEnabled) return undefined;
+  const bounds = petWindow.getBounds();
+  const work = screen.getDisplayMatching(bounds).workArea;
+  const gaps: Array<[EdgeDock['edge'], number]> = [
+    ['left', Math.abs(bounds.x - work.x)],
+    ['right', Math.abs(work.x + work.width - (bounds.x + bounds.width))],
+    ['top', Math.abs(bounds.y - work.y)],
+  ];
+  const hit = gaps.filter(([, gap]) => gap <= EDGE_DOCK_TOUCH_PX).sort((a, b) => a[1] - b[1])[0];
+  if (!hit) return undefined;
+  const edge = hit[0];
+  const size = bounds.width;
+  const peekVisible = Math.round(size * EDGE_PEEK_VISIBLE_RATIO);
+  const tuck = size - EDGE_TUCK_VISIBLE_PX;
+  const peek = size - peekVisible;
+  if (edge === 'left') {
+    return { edge, full: bounds, tucked: { ...bounds, x: work.x - tuck }, peeked: { ...bounds, x: work.x - peek }, out: false };
+  }
+  if (edge === 'right') {
+    const right = work.x + work.width;
+    return { edge, full: bounds, tucked: { ...bounds, x: right - EDGE_TUCK_VISIBLE_PX }, peeked: { ...bounds, x: right - peekVisible }, out: false };
+  }
+  return { edge, full: bounds, tucked: { ...bounds, y: work.y - tuck }, peeked: { ...bounds, y: work.y - peekVisible }, out: false };
+}
+
+function peekFromEdge(): void {
+  if (!edgeDock || !petWindow || petWindow.isDestroyed() || edgeDock.out) return;
+  edgeDock.out = true;
+  edgeInsideAt = Date.now();
+  markSelfMove();
+  petWindow.setBounds(edgeDock.peeked, true);
+  void logger?.write('info', 'edge-peek', { edge: edgeDock.edge, bounds: petWindow.getBounds() });
+  // 探头这一下要出声：stateId 走 spec 里的 peek，声音由桌宠窗口模板按 stateId 认领。
+  sendActivity({ kind: 'edge-peek', stateId: 'peek', durationMs: 2600 });
+}
+
+function tuckToEdge(): void {
+  if (!edgeDock || !petWindow || petWindow.isDestroyed() || !edgeDock.out) return;
+  edgeDock.out = false;
+  markSelfMove();
+  petWindow.setBounds(edgeDock.tucked, true);
+  void logger?.write('info', 'edge-tuck', { edge: edgeDock.edge });
+}
+
+function watchEdgeDock(): void {
+  if (edgeWatch) return;
+  edgeWatch = setInterval(() => {
+    if (!edgeDock || !petWindow || petWindow.isDestroyed()) return;
+    const cursor = screen.getCursorScreenPoint();
+    const bounds = petWindow.getBounds();
+    const inside = cursor.x >= bounds.x && cursor.x <= bounds.x + bounds.width
+      && cursor.y >= bounds.y && cursor.y <= bounds.y + bounds.height;
+    if (inside) edgeInsideAt = Date.now();
+    if (!edgeDock.out && inside) peekFromEdge();
+    else if (edgeDock.out && Date.now() - edgeInsideAt > 900) tuckToEdge();
+  }, 150);
+}
+
+/** 拖放或改完尺寸后调用：停到边缘就缩回去，离开边缘就恢复正常。 */
+function syncEdgeDock(): void {
+  if (!petWindow || petWindow.isDestroyed()) return;
+  const next = computeEdgeDock();
+  edgeDock = next;
+  if (!next) return;
+  markSelfMove();
+  petWindow.setBounds(next.tucked, true);
+  void logger?.write('info', 'edge-dock', { edge: next.edge, tucked: next.tucked, peeked: next.peeked });
+  watchEdgeDock();
+}
+
+function releaseEdgeDock(): void {
+  if (!edgeDock || !petWindow || petWindow.isDestroyed()) { edgeDock = undefined; return; }
+  markSelfMove();
+  petWindow.setBounds(edgeDock.full, false);
+  edgeDock = undefined;
 }
 
 function positionAbovePet(window: BrowserWindow): void {
@@ -256,6 +353,26 @@ function createWindows(): void {
     opacity: e2eMode ? 0 : 1,
   }, 'pet', PET_WINDOW_PRELOAD_WEBPACK_ENTRY);
   void petWindow.loadURL(PET_WINDOW_WEBPACK_ENTRY);
+  // 拖放到边缘要收起；用 'move' 加防抖而不是只在拖拽结束时判断，系统的窗口移动也算一次。
+  petWindow.on('move', () => {
+    if (dragSession || Date.now() < edgeSelfMoveUntil || !petWindow?.isVisible()) return;
+    if (edgeSyncTimer) clearTimeout(edgeSyncTimer);
+    edgeSyncTimer = setTimeout(() => {
+      if (!petWindow || petWindow.isDestroyed() || dragSession || Date.now() < edgeSelfMoveUntil) return;
+      const bounds = petWindow.getBounds();
+      if (edgeDock) {
+        // 自己摆的 tucked/peeked 也算一次 move，认出来就放过；认不出来说明是用户把它挪走了。
+        const same = (rect: Rect): boolean => rect.x === bounds.x && rect.y === bounds.y;
+        if (same(edgeDock.tucked) || same(edgeDock.peeked)) return;
+        void logger?.write('info', 'edge-undock', { bounds });
+        edgeDock = undefined;
+        // 被挪走之后可能又贴在另一条边上，再判一次，否则会卡在「整只贴在边缘却不隐藏」。
+        syncEdgeDock();
+        return;
+      }
+      syncEdgeDock();
+    }, 450);
+  });
   petWindow.once('ready-to-show', () => {
     applyPetSettings();
     petWindow?.center();
@@ -359,6 +476,14 @@ async function triggerInteraction(id: string, silent = false): Promise<Interacti
   return result;
 }
 
+/** 从托盘/二开实例叫回桌宠时，别让他还缩在屏幕边上。 */
+function showPet(): void {
+  if (!petWindow || petWindow.isDestroyed()) return;
+  releaseEdgeDock();
+  if (e2eMode) petWindow.showInactive();
+  else petWindow.show();
+}
+
 function showReminderComposer(): void {
   if (!spec.features.reminders || !reminderWindow) return;
   positionAbovePet(reminderWindow);
@@ -393,6 +518,14 @@ function buildPetMenu(): Electron.MenuItemConstructorOptions[] {
   if (spec.features.dashboard) items.push({ label: `🏠 ${spec.character.displayName}的小屋`, click: showDashboard });
   if (spec.features.filePocket) items.push({ label: '📁 打开文件口袋', click: () => void openPocket() });
   items.push({ type: 'separator' });
+  items.push({
+    label: edgeDockEnabled ? '🫥 贴边自动隐藏：开' : '🫥 贴边自动隐藏：关',
+    click: () => {
+      edgeDockEnabled = !edgeDockEnabled;
+      if (edgeDockEnabled) syncEdgeDock();
+      else releaseEdgeDock();
+    },
+  });
   items.push({ label: settings.clickThrough ? '🖱️ 关闭鼠标穿透' : '🖱️ 开启鼠标穿透', click: () => void saveSettings({ ...settings, clickThrough: !settings.clickThrough }) });
   items.push({ label: '🙈 隐藏桌宠', click: () => petWindow?.hide() });
   return items;
@@ -406,13 +539,13 @@ function createTray(): void {
   tray = new Tray(trayImage.resize({ width: 32, height: 32, quality: 'best' }));
   tray.setToolTip(spec.app.name);
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: `🐾 显示${spec.character.displayName}`, click: () => petWindow?.show() },
+    { label: `🐾 显示${spec.character.displayName}`, click: () => showPet() },
     { label: `🏠 ${spec.character.displayName}的小屋`, click: showDashboard },
     { label: settings.clickThrough ? '🖱️ 关闭鼠标穿透' : '🖱️ 开启鼠标穿透', click: () => void saveSettings({ ...settings, clickThrough: !settings.clickThrough }) },
     { type: 'separator' },
     { label: '🚪 退出', click: () => { isQuitting = true; app.quit(); } },
   ]));
-  tray.on('click', () => petWindow?.isVisible() ? petWindow.hide() : petWindow?.show());
+  tray.on('click', () => petWindow?.isVisible() ? petWindow.hide() : showPet());
 }
 
 async function saveSettings(next: Settings): Promise<Settings> {
@@ -427,7 +560,7 @@ async function saveSettings(next: Settings): Promise<Settings> {
 function createTrayMenuRefresh(): void {
   if (!tray) return;
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: `🐾 显示${spec.character.displayName}`, click: () => petWindow?.show() },
+    { label: `🐾 显示${spec.character.displayName}`, click: () => showPet() },
     { label: `🏠 ${spec.character.displayName}的小屋`, click: showDashboard },
     { label: settings.clickThrough ? '🖱️ 关闭鼠标穿透' : '🖱️ 开启鼠标穿透', click: () => void saveSettings({ ...settings, clickThrough: !settings.clickThrough }) },
     { type: 'separator' },
@@ -600,6 +733,8 @@ function registerIpc(): void {
   ipcMain.handle('window:drag-begin', (event) => {
     assertSender(event, ['pet']);
     if (!petWindow || !spec.features.drag) return;
+    // 从贴边隐藏里拖出来，先把窗口整个拉回屏内，否则拖的是半截身子。
+    releaseEdgeDock();
     dragSession = { bounds: petWindow.getBounds(), cursor: screen.getCursorScreenPoint() };
   });
   ipcMain.handle('window:drag-update', (event) => {
@@ -618,6 +753,7 @@ function registerIpc(): void {
       const state = stateForTrigger('window:edge-snap');
       sendActivity({ kind: 'edge-snap', stateId: state?.id, durationMs: 900 });
     }
+    syncEdgeDock();
   });
   ipcMain.handle('window:show-context-menu', (event) => {
     assertSender(event, ['pet']);
@@ -649,11 +785,7 @@ async function initialize(): Promise<void> {
 if (hasSingleInstanceLock) {
   app.on('second-instance', () => {
     if (!petWindow || petWindow.isDestroyed()) return;
-    if (e2eMode) petWindow.showInactive();
-    else {
-      petWindow.show();
-      petWindow.focus();
-    }
+    showPet();
   });
   app.whenReady().then(() => {
     if (e2eMode) app.dock?.hide();

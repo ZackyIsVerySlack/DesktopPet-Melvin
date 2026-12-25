@@ -3,7 +3,7 @@
   "app": {
     "name": "Melvin称霸日记",
     "appId": "com.melvin.diary",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "language": "zh-CN"
   },
   "targets": {
@@ -511,3 +511,4 @@
     "unsigned": true
   }
 }
+

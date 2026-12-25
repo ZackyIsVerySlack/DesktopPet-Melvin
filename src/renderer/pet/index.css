@@ -58,26 +58,9 @@ html, body {
   100% { transform: scale(1, 1); }
 }
 
+/* 用户要求桌宠窗口只出声、不显示文字：气泡整块隐藏，要读字幕去小屋看。 */
 #feedback-bubble {
-  position: absolute;
-  top: 10%;
-  left: 50%;
-  transform: translateX(-50%);
-  background: white;
-  padding: 8px 16px;
-  border-radius: 16px;
-  font-size: 14px;
-  color: #333;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  opacity: 0;
-  transition: opacity 0.3s ease, transform 0.3s ease;
-  pointer-events: none;
-  white-space: nowrap;
-}
-
-#feedback-bubble.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(-10px);
+  display: none !important;
 }
 
 /* 出场自我介绍：帧序列锁在 index.ts 里，拿不到 show-off 的哈希文件名，

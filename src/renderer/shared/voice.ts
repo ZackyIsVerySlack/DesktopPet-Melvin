@@ -30,7 +30,28 @@ export type VoiceKey =
   | 'traineat'
   | 'traindance'
   | 'traingym'
-  | 'equip';
+  | 'equip'
+  | 'peek1'
+  | 'peek2'
+  | 'slang1'
+  | 'slang2'
+  | 'slang3'
+  | 'slang4'
+  | 'slang5'
+  | 'slang6'
+  | 'slang7'
+  | 'slang8'
+  | 'slang9'
+  | 'slang10'
+  | 'slang11'
+  | 'slang12'
+  | 'slang13'
+  | 'slang14'
+  | 'slang15'
+  | 'slang16'
+  | 'slang17'
+  | 'slang18'
+  | 'slang19';
 
 /** 配音对应的字幕；除升级那句固定的「Oi 我 level up 了」，其余都按 Singlish 的嘴法写。 */
 export const VOICE_LINES: Record<VoiceKey, string> = {
@@ -64,13 +85,40 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
   traindance: 'Music on！zouk 走起，脚不要停 hor！',
   traingym: '上铁 liao！一下一下来，不要 cheat one！',
   equip: '换行头 liao！这个 look 走出去，auntie 都要回头 one！',
+  peek1: '做莫？',
+  peek2: 'simi sai！',
+  // 新加坡本地俚语（xinjiapo.news 那篇 Singlish 指南），戳一下随机蹦一句，声音是真人录音克隆。
+  slang1: 'Eh，bo jio ah！出去 chiong 没有叫我 leh！',
+  slang2: 'Anything lor，你讲吃什么都行 lah。',
+  slang3: 'Wah，this guy guai lan 到不行，难搞 liao。',
+  slang4: 'Wah lau eh！又迟到？我等到 sian liao。',
+  slang5: 'Oi，几点了？太阳都下山 liao leh。',
+  slang6: 'Pai seh pai seh，我来迟 liao，不好意思 ah。',
+  slang7: 'Kao pei kao bu 一整天，耳朵都痛 liao。',
+  slang8: 'Last warning hor，再 kacau 我就不理你 liao。',
+  slang9: 'Eee-yer，这样也敢拿出来，geli 到。',
+  slang10: 'GG lah bro，deadline 明天，你还没 start。',
+  slang11: 'You siao ah？这种天气去跑步？',
+  slang12: 'Wah steady leh，come I clap for you。',
+  slang13: 'Eh，no link leh，你讲这个跟我有什么关系？',
+  slang14: 'Kena pang seh again，一个人吃饭真 sian。',
+  slang15: 'Jialat liao，钱包忘记带，怎么 makan？',
+  slang16: 'Sian max，每天同样 pattern，闷到。',
+  slang17: 'Steady lah bro，这件事包在我身上。',
+  slang18: 'Liddat also can ah？你真的很 power。',
+  slang19: 'Simi sai？Simi taiji？讲清楚一点 lah！',
 };
 
 /** 赢了要跪地求饶、输了要嘲讽——用户明确要求的反常结算演出。 */
 export const WIN_LINES: VoiceKey[] = ['beg', 'beg2'];
 /** 输了就挨一顿新加坡式嘲讽；pool 越杂越像真人嘴碎，「老婆讲啊」那句也在里面当道德课。 */
 export const LOSE_LINES: VoiceKey[] = ['taunt', 'taunt2', 'taunt3', 'taunt4', 'taunt5', 'taunt6', 'motto'];
-export const CLICK_LINES: VoiceKey[] = ['click1', 'click2', 'click3'];
+/** 戳一下就随机来一句：三条被戳的抱怨排前面，后面跟一串俚语，听着像真人嘴碎。 */
+export const CLICK_LINES: VoiceKey[] = [
+  'click1', 'click2', 'click3',
+  'slang1', 'slang2', 'slang3', 'slang4', 'slang5', 'slang6', 'slang7', 'slang8', 'slang9', 'slang10',
+  'slang11', 'slang12', 'slang13', 'slang14', 'slang15', 'slang16', 'slang17', 'slang18', 'slang19',
+];
 /** 三个特训 + 换行头各配一句，按动作区分，别让四种操作听起来一模一样。 */
 export const TRAIN_LINES = {
   eat: 'traineat',
