@@ -55,7 +55,7 @@ export type VoiceKey =
 
 /** 配音对应的字幕；除升级那句固定的「Oi 我 level up 了」，其余都按 Singlish 的嘴法写。 */
 export const VOICE_LINES: Record<VoiceKey, string> = {
-  levelup: 'Oi！我 level up 了 liao！',
+  levelup: 'Oi！我 level up liao！',
   levelup2: 'Wah lao，又 up 一级 liao！Steady lah！',
   phase: '换 shift 了 lah！早上 makan，下午 dance，晚上 gym，我 Melvin 不会累 one！',
   jail: 'Aiyo，被关进小黑屋 liao…先 lepak 一个钟 lah，sian。',
@@ -63,7 +63,7 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
   win: 'Steady lah！这叫实力，不是运气 one hor！',
   lose: 'Paiseh paiseh，coins 不够 lah…你去 win 多几把再来 one！',
   shop: '钱就是要花 one！你看我这个 outfit，very stylo lah！',
-  greet: 'Oi！我 Melvin lah！一天三班，eat 到饱、dance 到爽、gym 到赢，steady bom bibi！',
+  greet: 'Oi！Góa sī Melvin lah！一天三班，eat 到饱、dance 到爽、gym 到赢，steady bom bibi！',
   eatwin: 'Burp～这一桌 all finished liao，shiok ah！食力值 very power one！',
   dancewin: '看到没有？我的 move 很 power leh，auntie uncle 全部让路 lah！',
   fightwin: '一百下 finished liao！这个 muscle 是 gym 练出来 one，不是吹 hor！',
@@ -78,9 +78,9 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
   click1: 'Oi！poke 我做么？手很痒是不是？',
   click2: 'Wah lau，再戳我，我就当场举铁给你看 liao hor！',
   click3: '不要 poke 我 lah，我这个肉很贵 one，一天吃三碗饭养出来 leh！',
-  introA: 'Oi！大家好，我是 Melvin lah！',
+  introA: 'Oi！Góa sī Melvin lah！',
   introB: '新加坡来的，Singlish 一级棒，steady！',
-  motto: 'Wa kah lu kong，a small lie can become a big lie in the future，记住没有？',
+  motto: 'Wā gǎ lī gòn，a small lie can become a big lie in the future，记住没有？',
   traineat: 'Oi，开动 liao！kopitiam 先来一桌，食力值 steady 上！',
   traindance: 'Music on！zouk 走起，脚不要停 hor！',
   traingym: '上铁 liao！一下一下来，不要 cheat one！',
@@ -97,8 +97,8 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
   slang7: 'Kao pei kao bu 一整天，耳朵都痛 liao。',
   slang8: 'Last warning hor，再 kacau 我就不理你 liao。',
   slang9: 'Eee-yer，这样也敢拿出来，geli 到。',
-  slang10: 'GG lah bro，deadline 明天，你还没 start。',
-  slang11: 'You siao ah？这种天气去跑步？',
+  slang10: 'GG lah bro，deadline 明天，你还在 Slack。',
+  slang11: 'You xiao ah？这种天气在看电脑？',
   slang12: 'Wah steady leh，come I clap for you。',
   slang13: 'Eh，no link leh，你讲这个跟我有什么关系？',
   slang14: 'Kena pang seh again，一个人吃饭真 sian。',
@@ -185,3 +185,4 @@ export function playVoice(key: VoiceKey): void {
 export function voiceLineOf(key: VoiceKey): string {
   return VOICE_LINES[key];
 }
+

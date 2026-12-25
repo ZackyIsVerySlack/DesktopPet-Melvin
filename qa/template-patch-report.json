@@ -16,15 +16,15 @@
     },
     {
       "file": "package.json",
-      "before": "9134054e3a8c956b546f3136fa75d14a5a94f4673b6f480101b9db22f207141d",
-      "after": "84227a5cfbe4d4af3e3362ccbb6f7ab3e230fbdf69a0e301ee21f47d054c32aa",
+      "before": "84227a5cfbe4d4af3e3362ccbb6f7ab3e230fbdf69a0e301ee21f47d054c32aa",
+      "after": "618257053ce4637662207a257f482b0395693a12ba72e3321b8c9b6b4cfd7129",
       "reason": "版本号 1.0.0 → 1.1.0：贴边自动隐藏、无文字、俚语配音属于功能性更新，需要新版本号才能让 Squirrel 干净地装成 app-1.1.0，不必清缓存覆盖安装。",
       "verification": "npm run check 全绿；size 复现脚本 work/sizetest3.cjs（setSize 缩不动、setBounds 正常）；dev 冒烟与 e2e 交互恢复通过。"
     },
     {
       "file": "package-lock.json",
-      "before": "1ef68e36091169e5074b0c7003700d00e485f8400ecf4b0a213b16a14acad0fb",
-      "after": "ae3fc7bac29de09fa3917607dc6efa2bbe5f7ee7b343a9e0720404308bb84771",
+      "before": "ae3fc7bac29de09fa3917607dc6efa2bbe5f7ee7b343a9e0720404308bb84771",
+      "after": "efcacd13d0eb2a4f52b56c9df0d13e1e6bb8c5850f267f426213d1fdfab1f336",
       "reason": "版本号 1.0.0 → 1.1.0：贴边自动隐藏、无文字、俚语配音属于功能性更新，需要新版本号才能让 Squirrel 干净地装成 app-1.1.0，不必清缓存覆盖安装。",
       "verification": "npm run check 全绿；size 复现脚本 work/sizetest3.cjs（setSize 缩不动、setBounds 正常）；dev 冒烟与 e2e 交互恢复通过。"
     }
