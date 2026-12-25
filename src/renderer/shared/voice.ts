@@ -80,7 +80,7 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
   click3: '不要 poke 我 lah，我这个肉很贵 one，一天吃三碗饭养出来 leh！',
   introA: 'Oi！大家好，我是 Melvin lah！',
   introB: '新加坡来的，Singlish 一级棒，steady！',
-  motto: '老婆讲啊，a small lie can become a big lie in the future，记住没有？',
+  motto: 'Wa kah lu kong，a small lie can become a big lie in the future，记住没有？',
   traineat: 'Oi，开动 liao！kopitiam 先来一桌，食力值 steady 上！',
   traindance: 'Music on！zouk 走起，脚不要停 hor！',
   traingym: '上铁 liao！一下一下来，不要 cheat one！',
@@ -111,13 +111,14 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
 
 /** 赢了要跪地求饶、输了要嘲讽——用户明确要求的反常结算演出。 */
 export const WIN_LINES: VoiceKey[] = ['beg', 'beg2'];
-/** 输了就挨一顿新加坡式嘲讽；pool 越杂越像真人嘴碎，「老婆讲啊」那句也在里面当道德课。 */
-export const LOSE_LINES: VoiceKey[] = ['taunt', 'taunt2', 'taunt3', 'taunt4', 'taunt5', 'taunt6', 'motto'];
-/** 戳一下就随机来一句：三条被戳的抱怨排前面，后面跟一串俚语，听着像真人嘴碎。 */
+/** 输了就挨一顿新加坡式嘲讽；pool 越杂越像真人嘴碎。 */
+export const LOSE_LINES: VoiceKey[] = ['taunt', 'taunt2', 'taunt3', 'taunt4', 'taunt5', 'taunt6'];
+/** 戳一下就随机来一句：三条被戳的抱怨排前面，后面跟一串俚语和那句「Wa kah lu kong」的说教。 */
 export const CLICK_LINES: VoiceKey[] = [
   'click1', 'click2', 'click3',
   'slang1', 'slang2', 'slang3', 'slang4', 'slang5', 'slang6', 'slang7', 'slang8', 'slang9', 'slang10',
   'slang11', 'slang12', 'slang13', 'slang14', 'slang15', 'slang16', 'slang17', 'slang18', 'slang19',
+  'motto',
 ];
 /** 三个特训 + 换行头各配一句，按动作区分，别让四种操作听起来一模一样。 */
 export const TRAIN_LINES = {
