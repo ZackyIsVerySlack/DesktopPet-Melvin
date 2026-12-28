@@ -117,9 +117,6 @@ export interface Settings {
   petScale: number;
 }
 
-/** 桌宠身上要渲染的时装：槽位 → 时装 id。小屋是唯一编辑入口，主进程落盘后桌宠窗口照着画。 */
-export type Outfit = Record<string, string>;
-
 export interface Reminder {
   id: string;
   text: string;
@@ -176,10 +173,6 @@ export interface PetAPI {
     save: (input: { text: string; dueAt: string }) => Promise<Reminder>;
     remove: (id: string) => Promise<boolean>;
   };
-  wardrobe: {
-    get: () => Promise<Outfit>;
-    update: (outfit: Outfit) => Promise<Outfit>;
-  };
   interactions: {
     list: () => Promise<InteractionSpec[]>;
     trigger: (id: string) => Promise<InteractionResult>;
@@ -210,8 +203,7 @@ export interface PetAPI {
     onReminder: (listener: (reminder: Reminder) => void) => () => void;
     onReminderCompose: (listener: () => void) => () => void;
     onStats: (listener: (stats: PetStats) => void) => () => void;
-    onWardrobe: (listener: (outfit: Outfit) => void) => () => void;
-    onTypingStatus: (listener: (status: TypingStatus) => void) => () => void;
+      onTypingStatus: (listener: (status: TypingStatus) => void) => () => void;
   };
 }
 
@@ -239,17 +231,6 @@ export function assertStringArray(value: unknown): asserts value is string[] {
 export function assertInteractionId(value: unknown): asserts value is string {
   if (typeof value !== 'string' || value.length > 100) {
     throw new TypeError('Invalid interaction id');
-  }
-}
-
-const OUTFIT_SLOTS = new Set(['weapon', 'armor', 'cape', 'helmet', 'shoes']);
-
-/** 只认五个槽位，值必须是看起来像时装 id 的短字符串；脏数据当没穿，不让它进渲染层。 */
-export function assertOutfit(value: unknown): asserts value is Outfit {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Invalid outfit');
-  for (const [slot, id] of Object.entries(value as Record<string, unknown>)) {
-    if (!OUTFIT_SLOTS.has(slot)) throw new TypeError(`Unknown outfit slot: ${slot}`);
-    if (typeof id !== 'string' || id.length === 0 || id.length > 40) throw new TypeError(`Invalid outfit item: ${slot}`);
   }
 }
 
@@ -301,3 +282,4 @@ export function assertRuntimeFailureReport(value: unknown): asserts value is Run
   const obj = value as Record<string, unknown>;
   if (typeof obj.message !== 'string') throw new TypeError('Invalid message');
 }
+

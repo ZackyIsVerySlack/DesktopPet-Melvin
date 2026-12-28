@@ -110,26 +110,6 @@ button {
   -webkit-app-region: no-drag;
 }
 
-.coin-chip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 9px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--gold);
-  background: #1a1722;
-  border: 2px solid #000;
-  box-shadow: inset 0 0 0 1px #4a3f28;
-}
-
-.coin-dot {
-  width: 10px;
-  height: 10px;
-  background: var(--gold);
-  box-shadow: 0 0 8px var(--gold);
-}
-
 .icon-btn {
   width: 26px;
   height: 26px;
@@ -269,34 +249,6 @@ button {
   0%, 100% { transform: translate(-50%, 0); }
   50% { transform: translate(-52%, 0); }
 }
-
-.cos-cape,
-.cos-armor,
-.cos-weapon,
-.cos-helmet,
-.cos-shoes {
-  position: absolute;
-  pointer-events: none;
-  color: var(--gold);
-}
-
-.cos-cape svg,
-.cos-armor svg,
-.cos-weapon svg,
-.cos-helmet svg,
-.cos-shoes svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 14px currentColor);
-}
-
-.cos-cape { z-index: 1; }
-.cos-shoes { z-index: 2; }
-.cos-armor { z-index: 4; }
-.cos-weapon { z-index: 5; }
-.cos-helmet { z-index: 6; }
 
 .bubble {
   position: absolute;
@@ -517,78 +469,6 @@ button {
 
 @keyframes blink {
   50% { background: #ffe089; }
-}
-
-/* ---------- 商城 ---------- */
-
-.shop-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.shop-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 8px;
-  background: #1b1824;
-  border: 2px solid #000;
-  box-shadow: inset 0 0 0 1px #332d40;
-}
-
-.shop-card.owned {
-  box-shadow: inset 0 0 0 1px #4d6b3a;
-}
-
-.shop-card.equipped {
-  box-shadow: inset 0 0 0 2px var(--gold), 0 0 14px rgba(255, 198, 58, 0.28);
-}
-
-.shop-thumb {
-  height: 52px;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(60% 60% at 50% 50%, rgba(255, 198, 58, 0.14), transparent 70%), #141020;
-  border: 1px solid #000;
-}
-
-.shop-thumb svg {
-  height: 40px;
-  width: auto;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 0 5px currentColor);
-}
-
-.shop-name {
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.shop-tag {
-  font-size: 9px;
-  color: var(--muted);
-  line-height: 1.4;
-  min-height: 26px;
-}
-
-.shop-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.shop-price {
-  font-size: 11px;
-  font-weight: 800;
-  color: var(--gold);
-}
-
-.shop-price.lack {
-  color: #8c7a4a;
 }
 
 /* ---------- 按钮 ---------- */
@@ -1155,4 +1035,6 @@ button {
 .toast[hidden] {
   display: none;
 }
+
+
 

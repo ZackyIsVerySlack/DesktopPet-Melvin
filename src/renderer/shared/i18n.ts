@@ -10,7 +10,6 @@ interface Entry {
 /** UI 文案表：中英成对写在一起，渲染代码里只出现 key，切语言不必到处埋 if。 */
 const STRINGS: Record<string, Entry> = {
   'app.name': { zh: 'Melvin修炼手册', en: 'Melvin Training Handbook' },
-  'topbar.coins': { zh: '金币', en: 'Coins' },
   'topbar.close': { zh: '收起小屋', en: 'Hide dashboard' },
 
   'stats.title': { zh: '三项能力', en: 'Three Stats' },
@@ -26,14 +25,6 @@ const STRINGS: Record<string, Entry> = {
   'phase.jailText': { zh: '{stat}归零 · 面壁 {m} 分钟', en: '{stat} at zero · {m} min corner time' },
   'phase.jailed': { zh: '在小黑屋面壁', en: 'Standing in the corner' },
   'phase.jailStage': { zh: '小黑屋 · 面壁房', en: 'Corner Room' },
-
-  'shop.title': { zh: '时装商城', en: 'Outfit Shop' },
-  'shop.hint': { zh: '金币 {n}，赢了游戏才有', en: 'Coins {n} — only wins pay' },
-  'shop.owned': { zh: '已拥有', en: 'Owned' },
-  'shop.price': { zh: '{n} 金币', en: '{n} coins' },
-  'shop.buy': { zh: '买下', en: 'Buy' },
-  'shop.wear': { zh: '穿上', en: 'Wear' },
-  'shop.wearing': { zh: '已穿上', en: 'On' },
 
   'play.title': { zh: '逗他一下', en: 'Poke Him' },
   'play.hint': { zh: '右键桌宠也有', en: 'Also on the pet’s right-click' },
@@ -69,8 +60,6 @@ const STRINGS: Record<string, Entry> = {
   'result.lose': { zh: '你输了 · 他说你是小垃圾', en: 'You lose · he calls you trash' },
   'result.blocked': { zh: '练不了', en: 'Can’t train' },
   'result.score': { zh: '本局得分 {n}', en: 'Score {n}' },
-  'result.coins': { zh: '金币 +{n}', en: 'Coins +{n}' },
-  'result.noCoins': { zh: '金币没动，能力值也没动', en: 'No coins, no stat change' },
   'result.statDown': { zh: '{stat} -1，现在 {n}', en: '{stat} -1, now {n}' },
   'result.retry': { zh: '再练一把，手不要抖 lah', en: 'Go again — steady hands lah' },
   'result.jailed': { zh: '{stat}归零，被关进小黑屋了，面壁一小时后回到 1', en: '{stat} at zero — locked in the corner room, back to 1 in an hour' },
@@ -80,11 +69,6 @@ const STRINGS: Record<string, Entry> = {
   'toast.jailed': { zh: '人在小黑屋，面壁中，练不了', en: 'In the corner room — can’t train' },
   'toast.settingsFail': { zh: '这条设置没生效，稍后再试', en: 'That setting didn’t stick, try again' },
   'toast.phaseShift': { zh: '换班：{label}', en: 'Shift change: {label}' },
-  'toast.short': { zh: '还差 {n} 金币。', en: '{n} coins short.' },
-  'toast.bought': { zh: '拿下「{name}」！', en: 'Got “{name}”!' },
-
-  'bubble.unequipped': { zh: '脱了，轻装上阵。', en: 'Off — travelling light.' },
-  'bubble.poor': { zh: '钱不够？赢了再来，不要在这里 dry 看 lah。', en: 'Not enough coins? Win some first, don’t dry-look here lah.' },
 
   'foot.affection': { zh: '好感 {n}', en: 'Affection {n}' },
   'foot.mood': { zh: '心情 {n}', en: 'Mood {n}' },

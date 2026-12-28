@@ -16,46 +16,47 @@
     },
     {
       "file": "src/main.ts",
-      "before": "9d050cc6a68a58ec243c4ef5956b086298519a313daeea6cfbb2f68705ef507d",
-      "after": "0520fb2b6c872b67497618f1d6b11c0514d0d04e1d26723501ee0ef8b4bf8e96",
+      "before": "0520fb2b6c872b67497618f1d6b11c0514d0d04e1d26723501ee0ef8b4bf8e96",
+      "after": "0727a5ec152196b4e424ed02160f750b5f5e8d3d0a7585abbb274333d61dc14d",
       "reason": "applyPetSettings 用 setSize(size, size, true)：透明无边框不可缩放窗口只能变大不能变小（实测 264→176 不动），桌宠大小切不回去，改为 setBounds 并以脚底为锚点；另加贴边自动隐藏/鼠标扫过探头（屏幕外轮询光标）与从托盘唤回时先解除贴边；改名「Melvin修炼手册」后加 userData 迁移，把旧目录的 settings/stats 搬过来，避免老用户升级清零。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
+      "file": "src/renderer/pet/index.ts",
+      "before": "e6aaec099910880cb4d0477a66542fd316b436d6e4b1a3ac5ecc392f0912fac3",
+      "after": "39afba109c930ddeb542d0288bc88806cefafbae1ee6080280ca44ce704e4e56",
+      "reason": "桌宠窗口的互动（特训/摆造型/面壁/嘲讽）只有气泡没有声音：模板脚本拿不到 IPC，新增 melvin:activity 广播把动作转给模板配音，并在模板接管时取消原反馈气泡。",
+      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
+    },
+    {
       "file": "src/shared/contracts.ts",
-      "before": "efaa21dfd2a6a0207a85001f4cc9434477ecd881cb07a11cca54f1ccfce09252",
-      "after": "83e862dac298f5d72f7df01004acaa6022d37cb728737e0e3f523017aa8c2547",
-      "reason": "PetAPI 加 wardrobe 通道与 outfit 类型：穿戴状态原来只活在小屋的 localStorage 里，桌宠窗口拿不到，商城买的东西永远穿不上桌面那只。",
+      "before": "83e862dac298f5d72f7df01004acaa6022d37cb728737e0e3f523017aa8c2547",
+      "after": "3e35c1631375249226b9621bdc493112b79c76d31bd1454b5063ac2d312daa05",
+      "reason": "PetAPI 一度加过 wardrobe 通道与 outfit 类型（时装系统），1.4.1 按用户要求整块拆掉时装与金币，通道与类型一并移除。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
       "file": "src/preload.ts",
-      "before": "5f644a464ffd4c12666903eef6909569d83c593132dbb75b89e6f06b2f98b06c",
-      "after": "6f42c4cbef11dd1e1a372c8ab43b104c71ee68c50dc520ec68bdd657c70e9f93",
-      "reason": "把 wardrobe:get / wardrobe:update 与 wardrobe:changed 事件暴露给渲染层，桌宠窗口才能读到落盘的穿搭并跟着小屋实时换装。",
-      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
-    },
-    {
-      "file": "src/renderer/pet/index.ts",
-      "before": "4b71ab0652369e38171c8888ae991306b211d757cfc6f81e54fb6c190e490e39",
-      "after": "e6aaec099910880cb4d0477a66542fd316b436d6e4b1a3ac5ecc392f0912fac3",
-      "reason": "桌宠窗口的互动（特训/换行头/面壁/嘲讽）只有气泡没有声音：模板脚本拿不到 IPC，新增 melvin:activity 广播把动作转给模板配音，并在模板接管时取消原反馈气泡。",
+      "before": "6f42c4cbef11dd1e1a372c8ab43b104c71ee68c50dc520ec68bdd657c70e9f93",
+      "after": "c7378730f5ee80ffd141fed5593e6fdab7f53fe588cea66ed7d91f5f95e3d574",
+      "reason": "曾把 wardrobe:get / wardrobe:update 与 wardrobe:changed 暴露给渲染层；1.4.1 拆时装后随之删除，preload 不再暴露穿搭读写。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
       "file": "package.json",
-      "before": "d63a8b69a66f620f6b978e311bc97bb2f70535e243144d42f06cbc4df77e2bbf",
-      "after": "6828296cd67a2be6cf34af0bafc7dfdc35b63a7406794aa6eadd6abc23ad69af",
+      "before": "6828296cd67a2be6cf34af0bafc7dfdc35b63a7406794aa6eadd6abc23ad69af",
+      "after": "4784aa3325d0a7f2c5f363f2048637032ae7807cd58f345a5982bef0a17bc443",
       "reason": "版本号随功能性更新推进（如 1.1.0 贴边/无文字/俚语配音；1.2.0 改名 Melvin修炼手册），需要新版本号才能让 Squirrel 干净地装成 app-<ver>，不必清缓存覆盖安装。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
       "file": "package-lock.json",
-      "before": "7b0eb0ad1e879f5da0cbb5d39368ff9b31bb29858d47d2cd1634e3b77f1f974e",
-      "after": "06c3aa94d4f7d2c03ec168b36d86af743f6539763575dd1a4f438c01a4d44b75",
+      "before": "06c3aa94d4f7d2c03ec168b36d86af743f6539763575dd1a4f438c01a4d44b75",
+      "after": "0a16657f9d642151103b473ce79cb9765d678b9bdb65da1c455db52e4e0036fb",
       "reason": "与 package.json 的版本号同步。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     }
   ],
   "note": "仅包含上述模板缺陷修复与必要配置改动；未删除或放宽任何 QA/契约检查，其余受保护文件的哈希保持脚手架原始值。"
 }
+
