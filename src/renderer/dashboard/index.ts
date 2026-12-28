@@ -282,12 +282,35 @@ function renderPhaseTrack(): void {
 
 /* ---------------- 商城 ---------------- */
 
+// 穿戴状态本来只活在小屋的 localStorage 里，桌面上的那只读不到；每次改动镜像一份到主进程，
+// 由它落 wardrobe.json 并广播，桌宠窗口才能立刻换装、重开也还穿着。
+function syncWardrobe(): void {
+  const outfit: Record<string, string> = {};
+  for (const [slot, id] of Object.entries(engine.snapshot().equipped)) {
+    if (typeof id === 'string') outfit[slot] = id;
+  }
+  window.petAPI?.wardrobe.update(outfit).catch(() => {});
+}
+
+// 清过缓存或换了机器时 localStorage 可能还是空的，但主进程里留着上次穿的那套；
+// 能穿就穿回去，穿不了（这号还没买过）就先留着，免得小屋一开反而把桌面那身衣服扒掉。
+async function adoptRemoteWardrobe(): Promise<void> {
+  if (Object.keys(engine.snapshot().equipped).length > 0) return;
+  const remote = (await window.petAPI?.wardrobe.get().catch(() => undefined)) ?? {};
+  const owned = engine.snapshot().owned;
+  for (const [slot, id] of Object.entries(remote)) {
+    const item = COSMETICS.find((candidate) => candidate.id === id && candidate.slot === slot);
+    if (item && owned.includes(id)) engine.equip(id);
+  }
+}
+
 function buyOrWear(itemId: string): void {
   const item = COSMETICS.find((candidate) => candidate.id === itemId);
   if (!item) return;
   snapshot = engine.snapshot();
   if (snapshot.equipped[item.slot] === item.id) {
     engine.unequip(item.slot);
+    syncWardrobe();
     playVoice('shop');
     say(t('bubble.unequipped'));
     renderAll();
@@ -307,6 +330,7 @@ function buyOrWear(itemId: string): void {
   } else {
     engine.equip(item.id);
   }
+  syncWardrobe();
   playVoice('equip');
   say(VOICE_LINES.equip);
   animate('show-off', 2400);
@@ -669,6 +693,9 @@ async function boot(): Promise<void> {
   renderActions();
   await loadSettings();
   await refreshStats();
+  // 老版本只把穿搭存在 localStorage 里，开一次小屋就补进主进程，桌面那只不用重新买。
+  await adoptRemoteWardrobe();
+  if (Object.keys(engine.snapshot().equipped).length > 0) syncWardrobe();
   renderAll();
   startSpriteLoop();
   window.setInterval(() => {
