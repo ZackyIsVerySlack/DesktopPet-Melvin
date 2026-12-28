@@ -192,6 +192,63 @@ export const COSMETICS: Cosmetic[] = [
       <rect x="13" y="11" width="2" height="1" fill="#58E1FF"/>
     </g></svg>`,
   },
+  {
+    id: 'kopi',
+    name: '咖啡乌大杯',
+    slot: 'weapon',
+    price: 140,
+    tagline: '一杯下肚，通宵也不怕',
+    glow: '#C7A17A',
+    anchor: { x: 61, y: 56, size: 20, rotate: 4 },
+    svg: `<svg viewBox="0 0 16 16" ${PIXEL}><g>
+      <rect x="4" y="5" width="8" height="7" fill="#6B4226"/>
+      <rect x="4" y="4" width="8" height="1" fill="#8B5A34"/>
+      <rect x="5" y="7" width="6" height="1" fill="#C7A17A"/>
+      <rect x="12" y="6" width="2" height="3" fill="#6B4226"/>
+      <rect x="13" y="7" width="1" height="1" fill="#8B5A34"/>
+      <rect x="3" y="12" width="10" height="1" fill="#3F2617"/>
+      <rect x="6" y="2" width="1" height="2" fill="#D9C7B0"/>
+      <rect x="9" y="2" width="1" height="2" fill="#D9C7B0"/>
+    </g></svg>`,
+  },
+  {
+    id: 'vest',
+    name: '工地反光背心',
+    slot: 'armor',
+    price: 150,
+    tagline: '夜班车远远就看得见你',
+    glow: '#FFB03A',
+    anchor: { x: 37, y: 60, size: 24 },
+    svg: `<svg viewBox="0 0 16 16" ${PIXEL}><g>
+      <rect x="5" y="4" width="6" height="9" fill="#F57C1F"/>
+      <rect x="3" y="5" width="2" height="4" fill="#F57C1F"/>
+      <rect x="11" y="5" width="2" height="4" fill="#F57C1F"/>
+      <rect x="5" y="7" width="6" height="1" fill="#FFF3B0"/>
+      <rect x="5" y="10" width="6" height="1" fill="#FFF3B0"/>
+      <rect x="3" y="6" width="2" height="1" fill="#FFF3B0"/>
+      <rect x="11" y="6" width="2" height="1" fill="#FFF3B0"/>
+      <rect x="6" y="4" width="4" height="1" fill="#FFD98A"/>
+      <rect x="6" y="12" width="4" height="1" fill="#C25A10"/>
+    </g></svg>`,
+  },
+  {
+    id: 'poncho',
+    name: '塑料雨衣',
+    slot: 'cape',
+    price: 130,
+    tagline: '下雨天五块钱一件，穿一次就懂',
+    glow: '#BFE9FF',
+    anchor: { x: 32, y: 54, size: 36 },
+    svg: `<svg viewBox="0 0 16 16" ${PIXEL}><g opacity="0.82">
+      <rect x="6" y="2" width="4" height="2" fill="#BFE9FF"/>
+      <rect x="5" y="4" width="6" height="3" fill="#BFE9FF"/>
+      <rect x="3" y="7" width="10" height="4" fill="#BFE9FF"/>
+      <rect x="2" y="11" width="12" height="2" fill="#BFE9FF"/>
+      <rect x="7" y="4" width="2" height="8" fill="#8FD0EA"/>
+      <rect x="4" y="8" width="1" height="2" fill="#FFFFFF" opacity="0.85"/>
+      <rect x="11" y="9" width="1" height="2" fill="#FFFFFF" opacity="0.85"/>
+    </g></svg>`,
+  },
 ];
 
 export function slotOf(itemId: string): Slot | undefined {
@@ -221,6 +278,9 @@ const EN_TEXT: Record<string, { name: string; tagline: string }> = {
   merlion: { name: 'Merlion Head', tagline: 'Sprays water when it talks, aim away from people' },
   helmet: { name: 'Punggol Gold Helmet', tagline: 'Brightest thing on site, safe and loud' },
   slippers: { name: 'Limited Flip-flops', tagline: 'Flip-flop flip-flop, walk with sound effects' },
+  kopi: { name: 'Kopi-O Mug', tagline: 'One cup and the whole night is yours' },
+  vest: { name: 'Site Safety Vest', tagline: 'Night shift can spot you from the next block' },
+  poncho: { name: 'Plastic Raincoat', tagline: 'Five bucks a piece, you only understand after wearing one' },
 };
 
 const SLOT_LABEL_EN: Record<Slot, string> = {

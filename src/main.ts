@@ -4,8 +4,8 @@ import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import specData from '../pet-spec.json';
-import type { InteractionResult, PetSpec, PetStats, Reminder, RuntimeFailureReport, RuntimeReadyReport, Settings, StateActivity, TypingStatus } from './shared/contracts';
-import { assertInteractionId, assertReminderInput, assertRuntimeFailureReport, assertRuntimeReadyReport, assertSettingsPatch, assertStringArray } from './shared/contracts';
+import type { InteractionResult, Outfit, PetSpec, PetStats, Reminder, RuntimeFailureReport, RuntimeReadyReport, Settings, StateActivity, TypingStatus } from './shared/contracts';
+import { assertInteractionId, assertOutfit, assertReminderInput, assertRuntimeFailureReport, assertRuntimeReadyReport, assertSettingsPatch, assertStringArray } from './shared/contracts';
 import { draggedBounds, snapBounds, type Point, type Rect } from './main/drag';
 import { JsonLogger } from './main/logger';
 import { atomicWriteJson, uniqueDestination } from './main/persistence';
@@ -24,6 +24,8 @@ let logger: JsonLogger | undefined;
 let settings: Settings;
 let reminders: Reminder[] = [];
 let stats: PersistedStats;
+// 桌宠身上穿的时装，小屋改一次就落一份 wardrobe.json，重启后桌宠自己照这份画。
+let wardrobe: Outfit = {};
 let sessionStartedAt = Date.now();
 let typingStatus: TypingStatus = { enabled: false, reason: 'not-started' };
 let isQuitting = false;
@@ -773,6 +775,18 @@ function registerIpc(): void {
     await persistReminders();
     return oldLength !== reminders.length;
   });
+  ipcMain.handle('wardrobe:get', (event) => { assertSender(event, ['pet', 'dashboard']); return wardrobe; });
+  ipcMain.handle('wardrobe:update', async (event, outfit: unknown) => {
+    assertSender(event, ['dashboard']);
+    assertOutfit(outfit);
+    wardrobe = outfit;
+    await atomicWriteJson(userFile('wardrobe.json'), wardrobe);
+    // 小屋里换一次行头，桌面上的那只立刻换，不用等重启。
+    for (const win of [petWindow, dashboardWindow]) {
+      if (win && !win.isDestroyed()) win.webContents.send('wardrobe:changed', wardrobe);
+    }
+    return wardrobe;
+  });
   ipcMain.handle('interactions:list', (event) => { assertSender(event, ['pet', 'dashboard']); return spec.experience.interactions; });
   ipcMain.handle('interactions:stats', (event) => { assertSender(event, ['pet', 'dashboard']); normalizeStatsDay(); return publicStats(); });
   ipcMain.handle('interactions:trigger', async (event, id: unknown) => {
@@ -842,6 +856,7 @@ async function initialize(): Promise<void> {
   settings = await readValidatedJson(userFile('settings.json'), defaultSettings, parseSettings);
   reminders = await readValidatedJson(userFile('reminders.json'), [] as Reminder[], parseReminders);
   stats = await readValidatedJson(userFile('pet-stats.json'), defaultStats, parsePersistedStats);
+  wardrobe = await readValidatedJson(userFile('wardrobe.json'), {} as Outfit, (value) => { assertOutfit(value); return value; });
   normalizeStatsDay();
   sessionStartedAt = Date.now();
   registerIpc();
@@ -894,3 +909,5 @@ process.on('unhandledRejection', (reason) => {
   const error = reason instanceof Error ? reason : new Error(String(reason));
   void fatalExit('unhandled-rejection', error, { stack: error.stack });
 });
+
+

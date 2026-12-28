@@ -1,6 +1,8 @@
 import spec from '../../../pet-spec.json';
-import type { PetSpec, StateActivity } from '../../shared/contracts';
+import type { Outfit, PetSpec, StateActivity } from '../../shared/contracts';
 import { exceedsDragThreshold } from '../../main/drag';
+import { COSMETICS } from '../shared/cosmetics';
+import type { Slot } from '../shared/cosmetics';
 import { PetStateMachine } from './state-machine';
 import './index.css';
 
@@ -9,6 +11,8 @@ const petSpec = spec as PetSpec;
 const sprite = document.getElementById('pet-sprite') as HTMLImageElement;
 const container = document.getElementById('pet-container') as HTMLDivElement;
 const feedbackBubble = document.getElementById('feedback-bubble') as HTMLDivElement;
+const gearBack = document.getElementById('gear-back') as HTMLDivElement | null;
+const gearFront = document.getElementById('gear-front') as HTMLDivElement | null;
 
 // Chromium 会默认把 img 当作可拖拽内容；桌宠只允许窗口拖拽。
 container.addEventListener('dragstart', (event) => event.preventDefault());
@@ -43,6 +47,44 @@ if (breathing.enabled) {
   document.documentElement.style.setProperty('--breath-scale-x', `${1 + breathing.scaleX}`);
   document.documentElement.style.setProperty('--breath-scale-y', `${1 + breathing.scaleY}`);
 }
+
+// 时装：锚点按 512 方图里 286px 的立绘高度标（和小屋预览同一套），
+// 桌宠窗口是正方形、img 走 object-fit: contain，所以容器边长就等于立绘边长，按比例换算即可。
+const BEHIND_SLOTS = new Set<Slot>(['cape']);
+const SLOT_STACK: Slot[] = ['cape', 'shoes', 'armor', 'weapon', 'helmet'];
+let currentOutfit: Outfit = {};
+
+function renderGear(): void {
+  if (!gearBack || !gearFront) return;
+  const side = container.clientHeight;
+  const halfWidth = container.clientWidth / 2;
+  gearBack.replaceChildren();
+  gearFront.replaceChildren();
+  for (const slot of SLOT_STACK) {
+    const id = currentOutfit[slot];
+    if (!id) continue;
+    const item = COSMETICS.find((candidate) => candidate.id === id && candidate.slot === slot);
+    if (!item) continue;
+    const node = document.createElement('div');
+    node.className = 'gear-item';
+    node.style.top = `${(item.anchor.y / 100) * side}px`;
+    node.style.left = `${halfWidth + ((item.anchor.x / 100) - 0.5) * side}px`;
+    node.style.width = `${(item.anchor.size / 100) * side}px`;
+    node.style.height = node.style.width;
+    node.style.transform = `rotate(${item.anchor.rotate ?? 0}deg)`;
+    node.style.color = item.glow;
+    node.innerHTML = item.svg;
+    (BEHIND_SLOTS.has(slot) ? gearBack : gearFront).append(node);
+  }
+}
+
+// 呼吸动画挂在 img 上，时装层得自己挂一份同参数的，否则人和配饰一胀一缩会脱位。
+if (breathing.enabled) {
+  gearBack?.classList.add('breathing');
+  gearFront?.classList.add('breathing');
+}
+// 窗口大小会随「大小」设置变，重算而不是按旧像素缩放。
+new ResizeObserver(() => renderGear()).observe(container);
 
 // 挤压回弹
 function playSquash(): void {
@@ -194,6 +236,12 @@ window.petAPI?.events.onStateActivity((activity: StateActivity) => {
   }
 });
 
+// 小屋里换行头 → 主进程落盘并广播 → 桌宠身上的配饰当场换掉。
+window.petAPI?.events.onWardrobe((outfit: Outfit) => {
+  currentOutfit = outfit ?? {};
+  renderGear();
+});
+
 // 初始化
 async function init(): Promise<void> {
   try {
@@ -221,6 +269,10 @@ async function init(): Promise<void> {
     setState('idle');
     scheduleIdleEvents();
     animationFrame = requestAnimationFrame(animate);
+
+    // 开机时先按落盘的衣柜画一遍，免得非要打开小屋才穿上。
+    currentOutfit = (await window.petAPI?.wardrobe.get()) ?? {};
+    renderGear();
 
     // 报告就绪
     await window.petAPI?.runtime.ready({
