@@ -102,7 +102,6 @@ const ACTION_VOICE_MS: Record<string, number> = {
   waving: 3000,
   jumping: 3700,
   failed: 4000,
-  levelup: 3300,
   notify: 3300,
   eat: 6800,
   lift: 7000,
@@ -112,6 +111,7 @@ const ACTION_VOICE_MS: Record<string, number> = {
   jail: 5100,
   beg: 6000,
   peek: 1600,
+  bored: 4200,
 };
 
 function durationFor(stateId: string, fallback: number): number {
@@ -131,15 +131,14 @@ function applyMuted(ids: string[]): void {
   document.documentElement.dataset.muted = ids.join(',');
 }
 
-// 闲着的时候自己找事做：吃两只鸡腿、举几下铁，别的都是小动作。
-// 每个动作都由模板那边配一句专属台词，所以这里不需要再挑声音，只负责喊「我开始做这个了」。
+// 没人搭理 10 分钟之后才自己找事做；在这之前他只会站那儿呼吸/眨眼。
+const AMBIENT_QUIET_BEFORE_MS = 10 * 60_000;
+// 心情低于这个数值才会躺地上喊「好显啊」，平时互动永远轮不到它。
+const MOOD_LOW_THRESHOLD = 20;
+
 const AMBIENT_ACTIONS: Array<{ id: string; durationMs: number }> = [
   { id: 'eat', durationMs: 6800 },
   { id: 'lift', durationMs: 7000 },
-  { id: 'waving', durationMs: 3000 },
-  { id: 'jumping', durationMs: 3700 },
-  { id: 'happy', durationMs: 6200 },
-  { id: 'levelup', durationMs: 3300 },
 ].filter((action) => stateById.has(action.id));
 
 // 戳他时随机挑一个：多数是随便乐一下，偶尔跳两步舞或者开口嘲讽。
@@ -149,7 +148,15 @@ const TAP_ACTIONS: Array<{ id: string; durationMs: number; weight: number }> = [
   { id: 'taunt', durationMs: 6700, weight: 3 },
 ].filter((action) => stateById.has(action.id));
 
-// 眨眼和自己找事做各走各的定时器：以前共用一个调度函数，眨眼每次都会把「待会干点啥」的
+// 自主动作（吃/举铁/跑）一律不出声；只有被戳、屋里的按钮、以及心情太低躺着时才开口。
+let mood = 100;
+let lastInteractedAt = Date.now();
+
+window.petAPI?.events.onStats((stats) => {
+  mood = stats.mood;
+});
+
+// 眨眼和自己找事做各走各的定时器：以前共用一个调度函数，眨眼每次都会把「待会干点啥」
 // 倒计时清零，结果待机动作几乎永远轮不到。
 function scheduleBlink(): void {
   if (blinkTimer) clearTimeout(blinkTimer);
@@ -161,19 +168,29 @@ function scheduleBlink(): void {
 
 function scheduleAmbient(): void {
   if (idleTimer) clearTimeout(idleTimer);
-  const idleMin = petSpec.motion.idleIntervalMs.min;
-  const idleMax = petSpec.motion.idleIntervalMs.max;
   idleTimer = setTimeout(() => {
-    // 一个人待着别只有呼吸：偶尔吃口东西、举两下铁，像 petdex 那些宠物自己找事做。
-    if (stateMachine.currentStateId() === 'idle' && Math.random() < 0.6) {
-      const pool = AMBIENT_ACTIONS.filter((action) => !isMuted(action.id));
-      const action = pool[Math.floor(Math.random() * pool.length)];
-      if (action && setState(action.id, action.durationMs)) {
-        announceState(action.id);
+    if (stateMachine.currentStateId() === 'idle') {
+      // 心情太低优先躺地上：这一条不看有没有互动、也不静音。
+      if (mood < MOOD_LOW_THRESHOLD && stateById.has('bored') && !isMuted('bored')) {
+        if (setState('bored', durationFor('bored', 4200))) announceState('bored');
+        scheduleAmbient();
+        return;
+      }
+      // 其余自主动作要等很久没人理他，而且只做动作不出声——他是在自己过日子，不是在跟人讲话。
+      if (Date.now() - lastInteractedAt >= AMBIENT_QUIET_BEFORE_MS) {
+        const pool = AMBIENT_ACTIONS.filter((action) => !isMuted(action.id));
+        const action = pool[Math.floor(Math.random() * pool.length)];
+        if (action) setState(action.id, action.durationMs);
       }
     }
     scheduleAmbient();
-  }, idleMin + Math.random() * (idleMax - idleMin));
+  }, pickAmbientDelay());
+}
+
+function pickAmbientDelay(): number {
+  if (mood < MOOD_LOW_THRESHOLD) return 45_000 + Math.random() * 30_000;
+  // 闲着也是闲着：每 20 秒探一次「是不是已经没人理他十分钟了」。
+  return 20_000;
 }
 
 function scheduleIdleEvents(): void {
@@ -200,12 +217,33 @@ container.addEventListener('click', () => {
     return;
   }
   playSquash();
+  lastInteractedAt = Date.now();
   const action = pickTapAction();
   // 动画没被允许（优先级/冷却）就别出声：这正是「连戳几下音画不同步」的来源。
-  if (!action || !setState(action.id, action.durationMs)) return;
-  announceState(action.id);
+  if (action && setState(action.id, action.durationMs)) announceState(action.id);
+  // 心情由主进程记，实际涨了多少就显示多少；戳到封顶也要给反馈，否则看着像没反应。
+  void window.petAPI?.runtime.interacted().then((gained) => {
+    showMoodGain(gained);
+  }).catch(() => {});
   scheduleIdleEvents();
 });
+
+let moodFloatTimer = 0;
+
+function showMoodGain(amount: number): void {
+  let node = document.getElementById('mood-float');
+  if (!node) {
+    node = document.createElement('div');
+    node.id = 'mood-float';
+    container.appendChild(node);
+  }
+  node.textContent = amount > 0 ? `心情值+${amount}` : '心情值已满';
+  node.classList.remove('show');
+  void node.offsetWidth; // 连戳两下也要重新起飞
+  node.classList.add('show');
+  window.clearTimeout(moodFloatTimer);
+  moodFloatTimer = window.setTimeout(() => node?.classList.remove('show'), 1600);
+}
 
 // 拖拽
 let isDragging = false;
@@ -267,6 +305,8 @@ container.addEventListener('contextmenu', (e) => {
 
 // 监听状态活动
 window.petAPI?.events.onStateActivity((activity: StateActivity) => {
+  // 只有自己溜达不算「有人理他」，其余（菜单、屋里演示、互动）都算一次互动。
+  if (activity.kind !== 'roam' && activity.kind !== 'roam-stop') lastInteractedAt = Date.now();
   // 被关掉的动作连主进程送来的也拒收，开关才是真的「不出现」。
   if (activity.stateId && !isMuted(activity.stateId)) {
     setState(activity.stateId, durationFor(activity.stateId, activity.durationMs ?? 0));
@@ -320,6 +360,8 @@ async function init(): Promise<void> {
 
     // 素材确认可用后再启动 idle 和动画循环。
     setState('idle');
+    // 心情只在变化时被推过来，不主动取一次的话开局永远当成满心情，躺地动画等不到。
+    window.petAPI?.interactions.stats().then((current) => { mood = current.mood; }).catch(() => {});
     scheduleIdleEvents();
     setInterval(animate, 33);
 
@@ -343,5 +385,10 @@ async function init(): Promise<void> {
 }
 
 init();
+
+
+
+
+
 
 

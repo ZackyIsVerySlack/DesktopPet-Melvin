@@ -1,7 +1,7 @@
 {
   "name": "com-melvin-diary",
   "productName": "Melvin修炼手册",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "Secure cross-platform Electron desktop pet",
   "main": ".webpack/main",
   "private": true,
@@ -63,3 +63,4 @@
     "fsevents@2.3.3": false
   }
 }
+

@@ -124,11 +124,33 @@
       background: var(--accent, #ffc987);
       border-radius: 2px;
     }
+    /* 到点提醒是只读的：以前把提醒内容塞进「添加提醒」的输入框里，看起来像程序自己
+       弹了个空表单出来让人填，用户只会当成 bug。 */
+    .due-text {
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--text, #3a2a20);
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+    .due-time {
+      font-size: 12px;
+      color: var(--muted, #9a7b6a);
+      margin-bottom: 16px;
+    }
   </style>
 </head>
 <body>
   <div id="reminder-card">
-    <div class="card">
+    <div class="card" id="due-card" hidden>
+      <div class="title">⏰ 提醒</div>
+      <div class="due-text" id="due-text"></div>
+      <div class="due-time" id="due-time"></div>
+      <div class="btn-row">
+        <button class="btn-primary" id="due-ok">知道了</button>
+      </div>
+    </div>
+    <div class="card" id="compose-card">
       <div class="title">⏰ 添加提醒</div>
       <div class="input-group">
         <label>提醒内容</label>

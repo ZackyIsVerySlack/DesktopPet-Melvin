@@ -1,11 +1,12 @@
 import type { Reminder, Settings } from '../shared/contracts';
 
 export interface PersistedStats {
-  affection: number;
   mood: number;
   todayInteractions: number;
   totalCompanionMs: number;
   lastInteractionDate: string;
+  /** 上次扣心情的时刻：关着软件那段时间也要按分钟补扣，不然一开机心情永远满的。 */
+  moodAt: number;
 }
 
 export const MAX_TIMER_DELAY_MS = 2_147_000_000;
@@ -25,11 +26,11 @@ export function localDateKey(date = new Date()): string {
 
 export function parseSettings(value: unknown): Settings {
   const obj = record(value, 'settings');
-  // 老版本 settings.json 没有 lang / mutedActions，缺省补上，升级不该因为少个字段起不来。
-  const raw: Record<string, unknown> = { lang: 'zh', mutedActions: [], ...obj };
-  const expected = new Set(['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough', 'petScale', 'lang', 'mutedActions']);
+  // 老版本 settings.json 没有 lang / mutedActions / freeRoam，缺省补上，升级不该因为少个字段起不来。
+  const raw: Record<string, unknown> = { lang: 'zh', mutedActions: [], freeRoam: true, ...obj };
+  const expected = new Set(['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough', 'petScale', 'lang', 'mutedActions', 'freeRoam']);
   for (const key of Object.keys(raw)) if (!expected.has(key)) throw new TypeError(`Unknown settings field: ${key}`);
-  for (const key of ['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough'] as const) {
+  for (const key of ['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough', 'freeRoam'] as const) {
     if (typeof raw[key] !== 'boolean') throw new TypeError(`Invalid settings field: ${key}`);
   }
   if (raw.lang !== 'zh' && raw.lang !== 'en') throw new TypeError('Invalid settings field: lang');
@@ -47,6 +48,7 @@ export function parseSettings(value: unknown): Settings {
     petScale: raw.petScale,
     lang: raw.lang,
     mutedActions: raw.mutedActions as string[],
+    freeRoam: raw.freeRoam as boolean,
   };
 }
 
@@ -63,12 +65,14 @@ export function parsePersistedStats(value: unknown): PersistedStats {
   }
   const todayInteractions = finite('todayInteractions', 0);
   if (!Number.isInteger(todayInteractions)) throw new TypeError('Invalid stats field: todayInteractions');
+  // 旧文件的 affection / 没有 moodAt 都当升级：好感值整个玩法已经去掉，只补时间戳。
+  const moodAt = typeof obj.moodAt === 'number' && Number.isFinite(obj.moodAt) ? obj.moodAt : Date.now();
   return {
-    affection: finite('affection', 0, 300),
     mood: finite('mood', 0, 100),
     todayInteractions,
     totalCompanionMs: finite('totalCompanionMs', 0),
     lastInteractionDate,
+    moodAt,
   };
 }
 

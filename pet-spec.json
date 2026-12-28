@@ -4,7 +4,7 @@
     "name": "Melvin修炼手册",
     "executableName": "MelvinHandbook",
     "appId": "com.melvin.diary",
-    "version": "2.4.0",
+    "version": "2.5.0",
     "language": "zh-CN"
   },
   "targets": {
@@ -379,31 +379,6 @@
       "mirrorSafe": true
     },
     {
-      "id": "levelup",
-      "triggers": [
-        "ambient:random"
-      ],
-      "frames": [
-        "levelup/levelup-01.png",
-        "levelup/levelup-02.png",
-        "levelup/levelup-03.png",
-        "levelup/levelup-04.png",
-        "levelup/levelup-05.png",
-        "levelup/levelup-06.png"
-      ],
-      "frameDurationMs": 110,
-      "loop": false,
-      "priority": 100,
-      "interrupt": "restart",
-      "cooldownMs": 0,
-      "direction": "neutral",
-      "anchor": {
-        "x": 0.5,
-        "y": 0.944
-      },
-      "mirrorSafe": true
-    },
-    {
       "id": "eat",
       "triggers": [
         "ambient:eat"
@@ -577,6 +552,31 @@
         "y": 0.944
       },
       "mirrorSafe": true
+    },
+    {
+      "id": "bored",
+      "triggers": [
+        "ambient:random"
+      ],
+      "frames": [
+        "bored/bored-01.png",
+        "bored/bored-02.png",
+        "bored/bored-03.png",
+        "bored/bored-04.png",
+        "bored/bored-05.png",
+        "bored/bored-06.png"
+      ],
+      "frameDurationMs": 700,
+      "loop": true,
+      "priority": 30,
+      "interrupt": "resume",
+      "cooldownMs": 30000,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
     }
   ],
   "storage": {
@@ -597,5 +597,5 @@
     "timeoutMinutes": 30,
     "unsigned": true
   },
-  "version": "2.4.0"
+  "version": "2.5.0"
 }

@@ -13,6 +13,7 @@ const defaults: Settings = {
   typingReaction: false,
   clickThrough: false,
   petScale: 1,
+  freeRoam: true,
   lang: 'zh',
   mutedActions: [],
 };
@@ -53,3 +54,4 @@ test('missing persistence files use defaults without a corrupt backup', async ()
     await rm(directory, { recursive: true, force: true });
   }
 });
+

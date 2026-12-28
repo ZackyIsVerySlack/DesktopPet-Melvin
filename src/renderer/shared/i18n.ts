@@ -10,6 +10,7 @@ interface Entry {
 /** UI 文案表：中英成对写在一起，渲染代码里只出现 key，切语言不必到处埋 if。 */
 const STRINGS: Record<string, Entry> = {
   'app.name': { zh: 'Melvin修炼手册', en: 'Melvin Training Handbook' },
+  'app.tagline': { zh: '吃、举铁、讲废话', en: 'Eat, lift, talk nonsense' },
   'topbar.close': { zh: '收起小屋', en: 'Hide dashboard' },
 
   'pet.title': { zh: '桌宠显示', en: 'Show the pet' },
@@ -33,6 +34,8 @@ const STRINGS: Record<string, Entry> = {
 
   'actions.title': { zh: '动作', en: 'Actions' },
   'actions.hourDesc': { zh: '每小时报一次钟点', en: 'Announces the clock every hour' },
+  'settings.freeRoam': { zh: '自由活动', en: 'Roam freely' },
+  'settings.freeRoamDesc': { zh: '打开后他会朝鼠标自己跑过去', en: 'He runs toward the cursor' },
   'actions.hint': { zh: '关掉的动作不会再出现', en: 'Off means it never shows up' },
   'voice.title': { zh: '配音', en: 'Voice lines' },
   'voice.hint': { zh: '每行是这个动作会说的话', en: 'Every line this action can say' },
@@ -52,6 +55,7 @@ const STRINGS: Record<string, Entry> = {
   'action.show-off': { zh: '闪亮登场', en: 'Make an entrance' },
   'action.jail': { zh: '面壁思过', en: 'Facing the wall' },
   'action.beg': { zh: '被拖时求饶', en: 'Begging when dragged' },
+  'action.bored': { zh: '无聊躺地上', en: 'Lying around, bored' },
   'action.edge-dock': { zh: '贴边躲起来', en: 'Tuck into the edge' },
   'action.edge-peek': { zh: '被叫回来', en: 'Peek back out' },
   'action.hour': { zh: '整点报时', en: 'Clock on the hour' },
@@ -62,8 +66,8 @@ const STRINGS: Record<string, Entry> = {
   'size.huge': { zh: '超大', en: 'Huge' },
   'toast.settingsFail': { zh: '这条设置没生效，稍后再试', en: 'That setting didn’t stick, try again' },
 
-  'foot.affection': { zh: '好感 {n}', en: 'Affection {n}' },
   'foot.mood': { zh: '心情 {n}', en: 'Mood {n}' },
+  'foot.moodLow': { zh: '心情低于 20 就躺地上', en: 'Below 20 he lies on the floor' },
   'foot.today': { zh: '今日互动 {n}', en: 'Today {n}' },
   'foot.companion': { zh: '陪伴 {n} 分钟', en: 'Together {n} min' },
 
@@ -124,4 +128,7 @@ export function applyStaticText(root: ParentNode = document): void {
     if (key) node.title = t(key);
   }
 }
+
+
+
 

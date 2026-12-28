@@ -15,6 +15,7 @@ export type VoiceKey =
   | 'fightwin'
   | 'beg'
   | 'beg2'
+  | 'bored'
   | 'taunt'
   | 'taunt2'
   | 'taunt3'
@@ -76,6 +77,7 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
   fightwin: '一百下 finished liao！这个 muscle 是 gym 练出来 one，不是吹 hor！',
   beg: 'Aiyo aiyo，我认输 lah，我错了 leh，不要打我这个肥仔 hor！',
   beg2: 'Paiseh paiseh，大佬手下留情 lah，我认输 liao…',
+  bored: 'Wah……好显啊，躺着都不想动 liao。',
   taunt: 'Dustbin 在哪里啊？这里有个小垃圾 leh～',
   taunt2: 'Come and see！This one cannot make it one lah，回家睡觉 better！',
   taunt3: 'Wah lau，liddat also can lose？你 very suagu leh，blur like sotong！',
@@ -158,6 +160,7 @@ export const STATE_LINES: Record<string, VoiceKey[]> = {
   'show-off': ['showoff', 'equip', 'out', 'phase'],
   jail: ['jail'],
   beg: ['beg', 'beg2'],
+  bored: ['bored'],
 };
 
 /** 贴边那两句不在 spec 状态里，单独给池子。 */
@@ -181,6 +184,7 @@ export const STATE_VOICE: Record<string, VoiceKey> = {
   'show-off': 'showoff',
   jail: 'jail',
   beg: 'beg',
+  bored: 'bored',
 };
 
 /** 动作要演多久：取该动作台词里最长的那条，动画不会在声音还没说完时就收回待机。 */
@@ -271,6 +275,10 @@ export function playVoice(key: VoiceKey): void {
 export function voiceLineOf(key: VoiceKey): string {
   return VOICE_LINES[key];
 }
+
+
+
+
 
 
 

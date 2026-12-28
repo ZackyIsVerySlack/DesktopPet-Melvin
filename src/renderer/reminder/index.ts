@@ -17,6 +17,11 @@ document.documentElement.style.setProperty('--radius', `${theme.cornerRadius}px`
 const textInput = document.getElementById('reminder-text') as HTMLInputElement;
 const timeInput = document.getElementById('reminder-time') as HTMLInputElement;
 const saveBtn = document.getElementById('save-btn') as HTMLButtonElement;
+const composeCard = document.getElementById('compose-card') as HTMLElement;
+const dueCard = document.getElementById('due-card') as HTMLElement;
+const dueText = document.getElementById('due-text') as HTMLElement;
+const dueTime = document.getElementById('due-time') as HTMLElement;
+const dueOk = document.getElementById('due-ok') as HTMLButtonElement;
 const cancelBtn = document.getElementById('cancel-btn') as HTMLButtonElement;
 
 // 设置默认时间为1小时后
@@ -49,6 +54,8 @@ saveBtn.addEventListener('click', async () => {
     });
     textInput.value = '';
     setDefaultTime();
+    composeCard.hidden = false;
+    dueCard.hidden = true;
     await window.petAPI?.window.hideReminder();
   } catch (error) {
     console.error('Failed to save reminder:', error);
@@ -59,18 +66,32 @@ saveBtn.addEventListener('click', async () => {
 cancelBtn.addEventListener('click', async () => {
   textInput.value = '';
   setDefaultTime();
+  composeCard.hidden = false;
+  dueCard.hidden = true;
   await window.petAPI?.window.hideReminder();
 });
 
-// 监听提醒触发
+// 监听提醒触发：只读展示，不往「添加」表单里写任何东西。
 window.petAPI?.events.onReminder((reminder: Reminder) => {
-  // 显示提醒
-  textInput.value = reminder.text;
-  timeInput.value = new Date(reminder.dueAt).toLocaleString();
+  dueText.textContent = reminder.text;
+  dueTime.textContent = new Date(reminder.dueAt).toLocaleString();
+  composeCard.hidden = true;
+  dueCard.hidden = false;
+});
+
+dueOk.addEventListener('click', () => {
+  dueCard.hidden = true;
+  composeCard.hidden = false;
+  void window.petAPI?.window.hideReminder();
 });
 
 // 监听打开提醒编辑器
 window.petAPI?.events.onReminderCompose(() => {
+  dueCard.hidden = true;
+  composeCard.hidden = false;
+  textInput.value = '';
   setDefaultTime();
   textInput.focus();
 });
+
+

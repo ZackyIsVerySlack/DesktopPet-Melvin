@@ -1,13 +1,9 @@
-import spec from '../../../pet-spec.json';
-import type { PetSpec, PetStats, Settings } from '../../shared/contracts';
-import { applyStaticText, getLang, onLangChange, pick, setLang, t } from '../shared/i18n';
+import type { PetStats, Settings } from '../../shared/contracts';
+import { applyStaticText, getLang, onLangChange, setLang, t } from '../shared/i18n';
 import type { Lang } from '../shared/i18n';
 import { playVoice, setVoiceEnabled, STATE_LINES, EDGE_LINES, VOICE_LINES } from '../shared/voice';
 import type { VoiceKey } from '../shared/voice';
 import './index.css';
-
-const petSpec = spec as PetSpec;
-const assetContext = require.context('../../assets/pet', true, /\.png$/i);
 
 function must<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -15,21 +11,9 @@ function must<T extends HTMLElement>(id: string): T {
   return node as T;
 }
 
-function framesOf(state: string): string[] {
-  return assetContext
-    .keys()
-    .filter((key) => key.includes(`/${state}/`))
-    .sort()
-    .map((key) => assetContext(key) as string);
-}
-
 const el = {
-  sceneLine: must<HTMLElement>('scene-line'),
-  stage: must<HTMLElement>('stage'),
-  stageName: must<HTMLElement>('stage-name'),
-  stageSprite: must<HTMLImageElement>('stage-sprite'),
-  bubble: must<HTMLElement>('bubble'),
   togglePetVisible: must<HTMLElement>('toggle-pet-visible'),
+  toggleFreeRoam: must<HTMLElement>('toggle-free-roam'),
   toggleHour: must<HTMLElement>('toggle-hour'),
   footStats: must<HTMLElement>('foot-stats'),
   toast: must<HTMLElement>('toast'),
@@ -44,55 +28,8 @@ const el = {
 
 let settings: Settings | null = null;
 let stats: PetStats | null = null;
-let spriteTimer = 0;
-let spriteIndex = 0;
-let bubbleTimer = 0;
 let toastTimer = 0;
-let overrideUntil = 0;
-let overrideState = '';
-
-const stateFrameMs = new Map(petSpec.states.map((state) => [state.id, state.frameDurationMs]));
-const idleFrameMs = stateFrameMs.get('idle') ?? 700;
-const talkTimer = window.setInterval(() => {
-  if (Date.now() < overrideUntil) return;
-  spriteIndex += 1;
-  cycleSprite();
-}, idleFrameMs);
-
-/* ---------------- 舞台 ---------------- */
-
-// 屋子里的场景只跟着钟点走：早上在小贩中心，下午在舞池，夜里泡健身房。
-const SCENES = [
-  { until: 14, scene: 'kopitiam', name: 'Kopitiam 早点摊', nameEn: 'Kopitiam Breakfast Stall' },
-  { until: 22, scene: 'zouk', name: 'Zouk 舞池', nameEn: 'Zouk Dance Floor' },
-  { until: 30, scene: 'gym', name: 'Gym 健身房', nameEn: 'Gym' },
-];
-
-function sceneNow(): (typeof SCENES)[number] {
-  const hour = new Date().getHours();
-  const key = hour < 6 ? hour + 24 : hour;
-  return SCENES.find((item) => key < item.until) ?? SCENES[SCENES.length - 1]!;
-}
-
-function desiredState(): string {
-  if (overrideState && Date.now() < overrideUntil) return overrideState;
-  return 'idle';
-}
-
-function cycleSprite(): void {
-  const frames = framesOf(desiredState());
-  if (frames.length === 0) return;
-  el.stageSprite.src = frames[spriteIndex % frames.length] ?? frames[0]!;
-}
-
-function say(text: string, ms = 4200): void {
-  el.bubble.textContent = text;
-  el.bubble.hidden = false;
-  window.clearTimeout(bubbleTimer);
-  bubbleTimer = window.setTimeout(() => {
-    el.bubble.hidden = true;
-  }, ms);
-}
+let voiceOn = true;
 
 function toast(text: string): void {
   el.toast.textContent = text;
@@ -103,28 +40,12 @@ function toast(text: string): void {
   }, 2200);
 }
 
-function animate(state: string, ms: number): void {
-  overrideState = state;
-  overrideUntil = Date.now() + ms;
-  spriteIndex = 0;
-  cycleSprite();
-}
-
-function renderStage(): void {
-  const scene = sceneNow();
-  el.stage.dataset.scene = scene.scene;
-  el.stageName.textContent = pick(scene.name, scene.nameEn);
-  el.sceneLine.textContent = pick(scene.name, scene.nameEn);
-  cycleSprite();
-}
-
 /* ---------------- 显隐桌宠 ---------------- */
 
 // 一个勾选框管两件事：勾上叫出来（登场动画），取消就面壁再藏起来，不凭空不见。
 let petVisible = true;
 
 function setPetVisible(visible: boolean): void {
-  animate(visible ? 'show-off' : 'jail', visible ? 6000 : 4200);
   announce(visible ? 'show-off' : 'jail');
   void refreshStats();
 }
@@ -149,7 +70,6 @@ function announce(state: string): void {
   if (!pool || pool.length === 0) return;
   const key = pool[Math.floor(Math.random() * pool.length)] ?? pool[0]!;
   playVoice(key);
-  say(VOICE_LINES[key]);
 }
 
 /* ---------------- 动作 / 配音两块清单 ---------------- */
@@ -160,6 +80,9 @@ const ACTION_ROWS: string[] = [
   'eat', 'lift', 'dance', 'taunt', 'show-off', 'jail', 'beg',
   'edge-dock', 'edge-peek',
 ];
+
+// 心情驱动的那句台词只列出来给人看，不给开关：关掉它等于把「心情低」这个状态关掉。
+const VOICE_ONLY_ROWS: string[] = ['bored'];
 
 function linesOf(key: string): readonly string[] {
   return STATE_LINES[key] ?? EDGE_LINES[key] ?? [];
@@ -205,7 +128,7 @@ function renderActions(): void {
 
 function renderVoices(): void {
   el.voiceList.innerHTML = '';
-  for (const key of ACTION_ROWS) {
+  for (const key of [...ACTION_ROWS, ...VOICE_ONLY_ROWS]) {
     const lines = linesOf(key);
     if (lines.length === 0) continue;
     const row = document.createElement('div');
@@ -248,7 +171,6 @@ async function demoAction(key: string, lines: readonly string[]): Promise<void> 
   if (key === 'hour') {
     const hourKey = (lines[new Date().getHours() % lines.length] ?? lines[0]!) as VoiceKey;
     playVoice(hourKey);
-    say(VOICE_LINES[hourKey]);
     return;
   }
   try {
@@ -257,7 +179,6 @@ async function demoAction(key: string, lines: readonly string[]): Promise<void> 
     // 桌宠窗口没开时退回到小屋自己念，免得按钮像坏的。
     const lineKey = (lines[Math.floor(Math.random() * lines.length)] ?? lines[0]!) as VoiceKey;
     playVoice(lineKey);
-    say(VOICE_LINES[lineKey]);
   }
 }
 
@@ -276,6 +197,8 @@ function renderSettings(): void {
   el.toggleAlwaysOnTop.classList.toggle('active', settings?.alwaysOnTop ?? true);
   el.toggleClickThrough.classList.toggle('active', settings?.clickThrough ?? false);
   el.toggleVoice.classList.toggle('active', voiceOn);
+  el.toggleFreeRoam.classList.toggle('active', settings?.freeRoam ?? true);
+  el.toggleFreeRoam.setAttribute('aria-checked', String(settings?.freeRoam ?? true));
   for (const button of Array.from(el.sizeRow.querySelectorAll<HTMLButtonElement>('.size-btn'))) {
     button.classList.toggle('active', Number(button.dataset.scale) === (settings?.petScale ?? 0.8));
   }
@@ -301,7 +224,6 @@ function renderFoot(): void {
   el.footStats.innerHTML = '';
   if (!stats) return;
   const lines = [
-    t('foot.affection', { n: stats.affection }),
     t('foot.mood', { n: stats.mood }),
     t('foot.today', { n: stats.todayInteractions }),
     t('foot.companion', { n: stats.companionMinutes }),
@@ -330,7 +252,6 @@ function applyLang(): void {
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
   document.title = t('app.name');
   applyStaticText();
-  renderStage();
 }
 
 function renderAll(): void {
@@ -342,8 +263,6 @@ function renderAll(): void {
   renderPetVisible();
 }
 
-let voiceOn = true;
-
 function bindEvents(): void {
   must<HTMLButtonElement>('close-btn').addEventListener('click', () => {
     void window.petAPI?.window.hideDashboard();
@@ -354,14 +273,14 @@ function bindEvents(): void {
   el.toggleClickThrough.addEventListener('click', () => {
     void patchSettings({ clickThrough: !(settings?.clickThrough ?? false) });
   });
+  el.toggleFreeRoam.addEventListener('click', () => {
+    void patchSettings({ freeRoam: !(settings?.freeRoam ?? true) });
+  });
   el.toggleVoice.addEventListener('click', () => {
     voiceOn = !voiceOn;
     setVoiceEnabled(voiceOn);
     renderSettings();
-    if (voiceOn) {
-      playVoice('greet');
-      say(VOICE_LINES.greet);
-    }
+    if (voiceOn) playVoice('greet');
   });
   for (const button of Array.from(el.sizeRow.querySelectorAll<HTMLButtonElement>('.size-btn'))) {
     button.addEventListener('click', () => {
@@ -378,14 +297,6 @@ function bindEvents(): void {
   }
   bindPetVisibilityToggle();
   el.toggleHour.addEventListener('click', () => { toggleAction('hour'); });
-  el.stageSprite.addEventListener('click', () => {
-    animate('happy', 1300);
-    announce('happy');
-    void refreshStats();
-  });
-  window.addEventListener('beforeunload', () => {
-    window.clearInterval(talkTimer);
-  });
 }
 
 /* ---------------- 启动 ---------------- */
@@ -407,17 +318,17 @@ async function boot(): Promise<void> {
   if (settings && settings.lang !== getLang()) setLang(settings.lang);
   await refreshStats();
   renderAll();
-  cycleSprite();
-  window.setInterval(renderStage, 60000);
   // 开场招呼挪到第一次真正露脸时再喊，免得隐藏窗口抢在自我介绍前面出声。
   let greeted = false;
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && !greeted) {
       greeted = true;
-      say(VOICE_LINES.greet, 5200);
       playVoice('greet');
     }
   });
 }
 
 void boot();
+
+
+

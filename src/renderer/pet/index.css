@@ -58,6 +58,35 @@ html, body {
   display: none !important;
 }
 
+/* 唯一允许出现在桌宠窗口里的字：戳一下头顶飘起来的「心情值+N」，两秒就散。
+   窗口只有 156px 见方，头上那点空间很窄，所以不上浮、只原地放大淡出，免得飘出窗口被裁。 */
+#mood-float {
+  position: absolute;
+  top: 2px;
+  line-height: 1.1;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #ffd76a;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+#mood-float.show {
+  animation: mood-rise 1.6s ease-out both;
+}
+
+@keyframes mood-rise {
+  0% { opacity: 0; transform: translateX(-50%) scale(0.8); }
+  20% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+  75% { opacity: 1; transform: translateX(-50%) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) scale(1); }
+}
+
 /* 出场自我介绍：帧序列锁在 index.ts 里，拿不到 show-off 的哈希文件名，
    所以用容器上的位移/倾斜凑出「先鞠一躬、再晃着显摆」两段，steps() 保持像素片的卡顿感。 */
 #pet-container.intro-bow {
@@ -87,3 +116,4 @@ html, body {
   86% { transform: rotate(4deg) scale(0.99, 1.02); }
   100% { transform: rotate(0deg) scale(1, 1); }
 }
+

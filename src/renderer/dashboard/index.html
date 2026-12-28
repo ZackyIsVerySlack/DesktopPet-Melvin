@@ -13,7 +13,7 @@
         <div class="brand-mark">MEL</div>
         <div class="brand-text">
           <h1 data-i18n="app.name">Melvin修炼手册</h1>
-          <p id="scene-line">Kopitiam 早点摊</p>
+          <p id="scene-line" data-i18n="app.tagline">吃、举铁、讲废话</p>
         </div>
       </div>
       <div class="topbar-right">
@@ -22,25 +22,18 @@
     </header>
 
     <main class="scroll" id="scroll">
-      <section class="stage" id="stage" data-scene="kopitiam">
-        <div class="scene" id="scene"></div>
-        <div class="stage-top">
-          <span class="stage-name" id="stage-name">Kopitiam 早点摊</span>
-        </div>
-        <div class="sprite-box" id="sprite-box">
-          <img id="stage-sprite" alt="Melvin" draggable="false" />
-        </div>
-        <div class="bubble" id="bubble" hidden></div>
-      </section>
-
       <section class="panel">
         <div class="panel-head">
-          <h2 data-i18n="pet.title">桌宠显隐</h2>
+          <h2 data-i18n="pet.title">桌宠显示</h2>
           <span class="panel-hint" data-i18n="pet.hint">右键桌宠也有</span>
         </div>
         <div class="setting-row">
           <div><b data-i18n="pet.show">在桌面显示 Melvin</b><small data-i18n="pet.showDesc">关掉他就面壁藏起来</small></div>
           <div class="toggle active" id="toggle-pet-visible" role="switch"></div>
+        </div>
+        <div class="setting-row">
+          <div><b data-i18n="settings.freeRoam">自由活动</b><small data-i18n="settings.freeRoamDesc">打开后他会朝鼠标自己跑过去</small></div>
+          <div class="toggle active" id="toggle-free-roam" role="switch"></div>
         </div>
       </section>
 

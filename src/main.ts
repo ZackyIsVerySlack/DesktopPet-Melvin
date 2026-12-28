@@ -76,14 +76,15 @@ const defaultSettings: Settings = {
   petScale: spec.experience.petSizing.defaultScale,
   lang: 'zh',
   mutedActions: [],
+  freeRoam: true,
 };
 
 const defaultStats: PersistedStats = {
-  affection: 0,
   mood: 80,
   todayInteractions: 0,
   totalCompanionMs: 0,
   lastInteractionDate: localDateKey(),
+  moodAt: Date.now(),
 };
 
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
@@ -419,27 +420,35 @@ function releaseEdgeDock(): void {
 }
 
 /**
- * 自己溜达：空闲一阵子就沿桌面横着跑一段，撞到工作区边缘就掉头，路上被人碰一下会停下来。
- * 窗口坐标只有主进程动得了，所以位移在这里做，渲染层只管按 movement:left/right 播跑步帧。
+ * 自由活动：空闲够久就朝鼠标所在位置跑一段。窗口坐标只有主进程动得了，
+ * 所以位移在这里做，渲染层只管按 movement:left/right 播跑步帧。
  */
 // 走得比原来快一点：80px/s 配跑动作像在滑，160px/s 才看得出是在跑。
 const ROAM_SPEED_PX_PER_S = 160;
-const ROAM_BREATH_MS = { min: 7000, max: 15000 };
+// 没人搭理的 10 分钟之后才开始自己找事做：开着电脑不摸他，桌宠不该在那儿自己遛弯。
+const ROAM_QUIET_BEFORE_MS = 10 * 60_000;
+const ROAM_BREATH_MS = { min: 12000, max: 26000 };
 // 桌宠自己报上来的「这个动作还要演多久」：只有它知道点击、待机自选动作的时长，主进程拿不到。
 let petBusyUntil = 0;
-let roamEnabled = spec.features.autonomousMovement;
+let lastInteractedAt = Date.now();
 let roamTimer: ReturnType<typeof setTimeout> | undefined;
 let roamStep: ReturnType<typeof setInterval> | undefined;
 let roamDirection: 1 | -1 = 1;
 
+function markInteracted(): void {
+  lastInteractedAt = Date.now();
+  // 刚被戳过就别接着跑：他想安静待着，过一阵子再说。
+  if (roamStep) stopRoam('interaction');
+}
+
 function scheduleRoam(delayMs?: number): void {
-  if (!roamEnabled || roamTimer) return;
+  if (!settings.freeRoam || roamTimer) return;
   const wait = delayMs ?? ROAM_BREATH_MS.min + Math.random() * (ROAM_BREATH_MS.max - ROAM_BREATH_MS.min);
   roamTimer = setTimeout(() => {
     roamTimer = undefined;
     // 他正在吃东西/举铁/被戳，就别这时候开跑：动作演一半被跑步顶掉，看着像卡住了。
-    if (Date.now() < petBusyUntil) {
-      scheduleRoam(1200);
+    if (Date.now() < petBusyUntil || Date.now() - lastInteractedAt < ROAM_QUIET_BEFORE_MS) {
+      scheduleRoam(30_000);
       return;
     }
     startRoam();
@@ -451,44 +460,65 @@ function stopRoam(reason: string): void {
     clearInterval(roamStep);
     roamStep = undefined;
   }
+  if (roamTimer) {
+    clearTimeout(roamTimer);
+    roamTimer = undefined;
+  }
   if (reason !== 'done') sendActivity({ kind: 'roam-stop', stateId: 'idle' });
   void logger?.write('info', 'roam-stop', { reason });
   // 自己走到边上不贴边隐藏：躲进去就再也不会自己走出来了，停在边上等着掉头更像个宠物。
   scheduleRoam();
 }
 
+/** 朝鼠标跑：横向朝指针走，差得远时纵向也挪一点，别让他在鼠标正上方还一本正经横着跑。 */
 function startRoam(): void {
-  if (!roamEnabled || !petWindow || petWindow.isDestroyed() || !petWindow.isVisible()) return;
+  if (!settings.freeRoam || !petWindow || petWindow.isDestroyed() || !petWindow.isVisible()) return;
   if (dragSession || edgeDock || edgeAnim) return scheduleRoam();
-  if (Date.now() < petBusyUntil) return scheduleRoam(1200);
+  if (Date.now() < petBusyUntil || Date.now() - lastInteractedAt < ROAM_QUIET_BEFORE_MS) return scheduleRoam(30_000);
   const bounds = petWindow.getBounds();
-  const work = screen.getDisplayMatching(bounds).workArea;
+  const display = screen.getDisplayMatching(bounds);
+  const work = display.workArea;
+  const cursor = screen.getCursorScreenPoint();
   const minX = work.x;
   const maxX = work.x + work.width - bounds.width;
-  // 一次走一小段就够，每次都从屏幕一头跑到另一头会像失控；跑太短又看不出在跑。
-  const distance = 200 + Math.random() * 320;
-  const goRight = roamDirection === 1 ? bounds.x + distance <= maxX : bounds.x - distance < minX;
-  roamDirection = goRight ? 1 : -1;
-  const targetX = Math.min(maxX, Math.max(minX, bounds.x + roamDirection * distance));
-  const travelMs = Math.max(260, Math.round((Math.abs(targetX - bounds.x) / ROAM_SPEED_PX_PER_S) * 1000));
+  const minY = work.y;
+  const maxY = work.y + work.height - bounds.height;
+  const centerX = bounds.x + bounds.width / 2;
+  const centerY = bounds.y + bounds.height / 2;
+  // 停在鼠标侧边一点，别整只骑在指针上把它盖住。
+  const stopGap = Math.round(bounds.width * 0.55);
+  const targetCenterX = cursor.x + (cursor.x >= centerX ? stopGap : -stopGap);
+  const targetX = Math.min(maxX, Math.max(minX, Math.round(targetCenterX - bounds.width / 2)));
+  const targetY = Math.min(maxY, Math.max(minY, bounds.y + Math.round(Math.max(-160, Math.min(160, cursor.y - centerY)))));
+  const dx = targetX - bounds.x;
+  const dy = targetY - bounds.y;
+  if (Math.abs(dx) < 24 && Math.abs(dy) < 8) return scheduleRoam(4000);
+  roamDirection = dx >= 0 ? 1 : -1;
+  const straight = Math.hypot(dx, dy);
+  const travelMs = Math.max(320, Math.round((straight / ROAM_SPEED_PX_PER_S) * 1000));
   sendActivity({ kind: 'roam', stateId: roamDirection === 1 ? 'run-right' : 'run-left', durationMs: travelMs });
   const startX = bounds.x;
+  const startY = bounds.y;
   const startedAt = Date.now();
   roamStep = setInterval(() => {
     if (!petWindow || petWindow.isDestroyed() || dragSession) {
       stopRoam('interrupted');
       return;
     }
-    const cursor = screen.getCursorScreenPoint();
+    const pointer = screen.getCursorScreenPoint();
     const current = petWindow.getBounds();
     // 指针落在身上就当「有人摸他」：停下脚步换回待机，别让人对着一个滑过去的身影点半天点不中。
-    if (cursor.x >= current.x && cursor.x <= current.x + current.width && cursor.y >= current.y && cursor.y <= current.y + current.height) {
+    if (pointer.x >= current.x && pointer.x <= current.x + current.width && pointer.y >= current.y && pointer.y <= current.y + current.height) {
       stopRoam('touched');
       return;
     }
     const progress = Math.min(1, (Date.now() - startedAt) / travelMs);
     markSelfMove();
-    petWindow.setBounds({ ...current, x: Math.round(startX + (targetX - startX) * progress) }, false);
+    petWindow.setBounds({
+      ...current,
+      x: Math.round(startX + dx * progress),
+      y: Math.round(startY + dy * progress),
+    }, false);
     if (progress >= 1) stopRoam('done');
   }, 16);
 }
@@ -594,7 +624,6 @@ function createWindows(): void {
 function publicStats(): PetStats {
   const liveMs = stats.totalCompanionMs + Math.max(0, Date.now() - sessionStartedAt);
   return {
-    affection: stats.affection,
     mood: stats.mood,
     todayInteractions: stats.todayInteractions,
     companionMinutes: Math.floor(liveMs / 60_000),
@@ -608,6 +637,24 @@ function normalizeStatsDay(): void {
     stats.todayInteractions = 0;
     stats.lastInteractionDate = today;
   }
+}
+
+/** 心情每分钟 -1，关软件那段也补扣；戳一下 +20，满了就封顶。 */
+const MOOD_DECAY_PER_MIN = 1;
+const MOOD_TAP_GAIN = 20;
+const MOOD_LOW_THRESHOLD = 20;
+
+function applyMoodDecay(now = Date.now()): void {
+  const minutes = Math.floor((now - stats.moodAt) / 60_000);
+  if (minutes <= 0) return;
+  stats.moodAt += minutes * 60_000;
+  stats.mood = Math.max(0, stats.mood - minutes * MOOD_DECAY_PER_MIN);
+}
+
+function bumpMood(amount: number): number {
+  const before = stats.mood;
+  stats.mood = Math.min(100, Math.max(0, stats.mood + amount));
+  return stats.mood - before;
 }
 
 async function persistStats(): Promise<void> {
@@ -648,9 +695,8 @@ async function triggerInteraction(id: string, silent = false): Promise<Interacti
   const interaction = spec.experience.interactions.find((item) => item.id === id);
   if (!interaction || !spec.features.interactions) throw new Error(`Unknown or disabled interaction: ${id}`);
   normalizeStatsDay();
-  stats.affection = Math.min(300, stats.affection + interaction.affectionGain);
-  stats.mood = Math.min(100, stats.mood + Math.max(1, Math.ceil(interaction.affectionGain / 2)));
   stats.todayInteractions += 1;
+  markInteracted();
   if (roamStep) stopRoam('interaction');
   const feedback = interaction.feedback[Math.floor(Math.random() * interaction.feedback.length)] ?? interaction.label;
   await persistStats();
@@ -749,12 +795,8 @@ function buildPetMenu(): Electron.MenuItemConstructorOptions[] {
     click: toggleHourlyChime,
   });
   items.push({
-    label: menuLabel(roamEnabled ? 'menu.roamOn' : 'menu.roamOff'),
-    click: () => {
-      roamEnabled = !roamEnabled;
-      if (roamEnabled) scheduleRoam();
-      else stopRoam('toggle-off');
-    },
+    label: menuLabel(settings.freeRoam ? 'menu.roamOn' : 'menu.roamOff'),
+    click: () => void saveSettings({ ...settings, freeRoam: !settings.freeRoam }),
   });
   return items;
 }
@@ -785,12 +827,18 @@ function createTray(): void {
 }
 
 async function saveSettings(next: Settings): Promise<Settings> {
+  const freeRoamChanged = next.freeRoam !== settings.freeRoam;
   settings = next;
   await atomicWriteJson(userFile('settings.json'), settings);
   applyPetSettings();
   restartTypingListener();
   createTrayMenuRefresh();
   broadcastSettings();
+  // 关掉自由活动就得当场停住；重新打开则从现在开始重新算空闲。
+  if (freeRoamChanged) {
+    if (settings.freeRoam) scheduleRoam();
+    else if (roamStep || roamTimer) stopRoam('free-roam-off');
+  }
   // 切语言是全局的：窗口标题也得跟着换，不然英文界面配一个中文标题栏。
   if (dashboardWindow && !dashboardWindow.isDestroyed()) {
     dashboardWindow.setTitle(menuText(settings.lang, 'window.dashboardTitle', { name: spec.character.displayName }));
@@ -1022,6 +1070,18 @@ function registerIpc(): void {
     const ms = typeof durationMs === 'number' && Number.isFinite(durationMs) ? durationMs : 0;
     petBusyUntil = Date.now() + Math.max(0, ms);
   });
+  // 被戳：心情 +20，头上那个「心情值+N」用返回值，数值和实际涨幅永远一致。
+  ipcMain.handle('runtime:interacted', async (event) => {
+    assertSender(event, ['pet']);
+    normalizeStatsDay();
+    applyMoodDecay();
+    const gained = bumpMood(MOOD_TAP_GAIN);
+    stats.todayInteractions += 1;
+    markInteracted();
+    await persistStats();
+    broadcastStats();
+    return gained;
+  });
 }
 
 async function initialize(): Promise<void> {
@@ -1031,6 +1091,7 @@ async function initialize(): Promise<void> {
   reminders = await readValidatedJson(userFile('reminders.json'), [] as Reminder[], parseReminders);
   stats = await readValidatedJson(userFile('pet-stats.json'), defaultStats, parsePersistedStats);
   normalizeStatsDay();
+  applyMoodDecay();
   sessionStartedAt = Date.now();
   registerIpc();
   await logger.write('info', 'main-initializing', { platform: process.platform, arch: process.arch, version: spec.app.version, schemaVersion: spec.schemaVersion });
@@ -1041,7 +1102,25 @@ async function initialize(): Promise<void> {
     if (Date.parse(reminder.dueAt) > Date.now()) scheduleReminder(reminder);
   });
   restartTypingListener();
+  startMoodTicker();
   scheduleRoam();
+}
+
+/** 心情每分钟 -1：只广播不落盘太勤，每 5 分钟才写一次文件，退出时反正会写。 */
+let moodTicker: ReturnType<typeof setInterval> | undefined;
+let moodBeatsSincePersist = 0;
+
+function startMoodTicker(): void {
+  if (moodTicker) clearInterval(moodTicker);
+  moodTicker = setInterval(() => {
+    applyMoodDecay();
+    broadcastStats();
+    moodBeatsSincePersist += 1;
+    if (moodBeatsSincePersist >= 5) {
+      moodBeatsSincePersist = 0;
+      void persistStats();
+    }
+  }, 60_000);
 }
 
 if (hasSingleInstanceLock) {

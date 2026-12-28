@@ -104,7 +104,6 @@ export interface PetState {
 }
 
 export interface PetStats {
-  affection: number;
   mood: number;
   todayInteractions: number;
   companionMinutes: number;
@@ -121,6 +120,8 @@ export interface Settings {
   lang: 'zh' | 'en';
   /** 被关掉的动作/配音键：动作不再随机触发，配音也不再播。 */
   mutedActions: string[];
+  /** 自由活动：关掉他就老老实实待在原地，不会自己跑来跑去。 */
+  freeRoam: boolean;
 }
 
 export interface Reminder {
@@ -215,6 +216,8 @@ export interface PetAPI {
     fail: (report: RuntimeFailureReport) => Promise<void>;
     /** 桌宠把自己的动作报给主进程：主进程靠它避免在动作演一半时发动「自己溜达」。 */
     state: (stateId: string, durationMs: number) => void;
+    /** 被戳了一下：主进程涨心情并把实际涨了多少回给桌宠，头顶那个「心情值+N」才和数值对得上。 */
+    interacted: () => Promise<number>;
   };
   events: {
     onStateActivity: (listener: (activity: StateActivity) => void) => () => void;
@@ -260,7 +263,7 @@ export function assertSettingsPatch(value: unknown): asserts value is Partial<Se
     throw new TypeError('Invalid settings patch');
   }
   const obj = value as Record<string, unknown>;
-  const booleanKeys = new Set(['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough']);
+  const booleanKeys = new Set(['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough', 'freeRoam']);
   const allowedKeys = new Set([...booleanKeys, 'petScale', 'lang', 'mutedActions']);
   for (const [key, item] of Object.entries(obj)) {
     if (!allowedKeys.has(key)) throw new TypeError(`Unknown settings field: ${key}`);

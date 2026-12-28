@@ -35,7 +35,8 @@ for (const name of actual) {
   folded.set(key, name);
 }
 
-for (const relative of ['src/renderer/pet/index.ts', 'src/renderer/dashboard/index.ts']) {
+// 只有桌宠窗口在画帧；小屋的舞台已经拆掉，不再需要把整包 PNG 拖进它的 bundle。
+for (const relative of ['src/renderer/pet/index.ts']) {
   const source = await readFile(path.join(root, relative), 'utf8');
   const recursiveContext = /require\.context\(\s*['"]\.\.\/\.\.\/assets\/pet['"]\s*,\s*true\s*,/u;
   if (!recursiveContext.test(source)) errors.push(`${relative} must recursively import nested runtime assets`);

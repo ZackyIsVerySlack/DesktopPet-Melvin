@@ -18,8 +18,8 @@ const MENU: Record<string, { zh: string; en: string }> = {
   'menu.clickThroughOff': { zh: '🖱️ 关闭鼠标穿透', en: '🖱️ Turn click-through off' },
   'menu.hourOn': { zh: '🔔 整点报时：开', en: '🔔 Hourly chime: On' },
 'menu.hourOff': { zh: '🔕 整点报时：关', en: '🔕 Hourly chime: Off' },
-'menu.roamOn': { zh: '🚶 自己溜达：开', en: '🚶 Wanders around: On' },
-  'menu.roamOff': { zh: '🚶 自己溜达：关', en: '🚶 Wanders around: Off' },
+'menu.roamOn': { zh: '🚶 自由活动：开', en: '🚶 Roam freely: On' },
+  'menu.roamOff': { zh: '🚶 自由活动：关', en: '🚶 Roam freely: Off' },
   'menu.quit': { zh: '🚪 退出', en: '🚪 Quit' },
   'window.dashboardTitle': { zh: '{name}的小屋', en: '{name}’s Room' },
   'window.reminderTitle': { zh: '添加提醒', en: 'Add a reminder' },
@@ -32,3 +32,4 @@ export function menuText(lang: Lang, key: string, vars?: Record<string, string>)
   for (const [name, value] of Object.entries(vars ?? {})) raw = raw.replace(`{${name}}`, value);
   return raw;
 }
+

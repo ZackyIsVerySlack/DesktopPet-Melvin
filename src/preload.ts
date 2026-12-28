@@ -48,6 +48,7 @@ const api: PetAPI = {
     ready: (report: RuntimeReadyReport) => ipcRenderer.invoke('runtime:ready', report) as Promise<void>,
     fail: (report: RuntimeFailureReport) => ipcRenderer.invoke('runtime:fail', report) as Promise<void>,
     state: (stateId, durationMs) => { ipcRenderer.send('runtime:pet-state', stateId, durationMs); },
+    interacted: () => ipcRenderer.invoke('runtime:interacted') as Promise<number>,
   },
   events: {
     onStateActivity: (listener) => subscribe<StateActivity>('state:activity', listener),
