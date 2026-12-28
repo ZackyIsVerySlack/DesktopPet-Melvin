@@ -397,6 +397,72 @@ function releaseEdgeDock(): void {
   edgeDock = undefined;
 }
 
+/**
+ * 自己溜达：空闲一阵子就沿桌面横着跑一段，撞到工作区边缘就掉头，路上被人碰一下会停下来。
+ * 窗口坐标只有主进程动得了，所以位移在这里做，渲染层只管按 movement:left/right 播跑步帧。
+ */
+const ROAM_SPEED_PX_PER_S = 82;
+const ROAM_BREATH_MS = { min: 7000, max: 15000 };
+let roamEnabled = spec.features.autonomousMovement;
+let roamTimer: ReturnType<typeof setTimeout> | undefined;
+let roamStep: ReturnType<typeof setInterval> | undefined;
+let roamDirection: 1 | -1 = 1;
+
+function scheduleRoam(delayMs?: number): void {
+  if (!roamEnabled || roamTimer) return;
+  const wait = delayMs ?? ROAM_BREATH_MS.min + Math.random() * (ROAM_BREATH_MS.max - ROAM_BREATH_MS.min);
+  roamTimer = setTimeout(() => {
+    roamTimer = undefined;
+    startRoam();
+  }, wait);
+}
+
+function stopRoam(reason: string): void {
+  if (roamStep) {
+    clearInterval(roamStep);
+    roamStep = undefined;
+  }
+  if (reason !== 'done') sendActivity({ kind: 'roam-stop', stateId: 'idle' });
+  void logger?.write('info', 'roam-stop', { reason });
+  // 自己走到边上不贴边隐藏：躲进去就再也不会自己走出来了，停在边上等着掉头更像个宠物。
+  scheduleRoam();
+}
+
+function startRoam(): void {
+  if (!roamEnabled || !petWindow || petWindow.isDestroyed() || !petWindow.isVisible()) return;
+  if (dragSession || edgeDock || edgeAnim) return scheduleRoam();
+  const bounds = petWindow.getBounds();
+  const work = screen.getDisplayMatching(bounds).workArea;
+  const minX = work.x;
+  const maxX = work.x + work.width - bounds.width;
+  // 一次走一小段就够，每次都从屏幕一头跑到另一头会像失控。
+  const distance = 150 + Math.random() * 260;
+  const goRight = roamDirection === 1 ? bounds.x + distance <= maxX : bounds.x - distance < minX;
+  roamDirection = goRight ? 1 : -1;
+  const targetX = Math.min(maxX, Math.max(minX, bounds.x + roamDirection * distance));
+  const travelMs = Math.max(260, Math.round((Math.abs(targetX - bounds.x) / ROAM_SPEED_PX_PER_S) * 1000));
+  sendActivity({ kind: 'roam', stateId: roamDirection === 1 ? 'run-right' : 'run-left', durationMs: travelMs });
+  const startX = bounds.x;
+  const startedAt = Date.now();
+  roamStep = setInterval(() => {
+    if (!petWindow || petWindow.isDestroyed() || dragSession) {
+      stopRoam('interrupted');
+      return;
+    }
+    const cursor = screen.getCursorScreenPoint();
+    const current = petWindow.getBounds();
+    // 指针落在身上就当「有人摸他」：停下脚步换回待机，别让人对着一个滑过去的身影点半天点不中。
+    if (cursor.x >= current.x && cursor.x <= current.x + current.width && cursor.y >= current.y && cursor.y <= current.y + current.height) {
+      stopRoam('touched');
+      return;
+    }
+    const progress = Math.min(1, (Date.now() - startedAt) / travelMs);
+    markSelfMove();
+    petWindow.setBounds({ ...current, x: Math.round(startX + (targetX - startX) * progress) }, false);
+    if (progress >= 1) stopRoam('done');
+  }, 16);
+}
+
 function positionAbovePet(window: BrowserWindow): void {
   if (!petWindow) return;
   const petBounds = petWindow.getBounds();
@@ -536,6 +602,7 @@ async function triggerInteraction(id: string, silent = false): Promise<Interacti
   stats.affection = Math.min(300, stats.affection + interaction.affectionGain);
   stats.mood = Math.min(100, stats.mood + Math.max(1, Math.ceil(interaction.affectionGain / 2)));
   stats.todayInteractions += 1;
+  if (roamStep) stopRoam('interaction');
   const feedback = interaction.feedback[Math.floor(Math.random() * interaction.feedback.length)] ?? interaction.label;
   await persistStats();
   const result: InteractionResult = { interaction, feedback, stats: publicStats() };
@@ -597,6 +664,14 @@ function buildPetMenu(): Electron.MenuItemConstructorOptions[] {
     },
   });
   items.push({ label: settings.clickThrough ? '🖱️ 关闭鼠标穿透' : '🖱️ 开启鼠标穿透', click: () => void saveSettings({ ...settings, clickThrough: !settings.clickThrough }) });
+  items.push({
+    label: roamEnabled ? '🚶 自己溜达：开' : '🚶 自己溜达：关',
+    click: () => {
+      roamEnabled = !roamEnabled;
+      if (roamEnabled) scheduleRoam();
+      else stopRoam('toggle-off');
+    },
+  });
   items.push({ label: '🙈 隐藏桌宠', click: () => petWindow?.hide() });
   return items;
 }
@@ -739,7 +814,7 @@ function registerIpc(): void {
     const state = spec.states.find((item) => item.id === report.stateId);
     if (!state || !state.frames.includes(report.frame)) throw new Error('Runtime report references an unknown state/frame pair');
     if (report.assetCount !== expectedRuntimeAssets.size) throw new Error(`Runtime asset count mismatch: ${report.assetCount}/${expectedRuntimeAssets.size}`);
-    if (report.naturalWidth !== 512 || report.naturalHeight !== 512) throw new Error(`Runtime frame must be 512x512, got ${report.naturalWidth}x${report.naturalHeight}`);
+    if (report.naturalWidth !== spec.experience.petSizing.framePx || report.naturalHeight !== spec.experience.petSizing.framePx) throw new Error(`Runtime frame must be ${spec.experience.petSizing.framePx}x${spec.experience.petSizing.framePx}, got ${report.naturalWidth}x${report.naturalHeight}`);
     runtimeRendererReport = report;
     await commitRuntimeReady();
   });
@@ -804,6 +879,7 @@ function registerIpc(): void {
     assertSender(event, ['pet']);
     if (!petWindow || !spec.features.drag) return;
     // 从贴边隐藏里拖出来，先把窗口整个拉回屏内，否则拖的是半截身子。
+    if (roamStep) stopRoam('drag');
     releaseEdgeDock();
     dragSession = { bounds: petWindow.getBounds(), cursor: screen.getCursorScreenPoint() };
   });
@@ -850,6 +926,7 @@ async function initialize(): Promise<void> {
   createTray();
   reminders.forEach(scheduleReminder);
   restartTypingListener();
+  scheduleRoam();
 }
 
 if (hasSingleInstanceLock) {

@@ -43,6 +43,8 @@ export interface PetSpec {
     petSizing: {
       baseWindowPx: number;
       defaultScale: number;
+      /** 单帧画布边长（px）。运行时帧必须正好是这个尺寸。 */
+      framePx: number;
     };
     interactions: InteractionSpec[];
   };

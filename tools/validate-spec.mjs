@@ -8,6 +8,7 @@ const errors = [];
 const knownTriggers = new Set([
   'app:start', 'ambient:idle', 'ambient:blink', 'ambient:random', 'pointer:tap', 'window:drag', 'window:edge-snap',
   'reminder:due', 'typing:activity', 'file:drop', 'file:drop-success', 'file:drop-fail', 'movement:left', 'movement:right',
+  'ambient:waving', 'ambient:jumping', 'ambient:failed',
 ]);
 if (spec.schemaVersion !== 5) errors.push('schemaVersion must equal 5');
 const mojibakePattern = /\ufffd|锛|鈥|灏忛噾|妗屽疇|鍠傚皬|鎽告懜/u;
@@ -25,6 +26,7 @@ if (!Number.isInteger(spec.assetPipeline?.safeMargin) || spec.assetPipeline.safe
 if (typeof spec.assetPipeline?.targetOccupancy !== 'number' || spec.assetPipeline.targetOccupancy < 0.65 || spec.assetPipeline.targetOccupancy > 0.82) errors.push('assetPipeline.targetOccupancy must be 0.65-0.82');
 if (!Number.isInteger(spec.experience?.petSizing?.baseWindowPx) || spec.experience.petSizing.baseWindowPx < 180 || spec.experience.petSizing.baseWindowPx > 260) errors.push('experience.petSizing.baseWindowPx must be 180-260');
 if (![0.65, 0.8, 1, 1.2].includes(spec.experience?.petSizing?.defaultScale)) errors.push('experience.petSizing.defaultScale must be one of 0.65, 0.8, 1, 1.2');
+if (!Number.isInteger(spec.experience?.petSizing?.framePx) || spec.experience.petSizing.framePx < 256 || spec.experience.petSizing.framePx > 1024) errors.push('experience.petSizing.framePx must be 256-1024');
 if (spec.features?.transparentWindow !== true) errors.push('transparentWindow must be true');
 if (spec.build?.unsigned !== true) errors.push('build.unsigned must explicitly be true');
 if (spec.build?.windows?.arch !== 'x64') errors.push('Windows architecture must be x64');
@@ -73,16 +75,16 @@ for (const [id, interaction] of interactions) {
   const state = states.get(interaction.stateId);
   if (!state) errors.push(`interaction ${id} references missing state ${interaction.stateId}`);
   if (!triggers.has(`interaction:${id}`)) errors.push(`interaction ${id} has no runtime trigger`);
-  if (state && (state.frames.length < 5 || state.frames.length > 6)) errors.push(`interaction state ${state.id} must have 5-6 frames`);
+  if (state && (state.frames.length < 5 || state.frames.length > 8)) errors.push(`interaction state ${state.id} must have 5-8 frames`);
   if (state && interaction.durationMs < state.frames.length * state.frameDurationMs) errors.push(`interaction ${id} duration must cover one full animation cycle`);
 }
 const blink = states.get(triggers.get('ambient:blink'));
-if (blink && blink.frames.length !== 5) errors.push('blink must have exactly five frames');
+if (blink && (blink.frames.length < 4 || blink.frames.length > 8)) errors.push('blink must have 4-8 frames');
 const idle = states.get('idle');
-if (idle && (idle.frames.length < 4 || idle.frames.length > 6)) errors.push('idle must have 4-6 frames');
+if (idle && (idle.frames.length < 4 || idle.frames.length > 8)) errors.push('idle must have 4-8 frames');
 for (const trigger of ['pointer:tap', 'reminder:due', 'window:edge-snap', 'ambient:random']) {
   const state = states.get(triggers.get(trigger));
-  if (state && (state.frames.length < 5 || state.frames.length > 6)) errors.push(`${trigger} state ${state.id} must have 5-6 frames`);
+  if (state && (state.frames.length < 5 || state.frames.length > 8)) errors.push(`${trigger} state ${state.id} must have 5-8 frames`);
 }
 for (const trigger of ['movement:left', 'movement:right']) {
   const state = states.get(triggers.get(trigger));

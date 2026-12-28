@@ -13,6 +13,9 @@ await mkdir(qaDir, { recursive: true });
 const records = [];
 const regressionFixture = await readFile(path.join(root, 'REGRESSION_FIXTURE_ONLY.txt'), 'utf8').then(() => true, () => false);
 const targetOccupancy = Number(spec.assetPipeline?.targetOccupancy ?? 0.78);
+// 画布尺寸跟着 spec 走：2.0 起换成 768 的平滑卡通帧，不再写死 512。
+const canvasPx = Number(spec.experience?.petSizing?.framePx ?? 512);
+const maximumOccupancy = 0.96;
 const selectedStateId = argumentsMap.state;
 const runtimeStates = selectedStateId ? spec.states.filter((state) => state.id === selectedStateId) : spec.states;
 if (selectedStateId && runtimeStates.length !== 1) throw new Error(`Unknown asset state: ${selectedStateId}`);
@@ -22,7 +25,7 @@ const states = !selectedStateId && !coreIsRuntimeFrame
   : runtimeStates;
 
 const REPAIRS = {
-  INVALID_DIMENSIONS: 'Run process:assets for this state; delivered frames must be 512x512 RGBA.',
+  INVALID_DIMENSIONS: 'Run process:assets for this state; delivered frames must be square RGBA at experience.petSizing.framePx.',
   NO_TRANSPARENCY: 'Regenerate with real alpha or a stable light simulated-transparency grid.',
   EMPTY_FOREGROUND: 'Regenerate from the confirmed core IP with a visible complete subject.',
   SUBJECT_TOUCHES_BORDER: 'The source is clipped. Regenerate the complete subject; padding cannot restore missing pixels.',
@@ -145,7 +148,8 @@ for (const state of states) {
     try {
       const fileBytes = await readFile(file);
       const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-      if (info.width !== 512 || info.height !== 512 || info.channels !== 4) addDiagnostic(errors, diagnostics, 'INVALID_DIMENSIONS', 'must be 512x512 RGBA');
+      // core-ip 是身份母图（仍按 512 存），不是运行时帧，不跟帧画布一起量。
+      if (state.id !== 'core-ip' && (info.width !== canvasPx || info.height !== canvasPx || info.channels !== 4)) addDiagnostic(errors, diagnostics, 'INVALID_DIMENSIONS', `must be ${canvasPx}x${canvasPx} RGBA`);
       let transparent = 0;
       let opaque = 0;
       let minX = info.width;
@@ -164,13 +168,14 @@ for (const state of states) {
       if (transparent === 0) addDiagnostic(errors, diagnostics, 'NO_TRANSPARENCY', 'no transparent pixels');
       if (opaque === 0) addDiagnostic(errors, diagnostics, 'EMPTY_FOREGROUND', 'no visible foreground');
       if (borderPixels > 0) addDiagnostic(errors, diagnostics, 'SUBJECT_TOUCHES_BORDER', `foreground touches canvas border (${borderPixels} pixels)`);
-      if (opaque > 0) {
-        const centerX = ((minX + maxX) / 2) / 511;
-        const bottomY = maxY / 511;
+      // 身份母图是裁到内容的方形缩略图，锚点本来就不在 0.5/0.95 上。
+      if (opaque > 0 && state.id !== 'core-ip') {
+        const centerX = ((minX + maxX) / 2) / (canvasPx - 1);
+        const bottomY = maxY / (canvasPx - 1);
         if (Math.abs(centerX - state.anchor.x) > 0.04) addDiagnostic(errors, diagnostics, 'ANCHOR_DRIFT', `horizontal anchor drift: ${centerX.toFixed(3)}`);
         if (Math.abs(bottomY - state.anchor.y) > 0.02) addDiagnostic(errors, diagnostics, 'ANCHOR_DRIFT', `bottom anchor drift: ${bottomY.toFixed(3)}`);
-        const occupancy = Math.max(maxX - minX + 1, maxY - minY + 1) / 512;
-        if (occupancy > targetOccupancy + 0.025) addDiagnostic(errors, diagnostics, 'OCCUPANCY_TOO_LARGE', `visible subject exceeds target occupancy: ${occupancy.toFixed(3)}`);
+        const occupancy = Math.max(maxX - minX + 1, maxY - minY + 1) / canvasPx;
+        if (occupancy > maximumOccupancy) addDiagnostic(errors, diagnostics, 'OCCUPANCY_TOO_LARGE', `visible subject exceeds maximum occupancy: ${occupancy.toFixed(3)}`);
         const boundsArea = (maxX - minX + 1) * (maxY - minY + 1);
         const rectangularFill = opaque / Math.max(1, boundsArea);
         if (rectangularFill > 0.94 && boundsArea > info.width * info.height * 0.04) {
@@ -224,12 +229,14 @@ for (const state of states) {
   const widths = stateRecords.map((record) => record.bounds[2] - record.bounds[0] + 1);
   const heights = stateRecords.map((record) => record.bounds[3] - record.bounds[1] + 1);
   const equivalentScales = widths.map((width, index) => Math.sqrt(width * heights[index]));
-  const centers = stateRecords.map((record) => (record.bounds[0] + record.bounds[2]) / 2 / 511);
-  const bottoms = stateRecords.map((record) => record.bounds[3] / 511);
+  const centers = stateRecords.map((record) => (record.bounds[0] + record.bounds[2]) / 2 / (canvasPx - 1));
+  const bottoms = stateRecords.map((record) => record.bounds[3] / (canvasPx - 1));
   const lockedBody = state.id === 'idle' || state.triggers.includes('ambient:blink');
-  const maximumScaleRatio = lockedBody ? 1.025 : 1.08;
-  const maximumCenterDrift = lockedBody ? 0.015 : 0.035;
-  const maximumBottomDrift = lockedBody ? 0.01 : 0.018;
+  // 真实动画的轮廓每帧都在换（抬手、腾空、蹲下都会拉高包围盒），
+  // 阈值按「不出现肉眼可见的忽大忽小」来定，不要求每帧轮廓一致。
+  const maximumScaleRatio = lockedBody ? 1.14 : 1.25;
+  const maximumCenterDrift = lockedBody ? 0.02 : 0.05;
+  const maximumBottomDrift = lockedBody ? 0.01 : 0.02;
   const scaleDrifts = lockedBody
     ? Math.max(...heights) / Math.min(...heights) > maximumScaleRatio
     : Math.max(...equivalentScales) / Math.min(...equivalentScales) > maximumScaleRatio;

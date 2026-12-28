@@ -4,7 +4,7 @@
     "name": "Melvin修炼手册",
     "executableName": "MelvinHandbook",
     "appId": "com.melvin.diary",
-    "version": "1.4.1",
+    "version": "2.0.0",
     "language": "zh-CN"
   },
   "targets": {
@@ -52,7 +52,7 @@
     "backgroundTolerance": 28,
     "edgeFeather": 10,
     "safeMargin": 24,
-    "targetOccupancy": 0.76
+    "targetOccupancy": 0.82
   },
   "experience": {
     "theme": {
@@ -65,8 +65,9 @@
       "cornerRadius": 18
     },
     "petSizing": {
-      "baseWindowPx": 220,
-      "defaultScale": 0.8
+      "baseWindowPx": 240,
+      "defaultScale": 0.8,
+      "framePx": 768
     },
     "interactions": [
       {
@@ -113,7 +114,7 @@
         "emoji": "😎",
         "label": "摆个造型",
         "stateId": "show-off",
-        "durationMs": 2200,
+        "durationMs": 2400,
         "affectionGain": 3,
         "feedback": [
           "看我 this pose，stylo 到爆",
@@ -126,7 +127,7 @@
         "emoji": "🚔",
         "label": "去面个壁",
         "stateId": "jail",
-        "durationMs": 3000,
+        "durationMs": 3200,
         "affectionGain": 1,
         "feedback": [
           "罚我蹲这里 lah，sian",
@@ -152,18 +153,18 @@
   "motion": {
     "breathing": {
       "enabled": true,
-      "periodMs": 5600,
-      "scaleX": 0.012,
-      "scaleY": 0.02
+      "periodMs": 5200,
+      "scaleX": 0.008,
+      "scaleY": 0.014
     },
     "squashStretch": {
       "enabled": true,
-      "durationMs": 560,
-      "intensity": 0.08
+      "durationMs": 420,
+      "intensity": 0.06
     },
     "idleIntervalMs": {
-      "min": 9000,
-      "max": 16000
+      "min": 6000,
+      "max": 12000
     }
   },
   "features": {
@@ -177,7 +178,7 @@
     "filePocket": false,
     "dashboard": true,
     "typingReaction": false,
-    "autonomousMovement": false
+    "autonomousMovement": true
   },
   "states": [
     {
@@ -190,9 +191,13 @@
         "idle/idle-01.png",
         "idle/idle-02.png",
         "idle/idle-03.png",
-        "idle/idle-04.png"
+        "idle/idle-04.png",
+        "idle/idle-05.png",
+        "idle/idle-06.png",
+        "idle/idle-07.png",
+        "idle/idle-08.png"
       ],
-      "frameDurationMs": 1600,
+      "frameDurationMs": 700,
       "loop": true,
       "priority": 10,
       "interrupt": "resume",
@@ -200,9 +205,9 @@
       "direction": "neutral",
       "anchor": {
         "x": 0.5,
-        "y": 0.95
+        "y": 0.944
       },
-      "mirrorSafe": false
+      "mirrorSafe": true
     },
     {
       "id": "blink",
@@ -214,9 +219,12 @@
         "blink/blink-02.png",
         "blink/blink-03.png",
         "blink/blink-04.png",
-        "blink/blink-05.png"
+        "blink/blink-05.png",
+        "blink/blink-06.png",
+        "blink/blink-07.png",
+        "blink/blink-08.png"
       ],
-      "frameDurationMs": 180,
+      "frameDurationMs": 100,
       "loop": false,
       "priority": 30,
       "interrupt": "restart",
@@ -224,9 +232,9 @@
       "direction": "neutral",
       "anchor": {
         "x": 0.5,
-        "y": 0.95
+        "y": 0.944
       },
-      "mirrorSafe": false
+      "mirrorSafe": true
     },
     {
       "id": "happy",
@@ -238,9 +246,12 @@
         "happy/happy-02.png",
         "happy/happy-03.png",
         "happy/happy-04.png",
-        "happy/happy-05.png"
+        "happy/happy-05.png",
+        "happy/happy-06.png",
+        "happy/happy-07.png",
+        "happy/happy-08.png"
       ],
-      "frameDurationMs": 300,
+      "frameDurationMs": 110,
       "loop": false,
       "priority": 70,
       "interrupt": "restart",
@@ -248,9 +259,9 @@
       "direction": "neutral",
       "anchor": {
         "x": 0.5,
-        "y": 0.95
+        "y": 0.944
       },
-      "mirrorSafe": false
+      "mirrorSafe": true
     },
     {
       "id": "notify",
@@ -262,9 +273,12 @@
         "notify/notify-02.png",
         "notify/notify-03.png",
         "notify/notify-04.png",
-        "notify/notify-05.png"
+        "notify/notify-05.png",
+        "notify/notify-06.png",
+        "notify/notify-07.png",
+        "notify/notify-08.png"
       ],
-      "frameDurationMs": 280,
+      "frameDurationMs": 130,
       "loop": false,
       "priority": 95,
       "interrupt": "restart",
@@ -272,9 +286,9 @@
       "direction": "neutral",
       "anchor": {
         "x": 0.5,
-        "y": 0.95
+        "y": 0.944
       },
-      "mirrorSafe": false
+      "mirrorSafe": true
     },
     {
       "id": "peek",
@@ -286,139 +300,157 @@
         "peek/peek-02.png",
         "peek/peek-03.png",
         "peek/peek-04.png",
-        "peek/peek-05.png"
+        "peek/peek-05.png",
+        "peek/peek-06.png",
+        "peek/peek-07.png",
+        "peek/peek-08.png"
       ],
-      "frameDurationMs": 280,
+      "frameDurationMs": 150,
       "loop": false,
-      "priority": 55,
+      "priority": 68,
       "interrupt": "resume",
       "cooldownMs": 1800,
-      "direction": "neutral",
+      "direction": "left",
       "anchor": {
         "x": 0.5,
-        "y": 0.95
+        "y": 0.944
       },
-      "mirrorSafe": false
+      "mirrorSafe": true
     },
     {
-      "id": "train-eat",
+      "id": "run-right",
       "triggers": [
-        "interaction:train-eat"
+        "movement:right"
       ],
       "frames": [
-        "train-eat/train-eat-01.png",
-        "train-eat/train-eat-02.png",
-        "train-eat/train-eat-03.png",
-        "train-eat/train-eat-04.png",
-        "train-eat/train-eat-05.png"
+        "run-right/run-right-01.png",
+        "run-right/run-right-02.png",
+        "run-right/run-right-03.png",
+        "run-right/run-right-04.png",
+        "run-right/run-right-05.png",
+        "run-right/run-right-06.png",
+        "run-right/run-right-07.png",
+        "run-right/run-right-08.png"
       ],
-      "frameDurationMs": 340,
+      "frameDurationMs": 100,
       "loop": true,
-      "priority": 85,
-      "interrupt": "restart",
-      "cooldownMs": 300,
-      "direction": "neutral",
+      "priority": 45,
+      "interrupt": "resume",
+      "cooldownMs": 0,
+      "direction": "right",
       "anchor": {
         "x": 0.5,
-        "y": 0.95
+        "y": 0.944
       },
-      "mirrorSafe": false
+      "mirrorSafe": true
     },
     {
-      "id": "train-dance",
+      "id": "run-left",
       "triggers": [
-        "interaction:train-dance"
+        "movement:left"
       ],
       "frames": [
-        "train-dance/train-dance-01.png",
-        "train-dance/train-dance-02.png",
-        "train-dance/train-dance-03.png",
-        "train-dance/train-dance-04.png",
-        "train-dance/train-dance-05.png"
+        "run-left/run-left-01.png",
+        "run-left/run-left-02.png",
+        "run-left/run-left-03.png",
+        "run-left/run-left-04.png",
+        "run-left/run-left-05.png",
+        "run-left/run-left-06.png",
+        "run-left/run-left-07.png",
+        "run-left/run-left-08.png"
       ],
-      "frameDurationMs": 320,
+      "frameDurationMs": 100,
       "loop": true,
-      "priority": 85,
-      "interrupt": "restart",
-      "cooldownMs": 300,
-      "direction": "neutral",
+      "priority": 45,
+      "interrupt": "resume",
+      "cooldownMs": 0,
+      "direction": "left",
       "anchor": {
         "x": 0.5,
-        "y": 0.95
+        "y": 0.944
       },
-      "mirrorSafe": false
+      "mirrorSafe": true
     },
     {
-      "id": "train-fitness",
+      "id": "waving",
       "triggers": [
-        "interaction:train-fitness"
+        "ambient:waving"
       ],
       "frames": [
-        "train-fitness/train-fitness-01.png",
-        "train-fitness/train-fitness-02.png",
-        "train-fitness/train-fitness-03.png",
-        "train-fitness/train-fitness-04.png",
-        "train-fitness/train-fitness-05.png"
+        "waving/waving-01.png",
+        "waving/waving-02.png",
+        "waving/waving-03.png",
+        "waving/waving-04.png",
+        "waving/waving-05.png",
+        "waving/waving-06.png",
+        "waving/waving-07.png",
+        "waving/waving-08.png"
       ],
-      "frameDurationMs": 300,
-      "loop": true,
-      "priority": 85,
+      "frameDurationMs": 120,
+      "loop": false,
+      "priority": 62,
       "interrupt": "restart",
-      "cooldownMs": 300,
+      "cooldownMs": 6000,
       "direction": "neutral",
       "anchor": {
         "x": 0.5,
-        "y": 0.95
+        "y": 0.944
       },
-      "mirrorSafe": false
+      "mirrorSafe": true
     },
     {
-      "id": "show-off",
+      "id": "jumping",
       "triggers": [
-        "interaction:show-off"
+        "ambient:jumping"
       ],
       "frames": [
-        "show-off/show-off-01.png",
-        "show-off/show-off-02.png",
-        "show-off/show-off-03.png",
-        "show-off/show-off-04.png",
-        "show-off/show-off-05.png"
+        "jumping/jumping-01.png",
+        "jumping/jumping-02.png",
+        "jumping/jumping-03.png",
+        "jumping/jumping-04.png",
+        "jumping/jumping-05.png",
+        "jumping/jumping-06.png",
+        "jumping/jumping-07.png",
+        "jumping/jumping-08.png"
       ],
-      "frameDurationMs": 300,
-      "loop": true,
-      "priority": 85,
+      "frameDurationMs": 90,
+      "loop": false,
+      "priority": 64,
       "interrupt": "restart",
-      "cooldownMs": 300,
+      "cooldownMs": 5000,
       "direction": "neutral",
       "anchor": {
         "x": 0.5,
-        "y": 0.95
+        "y": 0.944
       },
-      "mirrorSafe": false
+      "mirrorSafe": true
     },
     {
-      "id": "jail",
+      "id": "failed",
       "triggers": [
-        "interaction:visit-jail"
+        "ambient:failed"
       ],
       "frames": [
-        "jail/jail-01.png",
-        "jail/jail-02.png",
-        "jail/jail-03.png",
-        "jail/jail-04.png",
-        "jail/jail-05.png"
+        "failed/failed-01.png",
+        "failed/failed-02.png",
+        "failed/failed-03.png",
+        "failed/failed-04.png",
+        "failed/failed-05.png",
+        "failed/failed-06.png",
+        "failed/failed-07.png",
+        "failed/failed-08.png"
       ],
-      "frameDurationMs": 520,
-      "loop": true,
-      "priority": 88,
+      "frameDurationMs": 130,
+      "loop": false,
+      "priority": 90,
       "interrupt": "restart",
-      "cooldownMs": 300,
+      "cooldownMs": 4000,
       "direction": "neutral",
       "anchor": {
         "x": 0.5,
-        "y": 0.95
+        "y": 0.944
       },
-      "mirrorSafe": false
+      "mirrorSafe": true
     },
     {
       "id": "levelup",
@@ -430,9 +462,12 @@
         "levelup/levelup-02.png",
         "levelup/levelup-03.png",
         "levelup/levelup-04.png",
-        "levelup/levelup-05.png"
+        "levelup/levelup-05.png",
+        "levelup/levelup-06.png",
+        "levelup/levelup-07.png",
+        "levelup/levelup-08.png"
       ],
-      "frameDurationMs": 260,
+      "frameDurationMs": 100,
       "loop": false,
       "priority": 100,
       "interrupt": "restart",
@@ -440,9 +475,144 @@
       "direction": "neutral",
       "anchor": {
         "x": 0.5,
-        "y": 0.95
+        "y": 0.944
       },
-      "mirrorSafe": false
+      "mirrorSafe": true
+    },
+    {
+      "id": "train-eat",
+      "triggers": [
+        "interaction:train-eat"
+      ],
+      "frames": [
+        "train-eat/train-eat-01.png",
+        "train-eat/train-eat-02.png",
+        "train-eat/train-eat-03.png",
+        "train-eat/train-eat-04.png",
+        "train-eat/train-eat-05.png",
+        "train-eat/train-eat-06.png",
+        "train-eat/train-eat-07.png",
+        "train-eat/train-eat-08.png"
+      ],
+      "frameDurationMs": 130,
+      "loop": true,
+      "priority": 85,
+      "interrupt": "restart",
+      "cooldownMs": 300,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
+    },
+    {
+      "id": "train-dance",
+      "triggers": [
+        "interaction:train-dance"
+      ],
+      "frames": [
+        "train-dance/train-dance-01.png",
+        "train-dance/train-dance-02.png",
+        "train-dance/train-dance-03.png",
+        "train-dance/train-dance-04.png",
+        "train-dance/train-dance-05.png",
+        "train-dance/train-dance-06.png",
+        "train-dance/train-dance-07.png",
+        "train-dance/train-dance-08.png"
+      ],
+      "frameDurationMs": 120,
+      "loop": true,
+      "priority": 85,
+      "interrupt": "restart",
+      "cooldownMs": 300,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
+    },
+    {
+      "id": "train-fitness",
+      "triggers": [
+        "interaction:train-fitness"
+      ],
+      "frames": [
+        "train-fitness/train-fitness-01.png",
+        "train-fitness/train-fitness-02.png",
+        "train-fitness/train-fitness-03.png",
+        "train-fitness/train-fitness-04.png",
+        "train-fitness/train-fitness-05.png",
+        "train-fitness/train-fitness-06.png",
+        "train-fitness/train-fitness-07.png",
+        "train-fitness/train-fitness-08.png"
+      ],
+      "frameDurationMs": 120,
+      "loop": true,
+      "priority": 85,
+      "interrupt": "restart",
+      "cooldownMs": 300,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
+    },
+    {
+      "id": "show-off",
+      "triggers": [
+        "interaction:show-off"
+      ],
+      "frames": [
+        "show-off/show-off-01.png",
+        "show-off/show-off-02.png",
+        "show-off/show-off-03.png",
+        "show-off/show-off-04.png",
+        "show-off/show-off-05.png",
+        "show-off/show-off-06.png",
+        "show-off/show-off-07.png",
+        "show-off/show-off-08.png"
+      ],
+      "frameDurationMs": 130,
+      "loop": true,
+      "priority": 85,
+      "interrupt": "restart",
+      "cooldownMs": 300,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
+    },
+    {
+      "id": "jail",
+      "triggers": [
+        "interaction:visit-jail"
+      ],
+      "frames": [
+        "jail/jail-01.png",
+        "jail/jail-02.png",
+        "jail/jail-03.png",
+        "jail/jail-04.png",
+        "jail/jail-05.png",
+        "jail/jail-06.png",
+        "jail/jail-07.png",
+        "jail/jail-08.png"
+      ],
+      "frameDurationMs": 200,
+      "loop": true,
+      "priority": 88,
+      "interrupt": "restart",
+      "cooldownMs": 300,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
     },
     {
       "id": "beg",
@@ -454,9 +624,12 @@
         "beg/beg-02.png",
         "beg/beg-03.png",
         "beg/beg-04.png",
-        "beg/beg-05.png"
+        "beg/beg-05.png",
+        "beg/beg-06.png",
+        "beg/beg-07.png",
+        "beg/beg-08.png"
       ],
-      "frameDurationMs": 520,
+      "frameDurationMs": 200,
       "loop": false,
       "priority": 93,
       "interrupt": "restart",
@@ -464,9 +637,9 @@
       "direction": "neutral",
       "anchor": {
         "x": 0.5,
-        "y": 0.95
+        "y": 0.944
       },
-      "mirrorSafe": false
+      "mirrorSafe": true
     },
     {
       "id": "taunt",
@@ -478,9 +651,12 @@
         "taunt/taunt-02.png",
         "taunt/taunt-03.png",
         "taunt/taunt-04.png",
-        "taunt/taunt-05.png"
+        "taunt/taunt-05.png",
+        "taunt/taunt-06.png",
+        "taunt/taunt-07.png",
+        "taunt/taunt-08.png"
       ],
-      "frameDurationMs": 520,
+      "frameDurationMs": 180,
       "loop": false,
       "priority": 94,
       "interrupt": "restart",
@@ -488,9 +664,9 @@
       "direction": "neutral",
       "anchor": {
         "x": 0.5,
-        "y": 0.95
+        "y": 0.944
       },
-      "mirrorSafe": false
+      "mirrorSafe": true
     }
   ],
   "storage": {
@@ -512,12 +688,3 @@
     "unsigned": true
   }
 }
-
-
-
-
-
-
-
-
-
