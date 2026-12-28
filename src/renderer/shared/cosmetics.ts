@@ -88,15 +88,17 @@ export const COSMETICS: Cosmetic[] = [
     glow: '#9BFF6A',
     anchor: { x: 36, y: 58, size: 26 },
     svg: `<svg viewBox="0 0 16 16" ${PIXEL}><g>
-      <rect x="2" y="3" width="12" height="10" fill="#1F6B8A"/>
-      <rect x="2" y="3" width="12" height="1" fill="#3E9CBE"/>
-      <rect x="2" y="12" width="12" height="1" fill="#144C64"/>
-      <rect x="4" y="5" width="2" height="2" fill="#FFD24A"/>
-      <rect x="9" y="5" width="2" height="2" fill="#FF6FB5"/>
-      <rect x="6" y="8" width="2" height="2" fill="#FFD24A"/>
-      <rect x="11" y="9" width="2" height="2" fill="#9BFF6A"/>
-      <rect x="3" y="9" width="2" height="2" fill="#FF6FB5"/>
-      <rect x="7" y="4" width="1" height="8" fill="#0F3A4C"/>
+      <rect x="2" y="5" width="2" height="3" fill="#1F6B8A"/>
+      <rect x="12" y="5" width="2" height="3" fill="#1F6B8A"/>
+      <rect x="4" y="4" width="8" height="6" fill="#1F6B8A"/>
+      <rect x="4" y="4" width="8" height="1" fill="#3E9CBE"/>
+      <rect x="4" y="9" width="8" height="1" fill="#144C64"/>
+      <rect x="7" y="4" width="2" height="1" fill="#0F3A4C"/>
+      <rect x="8" y="5" width="1" height="4" fill="#0F3A4C"/>
+      <rect x="5" y="6" width="1" height="1" fill="#FFD24A"/>
+      <rect x="10" y="6" width="1" height="1" fill="#FF6FB5"/>
+      <rect x="5" y="8" width="1" height="1" fill="#9BFF6A"/>
+      <rect x="9" y="8" width="1" height="1" fill="#FFD24A"/>
     </g></svg>`,
   },
   {
@@ -108,13 +110,13 @@ export const COSMETICS: Cosmetic[] = [
     glow: '#C9A0FF',
     anchor: { x: 39, y: 62, size: 22 },
     svg: `<svg viewBox="0 0 16 16" ${PIXEL}><g>
-      <rect x="4" y="4" width="8" height="9" fill="#F0EDE0"/>
-      <rect x="5" y="2" width="1" height="2" fill="#C9C4B4"/>
-      <rect x="10" y="2" width="1" height="2" fill="#C9C4B4"/>
-      <rect x="5" y="5" width="6" height="1" fill="#D8D2C0"/>
-      <rect x="6" y="7" width="2" height="2" fill="#C98A3A"/>
-      <rect x="9" y="9" width="2" height="1" fill="#8A5A22"/>
-      <rect x="5" y="12" width="6" height="1" fill="#CFC8B4"/>
+      <rect x="4" y="3" width="8" height="7" fill="#F0EDE0"/>
+      <rect x="6" y="2" width="4" height="1" fill="#F0EDE0"/>
+      <rect x="5" y="2" width="1" height="1" fill="#C9C4B4"/>
+      <rect x="10" y="2" width="1" height="1" fill="#C9C4B4"/>
+      <rect x="6" y="4" width="2" height="2" fill="#C98A3A"/>
+      <rect x="9" y="6" width="1" height="1" fill="#8A5A22"/>
+      <rect x="4" y="9" width="8" height="1" fill="#CFC8B4"/>
       <rect x="7" y="3" width="2" height="1" fill="#E23B2E"/>
     </g></svg>`,
   },
@@ -127,13 +129,13 @@ export const COSMETICS: Cosmetic[] = [
     glow: '#FF6FB5',
     anchor: { x: 32, y: 54, size: 36 },
     svg: `<svg viewBox="0 0 16 16" ${PIXEL}><g>
-      <rect x="4" y="1" width="8" height="13" fill="#F2C230"/>
-      <rect x="3" y="4" width="10" height="10" fill="#E0AC1E"/>
-      <rect x="5" y="6" width="2" height="2" fill="#E23B2E"/>
-      <rect x="9" y="9" width="2" height="2" fill="#E23B2E"/>
-      <rect x="10" y="5" width="1" height="1" fill="#FFF0A8"/>
-      <rect x="6" y="11" width="1" height="1" fill="#FFF0A8"/>
-      <rect x="4" y="1" width="8" height="1" fill="#FFD75E"/>
+      <rect x="4" y="3" width="8" height="7" fill="#F2C230"/>
+      <rect x="3" y="4" width="10" height="5" fill="#E0AC1E"/>
+      <rect x="4" y="9" width="8" height="1" fill="#C08E12"/>
+      <rect x="5" y="5" width="1" height="1" fill="#E23B2E"/>
+      <rect x="10" y="6" width="1" height="1" fill="#E23B2E"/>
+      <rect x="7" y="7" width="1" height="1" fill="#FFF0A8"/>
+      <rect x="4" y="3" width="8" height="1" fill="#FFD75E"/>
     </g></svg>`,
   },
   {
@@ -145,16 +147,16 @@ export const COSMETICS: Cosmetic[] = [
     glow: '#7CF9FF',
     anchor: { x: 31, y: 15, size: 38 },
     svg: `<svg viewBox="0 0 16 16" ${PIXEL}><g>
-      <rect x="3" y="6" width="10" height="7" fill="#EDF2F5"/>
-      <rect x="4" y="4" width="8" height="2" fill="#FFFFFF"/>
-      <rect x="2" y="8" width="1" height="3" fill="#C9D6DD"/>
-      <rect x="13" y="8" width="1" height="3" fill="#C9D6DD"/>
-      <rect x="6" y="8" width="1" height="1" fill="#2B3A44"/>
-      <rect x="10" y="8" width="1" height="1" fill="#2B3A44"/>
-      <rect x="7" y="10" width="3" height="1" fill="#B9C8D0"/>
-      <rect x="5" y="13" width="7" height="2" fill="#3E9CBE"/>
-      <rect x="6" y="3" width="1" height="1" fill="#FFD24A"/>
-      <rect x="9" y="3" width="1" height="1" fill="#FFD24A"/>
+      <rect x="6" y="3" width="4" height="1" fill="#FFFFFF"/>
+      <rect x="2" y="4" width="12" height="2" fill="#EDF2F5"/>
+      <rect x="1" y="4" width="1" height="3" fill="#C9D6DD"/>
+      <rect x="14" y="4" width="1" height="3" fill="#C9D6DD"/>
+      <rect x="5" y="4" width="1" height="1" fill="#2B3A44"/>
+      <rect x="10" y="4" width="1" height="1" fill="#2B3A44"/>
+      <rect x="7" y="5" width="2" height="1" fill="#B9C8D0"/>
+      <rect x="4" y="6" width="8" height="1" fill="#3E9CBE"/>
+      <rect x="6" y="2" width="1" height="1" fill="#FFD24A"/>
+      <rect x="9" y="2" width="1" height="1" fill="#FFD24A"/>
     </g></svg>`,
   },
   {
@@ -166,11 +168,11 @@ export const COSMETICS: Cosmetic[] = [
     glow: '#FFD24A',
     anchor: { x: 37, y: 14, size: 26 },
     svg: `<svg viewBox="0 0 16 16" ${PIXEL}><g>
-      <rect x="3" y="5" width="10" height="6" fill="#E8B21C"/>
       <rect x="4" y="3" width="8" height="2" fill="#FFD24A"/>
-      <rect x="1" y="10" width="14" height="2" fill="#C48F10"/>
-      <rect x="7" y="6" width="2" height="3" fill="#FFF0A8"/>
-      <rect x="2" y="10" width="2" height="1" fill="#FFE066"/>
+      <rect x="3" y="5" width="10" height="2" fill="#E8B21C"/>
+      <rect x="1" y="7" width="14" height="1" fill="#C48F10"/>
+      <rect x="7" y="4" width="2" height="2" fill="#FFF0A8"/>
+      <rect x="2" y="7" width="2" height="1" fill="#FFE066"/>
     </g></svg>`,
   },
   {
@@ -182,14 +184,14 @@ export const COSMETICS: Cosmetic[] = [
     glow: '#58E1FF',
     anchor: { x: 42, y: 82, size: 16 },
     svg: `<svg viewBox="0 0 16 16" ${PIXEL}><g>
-      <rect x="1" y="7" width="6" height="3" fill="#1F4E8A"/>
-      <rect x="2" y="5" width="4" height="1" fill="#2E6BB5"/>
-      <rect x="9" y="7" width="6" height="3" fill="#1F4E8A"/>
-      <rect x="10" y="5" width="4" height="1" fill="#2E6BB5"/>
-      <rect x="0" y="10" width="4" height="1" fill="#FFD24A"/>
-      <rect x="8" y="10" width="4" height="1" fill="#FFD24A"/>
-      <rect x="5" y="11" width="2" height="1" fill="#58E1FF"/>
-      <rect x="13" y="11" width="2" height="1" fill="#58E1FF"/>
+      <rect x="1" y="7" width="6" height="2" fill="#1F4E8A"/>
+      <rect x="2" y="6" width="4" height="1" fill="#2E6BB5"/>
+      <rect x="9" y="7" width="5" height="2" fill="#1F4E8A"/>
+      <rect x="10" y="6" width="3" height="1" fill="#2E6BB5"/>
+      <rect x="0" y="9" width="4" height="1" fill="#FFD24A"/>
+      <rect x="9" y="9" width="4" height="1" fill="#FFD24A"/>
+      <rect x="5" y="10" width="1" height="1" fill="#58E1FF"/>
+      <rect x="13" y="10" width="1" height="1" fill="#58E1FF"/>
     </g></svg>`,
   },
   {
@@ -220,15 +222,15 @@ export const COSMETICS: Cosmetic[] = [
     glow: '#FFB03A',
     anchor: { x: 37, y: 60, size: 24 },
     svg: `<svg viewBox="0 0 16 16" ${PIXEL}><g>
-      <rect x="5" y="4" width="6" height="9" fill="#F57C1F"/>
-      <rect x="3" y="5" width="2" height="4" fill="#F57C1F"/>
-      <rect x="11" y="5" width="2" height="4" fill="#F57C1F"/>
-      <rect x="5" y="7" width="6" height="1" fill="#FFF3B0"/>
-      <rect x="5" y="10" width="6" height="1" fill="#FFF3B0"/>
+      <rect x="5" y="4" width="6" height="6" fill="#F57C1F"/>
+      <rect x="3" y="5" width="2" height="3" fill="#F57C1F"/>
+      <rect x="11" y="5" width="2" height="3" fill="#F57C1F"/>
+      <rect x="5" y="6" width="6" height="1" fill="#FFF3B0"/>
+      <rect x="5" y="8" width="6" height="1" fill="#FFF3B0"/>
       <rect x="3" y="6" width="2" height="1" fill="#FFF3B0"/>
       <rect x="11" y="6" width="2" height="1" fill="#FFF3B0"/>
       <rect x="6" y="4" width="4" height="1" fill="#FFD98A"/>
-      <rect x="6" y="12" width="4" height="1" fill="#C25A10"/>
+      <rect x="5" y="9" width="6" height="1" fill="#C25A10"/>
     </g></svg>`,
   },
   {
@@ -240,13 +242,13 @@ export const COSMETICS: Cosmetic[] = [
     glow: '#BFE9FF',
     anchor: { x: 32, y: 54, size: 36 },
     svg: `<svg viewBox="0 0 16 16" ${PIXEL}><g opacity="0.82">
-      <rect x="6" y="2" width="4" height="2" fill="#BFE9FF"/>
-      <rect x="5" y="4" width="6" height="3" fill="#BFE9FF"/>
-      <rect x="3" y="7" width="10" height="4" fill="#BFE9FF"/>
-      <rect x="2" y="11" width="12" height="2" fill="#BFE9FF"/>
-      <rect x="7" y="4" width="2" height="8" fill="#8FD0EA"/>
-      <rect x="4" y="8" width="1" height="2" fill="#FFFFFF" opacity="0.85"/>
-      <rect x="11" y="9" width="1" height="2" fill="#FFFFFF" opacity="0.85"/>
+      <rect x="6" y="3" width="4" height="1" fill="#BFE9FF"/>
+      <rect x="4" y="4" width="8" height="2" fill="#BFE9FF"/>
+      <rect x="2" y="6" width="12" height="3" fill="#BFE9FF"/>
+      <rect x="2" y="9" width="12" height="1" fill="#A6DCF2"/>
+      <rect x="7" y="4" width="2" height="5" fill="#8FD0EA"/>
+      <rect x="4" y="7" width="1" height="1" fill="#FFFFFF" opacity="0.85"/>
+      <rect x="11" y="7" width="1" height="1" fill="#FFFFFF" opacity="0.85"/>
     </g></svg>`,
   },
 ];

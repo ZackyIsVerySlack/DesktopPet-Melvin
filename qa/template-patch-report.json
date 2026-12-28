@@ -22,13 +22,6 @@
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
-      "file": "src/renderer/pet/index.ts",
-      "before": "d40fa2958727f652b4d9924d9ea590e33e023400ad94a8fe6d8b7ac89bced761",
-      "after": "c2453181c7c4459c311585b117d3d98dee8b246fc5780c2905d1bc8250de5b94",
-      "reason": "桌宠窗口的互动（特训/换行头/面壁/嘲讽）只有气泡没有声音：模板脚本拿不到 IPC，新增 melvin:activity 广播把动作转给模板配音，并在模板接管时取消原反馈气泡。",
-      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
-    },
-    {
       "file": "src/shared/contracts.ts",
       "before": "efaa21dfd2a6a0207a85001f4cc9434477ecd881cb07a11cca54f1ccfce09252",
       "after": "83e862dac298f5d72f7df01004acaa6022d37cb728737e0e3f523017aa8c2547",
@@ -43,16 +36,23 @@
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
+      "file": "src/renderer/pet/index.ts",
+      "before": "4b71ab0652369e38171c8888ae991306b211d757cfc6f81e54fb6c190e490e39",
+      "after": "e6aaec099910880cb4d0477a66542fd316b436d6e4b1a3ac5ecc392f0912fac3",
+      "reason": "桌宠窗口的互动（特训/换行头/面壁/嘲讽）只有气泡没有声音：模板脚本拿不到 IPC，新增 melvin:activity 广播把动作转给模板配音，并在模板接管时取消原反馈气泡。",
+      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
+    },
+    {
       "file": "package.json",
-      "before": "4b90db919cc468f6981e8ef9e4b5430d0f3bb792f80911bbd28c12ba46e45bd2",
-      "after": "d63a8b69a66f620f6b978e311bc97bb2f70535e243144d42f06cbc4df77e2bbf",
+      "before": "d63a8b69a66f620f6b978e311bc97bb2f70535e243144d42f06cbc4df77e2bbf",
+      "after": "6828296cd67a2be6cf34af0bafc7dfdc35b63a7406794aa6eadd6abc23ad69af",
       "reason": "版本号随功能性更新推进（如 1.1.0 贴边/无文字/俚语配音；1.2.0 改名 Melvin修炼手册），需要新版本号才能让 Squirrel 干净地装成 app-<ver>，不必清缓存覆盖安装。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
       "file": "package-lock.json",
-      "before": "1a402889bd9a98899bcab25df476aac14d4c3a0c5a8f8dd3b38bb540beec913d",
-      "after": "7b0eb0ad1e879f5da0cbb5d39368ff9b31bb29858d47d2cd1634e3b77f1f974e",
+      "before": "7b0eb0ad1e879f5da0cbb5d39368ff9b31bb29858d47d2cd1634e3b77f1f974e",
+      "after": "06c3aa94d4f7d2c03ec168b36d86af743f6539763575dd1a4f438c01a4d44b75",
       "reason": "与 package.json 的版本号同步。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     }
