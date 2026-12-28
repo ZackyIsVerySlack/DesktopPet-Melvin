@@ -29,8 +29,8 @@ const el = {
   stageName: must<HTMLElement>('stage-name'),
   stageSprite: must<HTMLImageElement>('stage-sprite'),
   bubble: must<HTMLElement>('bubble'),
-  entranceBtn: must<HTMLButtonElement>('btn-entrance'),
-  faceWallBtn: must<HTMLButtonElement>('btn-face-wall'),
+  togglePetVisible: must<HTMLElement>('toggle-pet-visible'),
+  toggleHour: must<HTMLElement>('toggle-hour'),
   footStats: must<HTMLElement>('foot-stats'),
   toast: must<HTMLElement>('toast'),
   toggleAlwaysOnTop: must<HTMLElement>('toggle-always-on-top'),
@@ -39,6 +39,7 @@ const el = {
   sizeRow: must<HTMLElement>('size-row'),
   langRow: must<HTMLElement>('lang-row'),
   actionList: must<HTMLElement>('action-list'),
+  voiceList: must<HTMLElement>('voice-list'),
 };
 
 let settings: Settings | null = null;
@@ -119,19 +120,27 @@ function renderStage(): void {
 
 /* ---------------- 显隐桌宠 ---------------- */
 
-// 两个按钮就是一句话的两个方向：叫出来要有登场动画，收起来要先面壁再消失，不凭空不见。
-function showEntrance(): void {
-  void window.petAPI?.window.showPet();
-  animate('show-off', 6000);
-  announce('show-off');
+// 一个勾选框管两件事：勾上叫出来（登场动画），取消就面壁再藏起来，不凭空不见。
+let petVisible = true;
+
+function setPetVisible(visible: boolean): void {
+  animate(visible ? 'show-off' : 'jail', visible ? 6000 : 4200);
+  announce(visible ? 'show-off' : 'jail');
   void refreshStats();
 }
 
-function hideByFaceWall(): void {
-  void window.petAPI?.window.faceWallHide();
-  animate('jail', 4200);
-  announce('jail');
-  void refreshStats();
+/** 勾选框只负责发命令，状态等主进程推 visibility 事件回来再摆，免得勾了没生效还显示勾上。 */
+function bindPetVisibilityToggle(): void {
+  el.togglePetVisible.addEventListener('click', () => {
+    if (petVisible) void window.petAPI?.window.faceWallHide();
+    else void window.petAPI?.window.showPet();
+    setPetVisible(!petVisible);
+  });
+}
+
+function renderPetVisible(): void {
+  el.togglePetVisible.classList.toggle('active', petVisible);
+  el.togglePetVisible.setAttribute('aria-checked', String(petVisible));
 }
 
 /** 小屋自己放音：桌宠那边接到的是 silent 活动，不会再放一遍。 */
@@ -143,30 +152,67 @@ function announce(state: string): void {
   say(VOICE_LINES[key]);
 }
 
-/* ---------------- 动作与配音清单 ---------------- */
+/* ---------------- 动作 / 配音两块清单 ---------------- */
 
-// 顺序即展示顺序：桌宠闲着自己会做的排前面，贴边、报时这类系统动作垫后。
+// 顺序即展示顺序：桌宠闲着自己会做的排前面，贴边这类系统动作垫后。整点报时单独一个开关，不进清单。
 const ACTION_ROWS: string[] = [
-  'happy', 'waving', 'jumping', 'failed', 'levelup', 'notify', 'peek',
+  'happy', 'waving', 'jumping', 'failed', 'notify', 'peek',
   'eat', 'lift', 'dance', 'taunt', 'show-off', 'jail', 'beg',
-  'edge-dock', 'edge-peek', 'hour',
+  'edge-dock', 'edge-peek',
 ];
 
 function linesOf(key: string): readonly string[] {
-  return STATE_LINES[key] ?? EDGE_LINES[key] ?? (key === 'hour' ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(String) : []);
+  return STATE_LINES[key] ?? EDGE_LINES[key] ?? [];
+}
+
+function isMuted(key: string): boolean {
+  return (settings?.mutedActions ?? []).includes(key);
+}
+
+function toggleAction(key: string): void {
+  const next = new Set(settings?.mutedActions ?? []);
+  if (next.has(key)) next.delete(key);
+  else next.add(key);
+  void patchSettings({ mutedActions: [...next] });
+}
+
+function buildToggle(key: string): HTMLElement {
+  const toggle = document.createElement('div');
+  toggle.className = 'toggle';
+  toggle.classList.toggle('active', !isMuted(key));
+  toggle.setAttribute('role', 'switch');
+  toggle.setAttribute('aria-checked', String(!isMuted(key)));
+  toggle.addEventListener('click', () => toggleAction(key));
+  return toggle;
 }
 
 function renderActions(): void {
   el.actionList.innerHTML = '';
-  const muted = new Set(settings?.mutedActions ?? []);
+  for (const key of ACTION_ROWS) {
+    if (linesOf(key).length === 0) continue;
+    const row = document.createElement('div');
+    row.className = 'action-item';
+
+    const name = document.createElement('b');
+    name.textContent = t(`action.${key}`);
+
+    row.append(name, buildToggle(key));
+    el.actionList.appendChild(row);
+  }
+  el.toggleHour.classList.toggle('active', !isMuted('hour'));
+  el.toggleHour.setAttribute('aria-checked', String(!isMuted('hour')));
+}
+
+function renderVoices(): void {
+  el.voiceList.innerHTML = '';
   for (const key of ACTION_ROWS) {
     const lines = linesOf(key);
     if (lines.length === 0) continue;
     const row = document.createElement('div');
-    row.className = 'action-item';
+    row.className = 'voice-item';
 
     const head = document.createElement('div');
-    head.className = 'action-head';
+    head.className = 'voice-head';
 
     const text = document.createElement('div');
     const name = document.createElement('b');
@@ -181,19 +227,7 @@ function renderActions(): void {
     demo.textContent = t('actions.demo');
     demo.addEventListener('click', () => { void demoAction(key, lines); });
 
-    const toggle = document.createElement('div');
-    toggle.className = 'toggle';
-    toggle.classList.toggle('active', !muted.has(key));
-    toggle.setAttribute('role', 'switch');
-    toggle.setAttribute('aria-checked', String(!muted.has(key)));
-    toggle.addEventListener('click', () => {
-      const next = new Set(settings?.mutedActions ?? []);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      void patchSettings({ mutedActions: [...next] });
-    });
-
-    head.append(text, demo, toggle);
+    head.append(text, demo);
 
     const list = document.createElement('ul');
     list.className = 'action-lines';
@@ -204,7 +238,7 @@ function renderActions(): void {
     }
 
     row.append(head, list);
-    el.actionList.appendChild(row);
+    el.voiceList.appendChild(row);
   }
 }
 
@@ -257,6 +291,8 @@ async function patchSettings(patch: Partial<Settings>): Promise<void> {
     toast(t('toast.settingsFail'));
   }
   renderSettings();
+  // 动作清单里的开关也吃同一份设置，改完要一起重画，否则点了看着没反应。
+  renderActions();
 }
 
 /* ---------------- 脚注 ---------------- */
@@ -301,7 +337,9 @@ function renderAll(): void {
   applyLang();
   renderSettings();
   renderActions();
+  renderVoices();
   renderFoot();
+  renderPetVisible();
 }
 
 let voiceOn = true;
@@ -338,8 +376,8 @@ function bindEvents(): void {
       void patchSettings({ lang: next });
     });
   }
-  el.entranceBtn.addEventListener('click', showEntrance);
-  el.faceWallBtn.addEventListener('click', hideByFaceWall);
+  bindPetVisibilityToggle();
+  el.toggleHour.addEventListener('click', () => { toggleAction('hour'); });
   el.stageSprite.addEventListener('click', () => {
     animate('happy', 1300);
     announce('happy');
@@ -356,6 +394,15 @@ async function boot(): Promise<void> {
   onLangChange(renderAll);
   bindEvents();
   await loadSettings();
+  try {
+    petVisible = (await window.petAPI?.window.isPetVisible()) ?? true;
+  } catch {
+    petVisible = true;
+  }
+  window.petAPI?.events.onPetVisibility((visible) => {
+    petVisible = visible;
+    renderPetVisible();
+  });
   // 设置里存的语言是权威值：换机器、清 localStorage 之后界面和菜单都还跟着它。
   if (settings && settings.lang !== getLang()) setLang(settings.lang);
   await refreshStats();

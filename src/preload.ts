@@ -42,10 +42,12 @@ const api: PetAPI = {
     hidePet: () => ipcRenderer.invoke('window:hide-pet') as Promise<void>,
     showPet: () => ipcRenderer.invoke('window:show-pet') as Promise<void>,
     faceWallHide: () => ipcRenderer.invoke('window:face-wall-hide') as Promise<void>,
+    isPetVisible: () => ipcRenderer.invoke('window:pet-visible') as Promise<boolean>,
   },
   runtime: {
     ready: (report: RuntimeReadyReport) => ipcRenderer.invoke('runtime:ready', report) as Promise<void>,
     fail: (report: RuntimeFailureReport) => ipcRenderer.invoke('runtime:fail', report) as Promise<void>,
+    state: (stateId, durationMs) => { ipcRenderer.send('runtime:pet-state', stateId, durationMs); },
   },
   events: {
     onStateActivity: (listener) => subscribe<StateActivity>('state:activity', listener),
@@ -53,6 +55,7 @@ const api: PetAPI = {
     onReminderCompose: (listener) => subscribe<void>('reminder:compose', listener),
     onStats: (listener) => subscribe<PetStats>('pet:stats', listener),
     onSettings: (listener) => subscribe<Settings>('settings:changed', listener),
+    onPetVisibility: (listener) => subscribe<boolean>('pet:visibility', listener),
     onTypingStatus: (listener) => subscribe<TypingStatus>('typing:status', listener),
   },
 };

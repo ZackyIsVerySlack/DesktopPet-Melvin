@@ -38,22 +38,30 @@
           <h2 data-i18n="pet.title">桌宠显隐</h2>
           <span class="panel-hint" data-i18n="pet.hint">右键桌宠也有</span>
         </div>
-        <div class="action-row" id="pet-row">
-          <button class="action-btn" id="btn-entrance" type="button">
-            <span>✨</span><em data-i18n="pet.entrance">闪亮登场</em>
-          </button>
-          <button class="action-btn" id="btn-face-wall" type="button">
-            <span>🧱</span><em data-i18n="pet.faceWall">面壁隐居</em>
-          </button>
+        <div class="setting-row">
+          <div><b data-i18n="pet.show">在桌面显示 Melvin</b><small data-i18n="pet.showDesc">关掉他就面壁藏起来</small></div>
+          <div class="toggle active" id="toggle-pet-visible" role="switch"></div>
         </div>
       </section>
 
       <section class="panel">
         <div class="panel-head">
-          <h2 data-i18n="actions.title">动作与配音</h2>
+          <h2 data-i18n="actions.title">动作</h2>
           <span class="panel-hint" data-i18n="actions.hint">关掉的动作不会再出现</span>
         </div>
-        <div class="action-list" id="action-list"></div>
+        <div class="action-list scroll-box" id="action-list"></div>
+        <div class="setting-row hour-row">
+          <div><b data-i18n="action.hour">整点报时</b><small data-i18n="actions.hourDesc">每小时报一次钟点</small></div>
+          <div class="toggle active" id="toggle-hour" role="switch"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 data-i18n="voice.title">配音</h2>
+          <span class="panel-hint" data-i18n="voice.hint">每行是这个动作会说的话</span>
+        </div>
+        <div class="voice-list scroll-box" id="voice-list"></div>
       </section>
 
       <section class="panel">

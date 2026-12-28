@@ -74,6 +74,8 @@ function setState(stateId: string, durationMs?: number): boolean {
   container.dataset.state = snapshot.stateId;
   const frameUrl = assetMap.get(snapshot.frame);
   if (frameUrl) sprite.src = frameUrl;
+  // 主进程只知道它自己发的动作，点击和待机自选动作的时长得由这边报，不然它会在这时候发动「自己溜达」。
+  window.petAPI?.runtime.state(stateId, Math.max(0, durationMs ?? 0));
   return true;
 }
 

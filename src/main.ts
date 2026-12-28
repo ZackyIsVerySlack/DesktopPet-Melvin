@@ -245,6 +245,21 @@ function secureWindow(options: Electron.BrowserWindowConstructorOptions, role: R
 
 function petSize(): number { return Math.round(spec.experience.petSizing.baseWindowPx * settings.petScale); }
 
+// 留 40px 而不是贴死：贴边判定容差是 28px，贴着摆会被立刻当成「停在边上」缩进屏幕外。
+const PET_START_MARGIN_PX = 40;
+
+function placePetBottomRight(): void {
+  if (!petWindow || petWindow.isDestroyed()) return;
+  const bounds = petWindow.getBounds();
+  const work = screen.getPrimaryDisplay().workArea;
+  petWindow.setBounds({
+    x: work.x + work.width - bounds.width - PET_START_MARGIN_PX,
+    y: work.y + work.height - bounds.height - PET_START_MARGIN_PX,
+    width: bounds.width,
+    height: bounds.height,
+  }, false);
+}
+
 function applyPetSettings(): void {
   if (!petWindow || petWindow.isDestroyed()) return;
   // 尺寸一变，贴边那套 tucked/peeked 坐标就作废了，先散掉再重算。
@@ -410,6 +425,8 @@ function releaseEdgeDock(): void {
 // 走得比原来快一点：80px/s 配跑动作像在滑，160px/s 才看得出是在跑。
 const ROAM_SPEED_PX_PER_S = 160;
 const ROAM_BREATH_MS = { min: 7000, max: 15000 };
+// 桌宠自己报上来的「这个动作还要演多久」：只有它知道点击、待机自选动作的时长，主进程拿不到。
+let petBusyUntil = 0;
 let roamEnabled = spec.features.autonomousMovement;
 let roamTimer: ReturnType<typeof setTimeout> | undefined;
 let roamStep: ReturnType<typeof setInterval> | undefined;
@@ -420,6 +437,11 @@ function scheduleRoam(delayMs?: number): void {
   const wait = delayMs ?? ROAM_BREATH_MS.min + Math.random() * (ROAM_BREATH_MS.max - ROAM_BREATH_MS.min);
   roamTimer = setTimeout(() => {
     roamTimer = undefined;
+    // 他正在吃东西/举铁/被戳，就别这时候开跑：动作演一半被跑步顶掉，看着像卡住了。
+    if (Date.now() < petBusyUntil) {
+      scheduleRoam(1200);
+      return;
+    }
     startRoam();
   }, wait);
 }
@@ -438,6 +460,7 @@ function stopRoam(reason: string): void {
 function startRoam(): void {
   if (!roamEnabled || !petWindow || petWindow.isDestroyed() || !petWindow.isVisible()) return;
   if (dragSession || edgeDock || edgeAnim) return scheduleRoam();
+  if (Date.now() < petBusyUntil) return scheduleRoam(1200);
   const bounds = petWindow.getBounds();
   const work = screen.getDisplayMatching(bounds).workArea;
   const minX = work.x;
@@ -516,9 +539,12 @@ function createWindows(): void {
       syncEdgeDock();
     }, 450);
   });
+  petWindow.on('show', () => notifyPetVisibility(true));
+  petWindow.on('hide', () => notifyPetVisibility(false));
   petWindow.once('ready-to-show', () => {
     applyPetSettings();
-    petWindow?.center();
+    // 别居中：屏幕正中正好压着用户在看的窗口，落到右下角像只蹲在桌边的宠物。
+    placePetBottomRight();
     if (e2eMode) petWindow?.showInactive();
     else petWindow?.show();
     runtimeWindowReady = Boolean(petWindow?.isVisible());
@@ -556,6 +582,10 @@ function createWindows(): void {
     opacity: e2eMode ? 0 : 1,
   }, 'dashboard', DASHBOARD_WINDOW_PRELOAD_WEBPACK_ENTRY);
   void dashboardWindow.loadURL(DASHBOARD_WINDOW_WEBPACK_ENTRY);
+  // 只靠开窗那一刻的 show/hide 事件会漏：小屋若在桌宠已经显示之后才打开，勾选框会一直显示「关」。
+  dashboardWindow.webContents.on('did-finish-load', () => {
+    notifyPetVisibility(petWindow?.isVisible() === true);
+  });
   dashboardWindow.on('close', (event) => {
     if (!isQuitting) { event.preventDefault(); dashboardWindow?.hide(); }
   });
@@ -602,6 +632,11 @@ function broadcastSettings(): void {
   for (const window of [petWindow, reminderWindow, dashboardWindow]) {
     if (window && !window.isDestroyed()) window.webContents.send('settings:changed', settings);
   }
+}
+
+function notifyPetVisibility(visible: boolean): void {
+  if (!dashboardWindow || dashboardWindow.isDestroyed()) return;
+  dashboardWindow.webContents.send('pet:visibility', visible);
 }
 
 function activityForTrigger(trigger: string, kind: string, feedback?: string, durationMs?: number): StateActivity {
@@ -681,6 +716,14 @@ function menuLabel(key: string): string {
   return menuText(settings.lang, key);
 }
 
+// 整点报时在开关列表里和普通动作共用 mutedActions，一处关掉主进程、桌宠、小屋全都停。
+function toggleHourlyChime(): void {
+  const muted = new Set(settings.mutedActions ?? []);
+  if (muted.has('hour')) muted.delete('hour');
+  else muted.add('hour');
+  void saveSettings({ ...settings, mutedActions: [...muted] });
+}
+
 function buildPetMenu(): Electron.MenuItemConstructorOptions[] {
   const items: Electron.MenuItemConstructorOptions[] = [];
   items.push({ label: menuLabel('menu.entrance'), click: () => void entranceFromMenu() });
@@ -700,6 +743,10 @@ function buildPetMenu(): Electron.MenuItemConstructorOptions[] {
   items.push({
     label: menuLabel(settings.clickThrough ? 'menu.clickThroughOff' : 'menu.clickThroughOn'),
     click: () => void saveSettings({ ...settings, clickThrough: !settings.clickThrough }),
+  });
+  items.push({
+    label: menuLabel((settings.mutedActions ?? []).includes('hour') ? 'menu.hourOff' : 'menu.hourOn'),
+    click: toggleHourlyChime,
   });
   items.push({
     label: menuLabel(roamEnabled ? 'menu.roamOn' : 'menu.roamOff'),
@@ -967,6 +1014,14 @@ function registerIpc(): void {
   ipcMain.handle('window:hide-pet', (event) => { assertSender(event, ['pet', 'dashboard']); petWindow?.hide(); });
   ipcMain.handle('window:show-pet', (event) => { assertSender(event, ['dashboard', 'reminder']); void entranceFromMenu(); });
   ipcMain.handle('window:face-wall-hide', (event) => { assertSender(event, ['dashboard']); faceWallThenHide(); });
+  ipcMain.handle('window:pet-visible', (event) => { assertSender(event, ['dashboard']); return Boolean(petWindow?.isVisible()); });
+  // send 不是 invoke：桌宠每切一次状态都会报一声，不该为它多等一个回包。
+  ipcMain.on('runtime:pet-state', (event, stateId: unknown, durationMs: unknown) => {
+    if (event.sender !== petWindow?.webContents) return;
+    if (typeof stateId !== 'string') return;
+    const ms = typeof durationMs === 'number' && Number.isFinite(durationMs) ? durationMs : 0;
+    petBusyUntil = Date.now() + Math.max(0, ms);
+  });
 }
 
 async function initialize(): Promise<void> {
@@ -981,7 +1036,10 @@ async function initialize(): Promise<void> {
   await logger.write('info', 'main-initializing', { platform: process.platform, arch: process.arch, version: spec.app.version, schemaVersion: spec.schemaVersion });
   createWindows();
   createTray();
-  reminders.forEach(scheduleReminder);
+  reminders.forEach((reminder) => {
+    // 过期的提醒不在开机时补弹：用户开机看到「添加提醒」自己蹦出来，会当成 bug。
+    if (Date.parse(reminder.dueAt) > Date.now()) scheduleReminder(reminder);
+  });
   restartTypingListener();
   scheduleRoam();
 }

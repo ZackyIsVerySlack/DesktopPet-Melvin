@@ -464,20 +464,69 @@ button {
   margin-top: 1px;
   font-size: 9px;
   color: var(--muted);
-}
-/* 清单一行两段：上面动作名+演示+开关，下面这个动作的全部台词。 */
-.action-item {
-  display: block;
-  padding: 8px 10px;
+}/* 动作清单只放名字+开关，一行一个，短。 */
+.action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
-.action-head {
+.action-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  background: #1b1824;
+  border: 2px solid #000;
+  box-shadow: inset 0 0 0 1px #332d40;
+}
+
+.action-item b {
+  font-size: 11px;
+}
+
+/* 两个清单都要限高滚动：嘲讽 26 句平铺会把整页顶到看不见设置。 */
+.scroll-box {
+  max-height: 240px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.scroll-box::-webkit-scrollbar {
+  width: 8px;
+}
+
+.scroll-box::-webkit-scrollbar-thumb {
+  background: #4a405c;
+  border: 2px solid #000;
+}
+
+.hour-row {
+  margin-top: 8px;
+}
+
+/* 配音清单：每段一个动作名+句数+演示，下面逐条台词。 */
+.voice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.voice-item {
+  padding: 8px 10px;
+  background: #1b1824;
+  border: 2px solid #000;
+  box-shadow: inset 0 0 0 1px #332d40;
+}
+
+.voice-head {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.action-head > div:first-child {
+.voice-head > div:first-child {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -485,12 +534,12 @@ button {
   gap: 6px;
 }
 
-.action-head b {
+.voice-head b {
   font-size: 11px;
   white-space: nowrap;
 }
 
-.action-head small {
+.voice-head small {
   display: inline;
   margin: 0;
   font-size: 9px;

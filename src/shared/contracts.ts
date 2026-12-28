@@ -207,10 +207,14 @@ export interface PetAPI {
     showPet: () => Promise<void>;
     /** 面壁隐居：先播面壁动画，再隐藏窗口。 */
     faceWallHide: () => Promise<void>;
+    /** 桌宠此刻是否露在桌面上，小屋那个勾选框读它。 */
+    isPetVisible: () => Promise<boolean>;
   };
   runtime: {
     ready: (report: RuntimeReadyReport) => Promise<void>;
     fail: (report: RuntimeFailureReport) => Promise<void>;
+    /** 桌宠把自己的动作报给主进程：主进程靠它避免在动作演一半时发动「自己溜达」。 */
+    state: (stateId: string, durationMs: number) => void;
   };
   events: {
     onStateActivity: (listener: (activity: StateActivity) => void) => () => void;
@@ -218,6 +222,8 @@ export interface PetAPI {
     onReminderCompose: (listener: () => void) => () => void;
     onStats: (listener: (stats: PetStats) => void) => () => void;
     onSettings: (listener: (settings: Settings) => void) => () => void;
+    /** 桌宠被藏起来或被叫回来时推给小屋，勾选框才不会和桌面状态打架。 */
+    onPetVisibility: (listener: (visible: boolean) => void) => () => void;
       onTypingStatus: (listener: (status: TypingStatus) => void) => () => void;
   };
 }

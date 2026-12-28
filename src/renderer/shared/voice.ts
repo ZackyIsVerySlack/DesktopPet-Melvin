@@ -4,8 +4,6 @@ import { VOICE_DATA, VOICE_DURATION_MS } from './voice-data';
 export type HourKey = `hour${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12}`;
 
 export type VoiceKey =
-  | 'levelup'
-  | 'levelup2'
   | 'phase'
   | 'jail'
   | 'out'
@@ -67,8 +65,6 @@ export type VoiceKey =
 
 /** 配音对应的字幕；除升级那句固定的「Oi 我 level up 了」，其余都按 Singlish 的嘴法写。 */
 export const VOICE_LINES: Record<VoiceKey, string> = {
-  levelup: 'Oi！我 level up liao！',
-  levelup2: 'Wah lao，又 up 一级 liao！Steady lah！',
   phase: '换 shift 了 lah！早上 makan，下午 dance，晚上 gym，我 Melvin 不会累 one！',
   jail: 'Aiyo，被关进小黑屋 liao…先 lepak 一个钟 lah，显。',
   out: '出来 liao！养足精神，who wants to try？Come come，不要 shy lah！',
@@ -149,7 +145,6 @@ export const STATE_LINES: Record<string, VoiceKey[]> = {
   waving: ['waving'],
   jumping: ['jumping'],
   failed: ['failed'],
-  levelup: ['levelup', 'levelup2'],
   notify: ['notify'],
   peek: ['peek1', 'peek2'],
   eat: ['eat', 'eatwin'],
@@ -177,7 +172,6 @@ export const STATE_VOICE: Record<string, VoiceKey> = {
   waving: 'waving',
   jumping: 'jumping',
   failed: 'failed',
-  levelup: 'levelup',
   notify: 'notify',
   peek: 'peek1',
   eat: 'eat',

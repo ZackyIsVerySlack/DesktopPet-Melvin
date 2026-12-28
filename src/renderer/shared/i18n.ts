@@ -12,7 +12,9 @@ const STRINGS: Record<string, Entry> = {
   'app.name': { zh: 'Melvin修炼手册', en: 'Melvin Training Handbook' },
   'topbar.close': { zh: '收起小屋', en: 'Hide dashboard' },
 
-  'pet.title': { zh: '桌宠显隐', en: 'Show or hide' },
+  'pet.title': { zh: '桌宠显示', en: 'Show the pet' },
+  'pet.show': { zh: '在桌面显示 Melvin', en: 'Keep Melvin on the desktop' },
+  'pet.showDesc': { zh: '关掉他就面壁藏起来', en: 'Off: he faces the wall and hides' },
   'pet.hint': { zh: '右键桌宠也有', en: 'Also on the pet’s right-click' },
   'pet.entrance': { zh: '闪亮登场', en: 'Make an entrance' },
   'pet.faceWall': { zh: '面壁隐居', en: 'Face the wall' },
@@ -29,8 +31,11 @@ const STRINGS: Record<string, Entry> = {
   'settings.size': { zh: '桌宠大小', en: 'Pet size' },
   'settings.sizeDesc': { zh: '桌面那个小窗口', en: 'The little desktop window' },
 
-  'actions.title': { zh: '动作与配音', en: 'Actions & voice' },
+  'actions.title': { zh: '动作', en: 'Actions' },
+  'actions.hourDesc': { zh: '每小时报一次钟点', en: 'Announces the clock every hour' },
   'actions.hint': { zh: '关掉的动作不会再出现', en: 'Off means it never shows up' },
+  'voice.title': { zh: '配音', en: 'Voice lines' },
+  'voice.hint': { zh: '每行是这个动作会说的话', en: 'Every line this action can say' },
   'actions.lines': { zh: '{n} 句台词', en: '{n} line(s)' },
   'actions.demo': { zh: '演示', en: 'Play' },
   'action.happy': { zh: '乐一下', en: 'Chuckle' },
