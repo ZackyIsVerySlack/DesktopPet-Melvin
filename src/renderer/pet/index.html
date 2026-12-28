@@ -133,13 +133,12 @@
 
       // 右键菜单/小屋触发的互动，台词在 spec 里、声音在这页内联的音频里，两套说法会串味：
       // 认得出动作就由这里同时管声音和字幕，并取消 index.ts 那边的反馈气泡。
+      // 自己溜达时吃东西、举铁也会走这条路（kind=ambient），配一句才不显得干动。
       var STATE_VOICE = {
-        'train-eat': 'traineat',
-        'train-dance': 'traindance',
-        'train-fitness': 'traingym',
+        eat: 'traineat',
+        lift: 'traingym',
         'show-off': 'equip',
         jail: 'jail',
-        taunt: 'taunt',
         // 被叫回屏幕里，问一句「叫我做莫？」。
         peek: 'call'
       };

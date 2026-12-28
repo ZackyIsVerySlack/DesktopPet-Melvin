@@ -4,7 +4,7 @@
     "name": "Melvin修炼手册",
     "executableName": "MelvinHandbook",
     "appId": "com.melvin.diary",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "language": "zh-CN"
   },
   "targets": {
@@ -30,7 +30,7 @@
       "怕老婆"
     ],
     "preserveTraits": [
-      "大头小身的像素比例",
+      "大头小身的比例",
       "圆脸双下巴",
       "黑色短碎发",
       "粗眉小眼睛",
@@ -39,7 +39,7 @@
       "深灰运动短裤",
       "人字拖",
       "圆肚腩",
-      "16位像素画风"
+      "平滑卡通画风"
     ],
     "style": "custom",
     "mirrorSafe": false
@@ -71,50 +71,11 @@
     },
     "interactions": [
       {
-        "id": "train-eat",
-        "emoji": "🍗",
-        "label": "食力特训",
-        "stateId": "train-eat",
-        "durationMs": 2600,
-        "affectionGain": 2,
-        "feedback": [
-          "Oi，先来三只鸡腿 lah",
-          "这一桌我包完 liao，不要抢 hor",
-          "食力值，steady 往上冲"
-        ]
-      },
-      {
-        "id": "train-dance",
-        "emoji": "💃",
-        "label": "舞力特训",
-        "stateId": "train-dance",
-        "durationMs": 2600,
-        "affectionGain": 2,
-        "feedback": [
-          "看我的 move，very power leh",
-          "Auntie 都要跟我学两步 lah",
-          "舞力值，muscle 跟节奏一起走"
-        ]
-      },
-      {
-        "id": "train-fitness",
-        "emoji": "💪",
-        "label": "武力特训",
-        "stateId": "train-fitness",
-        "durationMs": 2600,
-        "affectionGain": 2,
-        "feedback": [
-          "举起 liao，不要看我肚子 hor",
-          "一百下，做完才准走 leh",
-          "武力值，gym 出来的才是真的"
-        ]
-      },
-      {
         "id": "show-off",
         "emoji": "😎",
         "label": "摆个造型",
         "stateId": "show-off",
-        "durationMs": 2400,
+        "durationMs": 3400,
         "affectionGain": 3,
         "feedback": [
           "看我 this pose，stylo 到爆",
@@ -127,25 +88,12 @@
         "emoji": "🚔",
         "label": "去面个壁",
         "stateId": "jail",
-        "durationMs": 3200,
+        "durationMs": 4200,
         "affectionGain": 1,
         "feedback": [
           "罚我蹲这里 lah，sian",
           "一个小时，很快 one",
           "蹲着也算修炼 meh"
-        ]
-      },
-      {
-        "id": "taunt",
-        "emoji": "😏",
-        "label": "让他嘲两句",
-        "stateId": "taunt",
-        "durationMs": 3000,
-        "affectionGain": 1,
-        "feedback": [
-          "就 liddat？can or not 你？",
-          "你看这个人 lah，really cannot make it",
-          "回家睡觉 better leh"
         ]
       }
     ]
@@ -163,8 +111,8 @@
       "intensity": 0.06
     },
     "idleIntervalMs": {
-      "min": 6000,
-      "max": 12000
+      "min": 7000,
+      "max": 14000
     }
   },
   "features": {
@@ -332,9 +280,9 @@
         "run-right/run-right-07.png",
         "run-right/run-right-08.png"
       ],
-      "frameDurationMs": 100,
+      "frameDurationMs": 90,
       "loop": true,
-      "priority": 45,
+      "priority": 80,
       "interrupt": "resume",
       "cooldownMs": 0,
       "direction": "right",
@@ -342,7 +290,7 @@
         "x": 0.5,
         "y": 0.944
       },
-      "mirrorSafe": true
+      "mirrorSafe": false
     },
     {
       "id": "run-left",
@@ -359,9 +307,9 @@
         "run-left/run-left-07.png",
         "run-left/run-left-08.png"
       ],
-      "frameDurationMs": 100,
+      "frameDurationMs": 90,
       "loop": true,
-      "priority": 45,
+      "priority": 80,
       "interrupt": "resume",
       "cooldownMs": 0,
       "direction": "left",
@@ -369,7 +317,7 @@
         "x": 0.5,
         "y": 0.944
       },
-      "mirrorSafe": true
+      "mirrorSafe": false
     },
     {
       "id": "waving",
@@ -480,25 +428,25 @@
       "mirrorSafe": true
     },
     {
-      "id": "train-eat",
+      "id": "eat",
       "triggers": [
-        "interaction:train-eat"
+        "ambient:eat"
       ],
       "frames": [
-        "train-eat/train-eat-01.png",
-        "train-eat/train-eat-02.png",
-        "train-eat/train-eat-03.png",
-        "train-eat/train-eat-04.png",
-        "train-eat/train-eat-05.png",
-        "train-eat/train-eat-06.png",
-        "train-eat/train-eat-07.png",
-        "train-eat/train-eat-08.png"
+        "eat/eat-01.png",
+        "eat/eat-02.png",
+        "eat/eat-03.png",
+        "eat/eat-04.png",
+        "eat/eat-05.png",
+        "eat/eat-06.png",
+        "eat/eat-07.png",
+        "eat/eat-08.png"
       ],
-      "frameDurationMs": 130,
+      "frameDurationMs": 190,
       "loop": true,
-      "priority": 85,
-      "interrupt": "restart",
-      "cooldownMs": 300,
+      "priority": 58,
+      "interrupt": "resume",
+      "cooldownMs": 800,
       "direction": "neutral",
       "anchor": {
         "x": 0.5,
@@ -507,25 +455,25 @@
       "mirrorSafe": true
     },
     {
-      "id": "train-dance",
+      "id": "lift",
       "triggers": [
-        "interaction:train-dance"
+        "ambient:lift"
       ],
       "frames": [
-        "train-dance/train-dance-01.png",
-        "train-dance/train-dance-02.png",
-        "train-dance/train-dance-03.png",
-        "train-dance/train-dance-04.png",
-        "train-dance/train-dance-05.png",
-        "train-dance/train-dance-06.png",
-        "train-dance/train-dance-07.png",
-        "train-dance/train-dance-08.png"
+        "lift/lift-01.png",
+        "lift/lift-02.png",
+        "lift/lift-03.png",
+        "lift/lift-04.png",
+        "lift/lift-05.png",
+        "lift/lift-06.png",
+        "lift/lift-07.png",
+        "lift/lift-08.png"
       ],
-      "frameDurationMs": 120,
+      "frameDurationMs": 190,
       "loop": true,
-      "priority": 85,
-      "interrupt": "restart",
-      "cooldownMs": 300,
+      "priority": 58,
+      "interrupt": "resume",
+      "cooldownMs": 800,
       "direction": "neutral",
       "anchor": {
         "x": 0.5,
@@ -534,23 +482,23 @@
       "mirrorSafe": true
     },
     {
-      "id": "train-fitness",
+      "id": "dance",
       "triggers": [
-        "interaction:train-fitness"
+        "pointer:tap"
       ],
       "frames": [
-        "train-fitness/train-fitness-01.png",
-        "train-fitness/train-fitness-02.png",
-        "train-fitness/train-fitness-03.png",
-        "train-fitness/train-fitness-04.png",
-        "train-fitness/train-fitness-05.png",
-        "train-fitness/train-fitness-06.png",
-        "train-fitness/train-fitness-07.png",
-        "train-fitness/train-fitness-08.png"
+        "dance/dance-01.png",
+        "dance/dance-02.png",
+        "dance/dance-03.png",
+        "dance/dance-04.png",
+        "dance/dance-05.png",
+        "dance/dance-06.png",
+        "dance/dance-07.png",
+        "dance/dance-08.png"
       ],
-      "frameDurationMs": 120,
+      "frameDurationMs": 160,
       "loop": true,
-      "priority": 85,
+      "priority": 72,
       "interrupt": "restart",
       "cooldownMs": 300,
       "direction": "neutral",
@@ -575,7 +523,7 @@
         "show-off/show-off-07.png",
         "show-off/show-off-08.png"
       ],
-      "frameDurationMs": 130,
+      "frameDurationMs": 150,
       "loop": true,
       "priority": 85,
       "interrupt": "restart",
@@ -644,7 +592,7 @@
     {
       "id": "taunt",
       "triggers": [
-        "interaction:taunt"
+        "pointer:tap"
       ],
       "frames": [
         "taunt/taunt-01.png",
@@ -656,7 +604,7 @@
         "taunt/taunt-07.png",
         "taunt/taunt-08.png"
       ],
-      "frameDurationMs": 180,
+      "frameDurationMs": 220,
       "loop": false,
       "priority": 94,
       "interrupt": "restart",

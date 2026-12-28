@@ -13,7 +13,7 @@
         <div class="brand-mark">MEL</div>
         <div class="brand-text">
           <h1 data-i18n="app.name">Melvin修炼手册</h1>
-          <p id="phase-line">早班 · 食力</p>
+          <p id="scene-line">Kopitiam 早点摊</p>
         </div>
       </div>
       <div class="topbar-right">
@@ -26,33 +26,11 @@
         <div class="scene" id="scene"></div>
         <div class="stage-top">
           <span class="stage-name" id="stage-name">Kopitiam 早点摊</span>
-          <span class="stage-clock" id="stage-clock">本班还剩 0 小时</span>
         </div>
         <div class="sprite-box" id="sprite-box">
           <img id="stage-sprite" alt="Melvin" draggable="false" />
         </div>
         <div class="bubble" id="bubble" hidden></div>
-        <div class="jail-badge" id="jail-badge" hidden>
-          <span class="jail-bars">▮▮▮</span>
-          <span id="jail-text">小黑屋面壁中</span>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-head">
-          <h2 data-i18n="stats.title">三项能力</h2>
-          <span class="panel-hint" id="streak-hint" data-i18n="stats.hint">每小时自动 +1</span>
-        </div>
-        <div class="stat-list" id="stat-list"></div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-head">
-          <h2 data-i18n="phase.title">本班进度</h2>
-          <span class="panel-hint" id="phase-hint">早班 06:00 - 14:00</span>
-        </div>
-        <div class="phase-track" id="phase-track"></div>
-        <p class="panel-note" id="phase-note">每小时能力值 +1，熬完八小时换班。</p>
       </section>
 
       <section class="panel">
@@ -101,38 +79,7 @@
       </section>
     </main>
 
-    <div class="overlay" id="game-overlay" hidden>
-      <div class="game-panel">
-        <div class="game-head">
-          <div>
-            <b id="game-title">开练</b>
-            <small id="game-sub">难度 1</small>
-          </div>
-          <button class="icon-btn" id="game-close">✕</button>
-        </div>
-        <div class="game-bar-wrap">
-          <div class="game-bar" id="game-bar"><i id="game-bar-fill"></i></div>
-          <div class="game-hud" id="game-hud"></div>
-        </div>
-        <div class="game-body" id="game-body"></div>
-        <div class="game-foot" id="game-foot"></div>
-      </div>
-    </div>
-
-    <div class="overlay" id="result-overlay" hidden>
-      <div class="result-panel">
-        <div class="result-title" id="result-title">赢了</div>
-        <img class="result-sprite" id="result-sprite" alt="Melvin">
-        <div class="result-lines" id="result-lines"></div>
-        <div class="result-actions">
-          <button class="btn btn-ghost" id="result-close" data-i18n="result.close">收工</button>
-          <button class="btn btn-primary" id="result-again" data-i18n="result.again">再来一局</button>
-        </div>
-      </div>
-    </div>
-
     <div class="toast" id="toast" hidden></div>
   </div>
 </body>
 </html>
-
