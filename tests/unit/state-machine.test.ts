@@ -30,11 +30,12 @@ test('timed looping activity returns to idle', () => {
   assert.equal(machine.tick(10_000).stateId, 'idle');
 });
 
-test('only idle loops indefinitely by default', () => {
+test('looping states keep playing until something else takes over', () => {
   const machine = new PetStateMachine([idle, state('looping', { loop: true })], 0);
   machine.start('looping', 0);
   assert.equal(machine.tick(199).stateId, 'looping');
-  assert.equal(machine.tick(200).stateId, 'idle');
+  // 跑步这类循环动作由外部（窗口走动/互动）决定什么时候收，不能凭帧数自己回待机。
+  assert.equal(machine.tick(2000).stateId, 'looping');
 });
 
 test('priority, restart and resume rules are enforced', () => {

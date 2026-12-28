@@ -30,6 +30,15 @@ for (const state of petSpec.states) {
   assetFrames.set(state.id, state.frames);
 }
 
+const stateById = new Map(petSpec.states.map((state) => [state.id, state]));
+
+// 只有 run-right 一套跑步帧，向左边跑靠 CSS 的 scale 翻转；用 scale 而不是改 transform，
+// 因为呼吸/挤压动画占着 transform，写进去会被下一帧动画顶掉。
+function applyMirror(stateId: string): void {
+  const state = stateById.get(stateId);
+  sprite.style.setProperty('scale', state && state.mirrorSafe && state.direction === 'left' ? '-1 1' : '1 1');
+}
+
 const stateMachine = new PetStateMachine(petSpec.states, performance.now());
 container.dataset.state = stateMachine.currentStateId();
 let idleTimer: ReturnType<typeof setTimeout> | null = null;
@@ -71,6 +80,7 @@ function setState(stateId: string, durationMs?: number): void {
   container.dataset.state = snapshot.stateId;
   const frameUrl = assetMap.get(snapshot.frame);
   if (frameUrl) sprite.src = frameUrl;
+  applyMirror(snapshot.stateId);
 }
 
 // 动画循环
@@ -80,9 +90,12 @@ function animate(timestamp: number): void {
   if (snapshot.stateChanged) {
     const frameUrl = assetMap.get(snapshot.frame);
     if (frameUrl) sprite.src = frameUrl;
+    applyMirror(snapshot.stateId);
   }
   animationFrame = requestAnimationFrame(animate);
 }
+
+const AMBIENT_ACTIONS = ['waving', 'jumping', 'happy', 'levelup'].filter((id) => stateById.has(id));
 
 // 调度空闲事件（眨眼、随机动作）
 function scheduleIdleEvents(): void {
@@ -103,7 +116,11 @@ function scheduleIdleEvents(): void {
   const idleMax = petSpec.motion.idleIntervalMs.max;
   const idleDelay = idleMin + Math.random() * (idleMax - idleMin);
   idleTimer = setTimeout(() => {
-    // 暂时不实现随机动作，保持 idle
+    // 一个人待着别只有呼吸：偶尔挥个手、跳一下，像 petdex 那些宠物自己找事做。
+    if (stateMachine.currentStateId() === 'idle' && Math.random() < 0.5) {
+      const pick = AMBIENT_ACTIONS[Math.floor(Math.random() * AMBIENT_ACTIONS.length)];
+      if (pick) setState(pick);
+    }
     scheduleIdleEvents();
   }, idleDelay);
 }
@@ -212,10 +229,13 @@ async function init(): Promise<void> {
       image.onerror = () => reject(new Error(`Runtime asset failed to decode: ${name}`));
       image.src = url;
     })));
-    const reference = loadedAssets[0];
-    if (!reference) throw new Error('No runtime assets were loaded');
-    const invalidSize = loadedAssets.find((image) => image.naturalWidth !== reference.naturalWidth || image.naturalHeight !== reference.naturalHeight);
-    if (invalidSize) throw new Error('Runtime assets do not share one decoded frame size');
+    // 身份母图（512 方形缩略图）只在契约里占一个位，不参与帧尺寸校验。
+    const framePx = petSpec.experience.petSizing.framePx;
+    const frameAssets = loadedAssets.filter((_image, index) => expectedAssetNames[index] !== petSpec.character.coreAsset);
+    const reference = frameAssets[0];
+    if (!reference) throw new Error('No runtime animation frames were loaded');
+    const invalidSize = frameAssets.find((image) => image.naturalWidth !== framePx || image.naturalHeight !== framePx);
+    if (invalidSize) throw new Error(`Runtime frames must be ${framePx}x${framePx}, got ${invalidSize.naturalWidth}x${invalidSize.naturalHeight}`);
 
     // 素材确认可用后再启动 idle 和动画循环。
     setState('idle');

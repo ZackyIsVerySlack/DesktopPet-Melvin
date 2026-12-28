@@ -33,14 +33,9 @@ html, body {
   transition: transform 0.1s ease-out;
 }
 
+/* 2.0 起改成自己会动的桌宠：呼吸常驻，不再按住等 hover。 */
 .breathing {
   animation: breathe var(--breath-period, 3.2s) ease-in-out infinite;
-  /* 用户要求 hover 才动画化：呼吸跟帧序列都先按住，指针进来再跑。 */
-  animation-play-state: paused;
-}
-
-#pet-container:hover .breathing {
-  animation-play-state: running;
 }
 
 @keyframes breathe {

@@ -30,7 +30,8 @@ export class PetStateMachine {
 
   private durationFor(state: PetState, requested?: number): number {
     if (requested !== undefined && Number.isFinite(requested) && requested > 0) return requested;
-    if (state.id === this.idleState.id && state.loop) return 0;
+    // 循环状态一直播到被人接管：跑步要跟着窗口一路走，不能 800ms 自己跳回待机。
+    if (state.loop) return 0;
     return Math.max(1, state.frames.length * state.frameDurationMs);
   }
 
