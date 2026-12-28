@@ -2,7 +2,8 @@ import spec from '../../../pet-spec.json';
 import type { PetSpec, PetStats, Settings } from '../../shared/contracts';
 import { applyStaticText, getLang, onLangChange, pick, setLang, t } from '../shared/i18n';
 import type { Lang } from '../shared/i18n';
-import { playVoice, setVoiceEnabled, STATE_VOICE, VOICE_LINES } from '../shared/voice';
+import { playVoice, setVoiceEnabled, STATE_LINES, EDGE_LINES, VOICE_LINES } from '../shared/voice';
+import type { VoiceKey } from '../shared/voice';
 import './index.css';
 
 const petSpec = spec as PetSpec;
@@ -37,6 +38,7 @@ const el = {
   toggleVoice: must<HTMLElement>('toggle-voice'),
   sizeRow: must<HTMLElement>('size-row'),
   langRow: must<HTMLElement>('lang-row'),
+  actionList: must<HTMLElement>('action-list'),
 };
 
 let settings: Settings | null = null;
@@ -134,10 +136,95 @@ function hideByFaceWall(): void {
 
 /** 小屋自己放音：桌宠那边接到的是 silent 活动，不会再放一遍。 */
 function announce(state: string): void {
-  const key = STATE_VOICE[state];
-  if (!key) return;
+  const pool = STATE_LINES[state];
+  if (!pool || pool.length === 0) return;
+  const key = pool[Math.floor(Math.random() * pool.length)] ?? pool[0]!;
   playVoice(key);
   say(VOICE_LINES[key]);
+}
+
+/* ---------------- 动作与配音清单 ---------------- */
+
+// 顺序即展示顺序：桌宠闲着自己会做的排前面，贴边、报时这类系统动作垫后。
+const ACTION_ROWS: string[] = [
+  'happy', 'waving', 'jumping', 'failed', 'levelup', 'notify', 'peek',
+  'eat', 'lift', 'dance', 'taunt', 'show-off', 'jail', 'beg',
+  'edge-dock', 'edge-peek', 'hour',
+];
+
+function linesOf(key: string): readonly string[] {
+  return STATE_LINES[key] ?? EDGE_LINES[key] ?? (key === 'hour' ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(String) : []);
+}
+
+function renderActions(): void {
+  el.actionList.innerHTML = '';
+  const muted = new Set(settings?.mutedActions ?? []);
+  for (const key of ACTION_ROWS) {
+    const lines = linesOf(key);
+    if (lines.length === 0) continue;
+    const row = document.createElement('div');
+    row.className = 'action-item';
+
+    const head = document.createElement('div');
+    head.className = 'action-head';
+
+    const text = document.createElement('div');
+    const name = document.createElement('b');
+    name.textContent = t(`action.${key}`);
+    const note = document.createElement('small');
+    note.textContent = t('actions.lines', { n: lines.length });
+    text.append(name, note);
+
+    const demo = document.createElement('button');
+    demo.className = 'action-demo';
+    demo.type = 'button';
+    demo.textContent = t('actions.demo');
+    demo.addEventListener('click', () => { void demoAction(key, lines); });
+
+    const toggle = document.createElement('div');
+    toggle.className = 'toggle';
+    toggle.classList.toggle('active', !muted.has(key));
+    toggle.setAttribute('role', 'switch');
+    toggle.setAttribute('aria-checked', String(!muted.has(key)));
+    toggle.addEventListener('click', () => {
+      const next = new Set(settings?.mutedActions ?? []);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      void patchSettings({ mutedActions: [...next] });
+    });
+
+    head.append(text, demo, toggle);
+
+    const list = document.createElement('ul');
+    list.className = 'action-lines';
+    for (const lineKey of lines) {
+      const item = document.createElement('li');
+      item.textContent = VOICE_LINES[lineKey as VoiceKey] ?? lineKey;
+      list.appendChild(item);
+    }
+
+    row.append(head, list);
+    el.actionList.appendChild(row);
+  }
+}
+
+/** 演示＝真让桌宠演一遍：动画和这句台词都由桌宠窗口出，小屋不再重复发声。 */
+async function demoAction(key: string, lines: readonly string[]): Promise<void> {
+  // 整点报时没有对应动作，只能在小屋里放一句，日期不同句也不同，取一句当前钟点的最贴。
+  if (key === 'hour') {
+    const hourKey = (lines[new Date().getHours() % lines.length] ?? lines[0]!) as VoiceKey;
+    playVoice(hourKey);
+    say(VOICE_LINES[hourKey]);
+    return;
+  }
+  try {
+    await window.petAPI?.preview.play(key);
+  } catch {
+    // 桌宠窗口没开时退回到小屋自己念，免得按钮像坏的。
+    const lineKey = (lines[Math.floor(Math.random() * lines.length)] ?? lines[0]!) as VoiceKey;
+    playVoice(lineKey);
+    say(VOICE_LINES[lineKey]);
+  }
 }
 
 /* ---------------- 设置 ---------------- */
@@ -213,6 +300,7 @@ function applyLang(): void {
 function renderAll(): void {
   applyLang();
   renderSettings();
+  renderActions();
   renderFoot();
 }
 

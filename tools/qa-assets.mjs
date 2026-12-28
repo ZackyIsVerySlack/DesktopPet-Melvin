@@ -24,6 +24,9 @@ const states = !selectedStateId && !coreIsRuntimeFrame
   ? [{ id: 'core-ip', frames: [spec.character.coreAsset], triggers: [], anchor: { x: 0.5, y: 0.95 } }, ...runtimeStates]
   : runtimeStates;
 
+// 起跳、庆祝、闪亮登场有真实腾空相，脚底离地是动画内容而不是素材错位。
+const AIRBORNE = new Set(['jumping', 'levelup', 'show-off']);
+
 const REPAIRS = {
   INVALID_DIMENSIONS: 'Run process:assets for this state; delivered frames must be square RGBA at experience.petSizing.framePx.',
   NO_TRANSPARENCY: 'Regenerate with real alpha or a stable light simulated-transparency grid.',
@@ -173,8 +176,8 @@ for (const state of states) {
         const centerX = ((minX + maxX) / 2) / (canvasPx - 1);
         const bottomY = maxY / (canvasPx - 1);
         if (Math.abs(centerX - state.anchor.x) > 0.04) addDiagnostic(errors, diagnostics, 'ANCHOR_DRIFT', `horizontal anchor drift: ${centerX.toFixed(3)}`);
-        // 腾空帧脚底本来就离地，单帧也给同样的放宽额度，否则起跳最高那一帧过不了。
-        const bottomTolerance = ['jumping', 'levelup', 'show-off'].includes(state.id) ? 0.15 : 0.02;
+        // 腾空帧脚底本来就离地；奔跑的腾空相也一样，单帧额度按动作性质给。
+        const bottomTolerance = AIRBORNE.has(state.id) ? 0.15 : state.id.startsWith('run-') ? 0.06 : 0.02;
         if (Math.abs(bottomY - state.anchor.y) > bottomTolerance) addDiagnostic(errors, diagnostics, 'ANCHOR_DRIFT', `bottom anchor drift: ${bottomY.toFixed(3)}`);
         const occupancy = Math.max(maxX - minX + 1, maxY - minY + 1) / canvasPx;
         if (occupancy > maximumOccupancy) addDiagnostic(errors, diagnostics, 'OCCUPANCY_TOO_LARGE', `visible subject exceeds maximum occupancy: ${occupancy.toFixed(3)}`);
@@ -239,8 +242,10 @@ for (const state of states) {
   const maximumScaleRatio = lockedBody ? 1.14 : 1.25;
   const maximumCenterDrift = lockedBody ? 0.02 : 0.05;
   // 腾空类动作（起跳、庆祝、闪亮登场）脚底离地就是动画本身，按贴地阈值判会把正常位移算成漂移。
-  const airborne = ['jumping', 'levelup', 'show-off'].includes(state.id);
-  const maximumBottomDrift = lockedBody ? 0.01 : airborne ? 0.12 : 0.02;
+  // 奔跑也有腾空相，但幅度小得多，单独给一档，免得跑步看起来在上下跳。
+  const airborne = AIRBORNE.has(state.id);
+  const running = state.id.startsWith('run-');
+  const maximumBottomDrift = lockedBody ? 0.01 : airborne ? 0.12 : running ? 0.05 : 0.02;
   const scaleDrifts = lockedBody
     ? Math.max(...heights) / Math.min(...heights) > maximumScaleRatio
     : Math.max(...equivalentScales) / Math.min(...equivalentScales) > maximumScaleRatio;

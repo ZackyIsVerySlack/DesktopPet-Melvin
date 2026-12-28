@@ -25,14 +25,17 @@ export function localDateKey(date = new Date()): string {
 
 export function parseSettings(value: unknown): Settings {
   const obj = record(value, 'settings');
-  // 老版本 settings.json 没有 lang，缺省按中文补上，升级不该因为少个字段起不来。
-  const raw: Record<string, unknown> = { lang: 'zh', ...obj };
-  const expected = new Set(['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough', 'petScale', 'lang']);
+  // 老版本 settings.json 没有 lang / mutedActions，缺省补上，升级不该因为少个字段起不来。
+  const raw: Record<string, unknown> = { lang: 'zh', mutedActions: [], ...obj };
+  const expected = new Set(['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough', 'petScale', 'lang', 'mutedActions']);
   for (const key of Object.keys(raw)) if (!expected.has(key)) throw new TypeError(`Unknown settings field: ${key}`);
   for (const key of ['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough'] as const) {
     if (typeof raw[key] !== 'boolean') throw new TypeError(`Invalid settings field: ${key}`);
   }
   if (raw.lang !== 'zh' && raw.lang !== 'en') throw new TypeError('Invalid settings field: lang');
+  if (!Array.isArray(raw.mutedActions) || raw.mutedActions.some((name) => typeof name !== 'string')) {
+    throw new TypeError('Invalid settings field: mutedActions');
+  }
   if (typeof raw.petScale !== 'number' || !Number.isFinite(raw.petScale) || !PET_SCALES.includes(raw.petScale as typeof PET_SCALES[number])) {
     throw new TypeError('Invalid settings field: petScale');
   }
@@ -43,6 +46,7 @@ export function parseSettings(value: unknown): Settings {
     clickThrough: raw.clickThrough as boolean,
     petScale: raw.petScale,
     lang: raw.lang,
+    mutedActions: raw.mutedActions as string[],
   };
 }
 

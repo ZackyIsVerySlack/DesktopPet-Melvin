@@ -75,6 +75,7 @@ const defaultSettings: Settings = {
   clickThrough: false,
   petScale: spec.experience.petSizing.defaultScale,
   lang: 'zh',
+  mutedActions: [],
 };
 
 const defaultStats: PersistedStats = {
@@ -596,6 +597,13 @@ function sendActivity(activity: StateActivity): void {
   if (petWindow && !petWindow.isDestroyed()) petWindow.webContents.send('state:activity', activity);
 }
 
+// 动作开关是小屋改的、桌宠和小屋都要立刻跟上：谁改的谁自己已经重绘，这里只负责把新设置推给别的窗口。
+function broadcastSettings(): void {
+  for (const window of [petWindow, reminderWindow, dashboardWindow]) {
+    if (window && !window.isDestroyed()) window.webContents.send('settings:changed', settings);
+  }
+}
+
 function activityForTrigger(trigger: string, kind: string, feedback?: string, durationMs?: number): StateActivity {
   const state = stateForTrigger(trigger);
   return { kind, stateId: state?.id, durationMs, feedback };
@@ -735,6 +743,7 @@ async function saveSettings(next: Settings): Promise<Settings> {
   applyPetSettings();
   restartTypingListener();
   createTrayMenuRefresh();
+  broadcastSettings();
   // 切语言是全局的：窗口标题也得跟着换，不然英文界面配一个中文标题栏。
   if (dashboardWindow && !dashboardWindow.isDestroyed()) {
     dashboardWindow.setTitle(menuText(settings.lang, 'window.dashboardTitle', { name: spec.character.displayName }));
@@ -888,6 +897,18 @@ function registerIpc(): void {
     assertSender(event, ['pet', 'dashboard']);
     assertInteractionId(id);
     return triggerInteraction(id, event.sender !== petWindow?.webContents);
+  });
+  // 小屋的「演示」按钮：只把动作递给桌宠窗口，动画和台词都在那边出，小屋不重复发声。
+  ipcMain.handle('state:preview', (event, stateId: unknown) => {
+    assertSender(event, ['dashboard']);
+    if (typeof stateId !== 'string' || !/^[a-z][a-z0-9-]*$/.test(stateId)) return;
+    if (stateId === 'edge-dock' || stateId === 'edge-peek') {
+      sendActivity({ kind: stateId, durationMs: 2600 });
+      return;
+    }
+    const state = spec.states.find((candidate) => candidate.id === stateId);
+    if (!state) return;
+    sendActivity({ kind: 'preview', stateId: state.id, durationMs: 8000 });
   });
   ipcMain.handle('files:put', async (event, paths: unknown) => {
     assertSender(event, ['pet']);

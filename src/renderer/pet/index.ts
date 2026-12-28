@@ -67,13 +67,14 @@ function showFeedback(text: string): void {
   }, 2000);
 }
 
-// 切换状态
-function setState(stateId: string, durationMs?: number): void {
-  if (!stateMachine.start(stateId, performance.now(), durationMs)) return;
+// 切换状态：失败（优先级被压住、冷却中）要能告诉调用方，否则会出现「动画没起来、配音已经开唱」的错位。
+function setState(stateId: string, durationMs?: number): boolean {
+  if (!stateMachine.start(stateId, performance.now(), durationMs)) return false;
   const snapshot = stateMachine.tick(performance.now());
   container.dataset.state = snapshot.stateId;
   const frameUrl = assetMap.get(snapshot.frame);
   if (frameUrl) sprite.src = frameUrl;
+  return true;
 }
 
 // 模板脚本只能听见主进程发的活动，自己触发的动作要主动喊一声，配音才不会断。
@@ -92,23 +93,58 @@ function animate(): void {
   }
 }
 
+// 台词长度决定动作演多久：配音 4 秒、动画 1.8 秒就收，用户看到的就是「音画不匹配」。
+// 数值取该动作最长那条台词的时长（含每句尾部的换气余量）。
+const ACTION_VOICE_MS: Record<string, number> = {
+  happy: 6200,
+  waving: 3000,
+  jumping: 3700,
+  failed: 4000,
+  levelup: 3300,
+  notify: 3300,
+  eat: 6800,
+  lift: 7000,
+  dance: 5500,
+  taunt: 6700,
+  'show-off': 6500,
+  jail: 5100,
+  beg: 6000,
+  peek: 1600,
+};
+
+function durationFor(stateId: string, fallback: number): number {
+  return Math.max(fallback, ACTION_VOICE_MS[stateId] ?? 0);
+}
+
+// 小屋里的动作开关：关掉的动作既不会再随机出现，也不会出声。
+let mutedActions = new Set<string>();
+
+function isMuted(stateId: string): boolean {
+  return mutedActions.has(stateId);
+}
+
+function applyMuted(ids: string[]): void {
+  mutedActions = new Set(ids);
+  // 模板脚本读不到 IPC，把开关状态挂在 DOM 上，它自己判断要不要出声。
+  document.documentElement.dataset.muted = ids.join(',');
+}
+
 // 闲着的时候自己找事做：吃两只鸡腿、举几下铁，别的都是小动作。
-// durationMs 给足，让一轮手脚动作演完，不像闪一下就收。
 // 每个动作都由模板那边配一句专属台词，所以这里不需要再挑声音，只负责喊「我开始做这个了」。
 const AMBIENT_ACTIONS: Array<{ id: string; durationMs: number }> = [
-  { id: 'eat', durationMs: 7600 },
-  { id: 'lift', durationMs: 7200 },
-  { id: 'waving', durationMs: 1400 },
-  { id: 'jumping', durationMs: 1100 },
-  { id: 'happy', durationMs: 1300 },
-  { id: 'levelup', durationMs: 1600 },
+  { id: 'eat', durationMs: 6800 },
+  { id: 'lift', durationMs: 7000 },
+  { id: 'waving', durationMs: 3000 },
+  { id: 'jumping', durationMs: 3700 },
+  { id: 'happy', durationMs: 6200 },
+  { id: 'levelup', durationMs: 3300 },
 ].filter((action) => stateById.has(action.id));
 
 // 戳他时随机挑一个：多数是随便乐一下，偶尔跳两步舞或者开口嘲讽。
 const TAP_ACTIONS: Array<{ id: string; durationMs: number; weight: number }> = [
-  { id: 'happy', durationMs: 1300, weight: 4 },
-  { id: 'dance', durationMs: 6200, weight: 3 },
-  { id: 'taunt', durationMs: 5600, weight: 3 },
+  { id: 'happy', durationMs: 6200, weight: 4 },
+  { id: 'dance', durationMs: 5500, weight: 3 },
+  { id: 'taunt', durationMs: 6700, weight: 3 },
 ].filter((action) => stateById.has(action.id));
 
 // 眨眼和自己找事做各走各的定时器：以前共用一个调度函数，眨眼每次都会把「待会干点啥」的
@@ -128,9 +164,9 @@ function scheduleAmbient(): void {
   idleTimer = setTimeout(() => {
     // 一个人待着别只有呼吸：偶尔吃口东西、举两下铁，像 petdex 那些宠物自己找事做。
     if (stateMachine.currentStateId() === 'idle' && Math.random() < 0.6) {
-      const action = AMBIENT_ACTIONS[Math.floor(Math.random() * AMBIENT_ACTIONS.length)];
-      if (action) {
-        setState(action.id, action.durationMs);
+      const pool = AMBIENT_ACTIONS.filter((action) => !isMuted(action.id));
+      const action = pool[Math.floor(Math.random() * pool.length)];
+      if (action && setState(action.id, action.durationMs)) {
         announceState(action.id);
       }
     }
@@ -143,14 +179,16 @@ function scheduleIdleEvents(): void {
   scheduleAmbient();
 }
 
-function pickTapAction(): { id: string; durationMs: number } {
-  const total = TAP_ACTIONS.reduce((sum, action) => sum + action.weight, 0);
+function pickTapAction(): { id: string; durationMs: number } | undefined {
+  const pool = TAP_ACTIONS.filter((action) => !isMuted(action.id));
+  const total = pool.reduce((sum, action) => sum + action.weight, 0);
+  if (total <= 0) return undefined;
   let roll = Math.random() * total;
-  for (const action of TAP_ACTIONS) {
+  for (const action of pool) {
     roll -= action.weight;
     if (roll <= 0) return action;
   }
-  return TAP_ACTIONS[TAP_ACTIONS.length - 1] ?? { id: 'happy', durationMs: 1300 };
+  return pool[pool.length - 1];
 }
 
 // 点击事件
@@ -161,8 +199,8 @@ container.addEventListener('click', () => {
   }
   playSquash();
   const action = pickTapAction();
-  setState(action.id, action.durationMs);
-  // 戳出来的动作同样要出声：台词由模板按动作映射，不在这里随机挑。
+  // 动画没被允许（优先级/冷却）就别出声：这正是「连戳几下音画不同步」的来源。
+  if (!action || !setState(action.id, action.durationMs)) return;
   announceState(action.id);
   scheduleIdleEvents();
 });
@@ -227,8 +265,9 @@ container.addEventListener('contextmenu', (e) => {
 
 // 监听状态活动
 window.petAPI?.events.onStateActivity((activity: StateActivity) => {
-  if (activity.stateId) {
-    setState(activity.stateId, activity.durationMs);
+  // 被关掉的动作连主进程送来的也拒收，开关才是真的「不出现」。
+  if (activity.stateId && !isMuted(activity.stateId)) {
+    setState(activity.stateId, durationFor(activity.stateId, activity.durationMs ?? 0));
     scheduleIdleEvents();
   }
   // 桌宠窗口的音频都内联在模板脚本里（index.ts 这层拿不到），所以只广播动作，
@@ -246,6 +285,14 @@ window.petAPI?.events.onStateActivity((activity: StateActivity) => {
 // 初始化
 async function init(): Promise<void> {
   try {
+    // 动作开关要先拿到再开跑，否则第一次待机就可能播一个已经被关掉的动作。
+    try {
+      const settings = await window.petAPI?.settings.get();
+      if (settings) applyMuted(settings.mutedActions ?? []);
+    } catch {
+      // 设置读不出来就按全开跑，总比整只桌宠起不来好。
+    }
+    window.petAPI?.events.onSettings((settings) => applyMuted(settings.mutedActions ?? []));
     // 所有运行素材必须真实解码成功后才能报告 ready。
     const loadedAssets = await Promise.all(expectedAssetNames.map((name) => new Promise<HTMLImageElement>((resolve, reject) => {
       const url = assetMap.get(name);

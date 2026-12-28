@@ -1,0 +1,15 @@
+import WebSocket from 'ws';
+const port = 9338;
+const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+const pet = list.find((t) => t.url.includes('/pet_window/'));
+const ws = new WebSocket(pet.webSocketDebuggerUrl, { perMessageDeflate: false });
+await new Promise((r) => ws.once('open', r));
+let id = 0; const pending = new Map();
+ws.on('message', (raw) => { const m = JSON.parse(raw); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } });
+const send = (method, params = {}) => { const mid = ++id; ws.send(JSON.stringify({ id: mid, method, params })); return new Promise((r) => pending.set(mid, (m) => r(m.result ?? m.error))); };
+const ev = async (e) => (await send('Runtime.evaluate', { expression: e, returnByValue: true, includeCommandLineAPI: true, awaitPromise: true }))?.result?.value;
+console.log('window listeners =', await ev('Object.keys(getEventListeners(window)).join(",")'));
+console.log('container listeners =', await ev('Object.keys(getEventListeners(document.getElementById("pet-container"))).join(",")'));
+console.log('sprite =', await ev('document.getElementById("pet-sprite")?.getAttribute("src")?.slice(0,40)'));
+console.log('scripts =', await ev('[...document.scripts].map(s=>s.src||("inline:"+s.text.length)).join(" | ")'));
+ws.close();

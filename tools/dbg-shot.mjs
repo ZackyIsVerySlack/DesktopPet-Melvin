@@ -1,0 +1,16 @@
+import WebSocket from 'ws';
+import { writeFileSync } from 'node:fs';
+const port = 9339;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+const pet = list.find((t) => t.url.includes('/pet_window/'));
+const ws = new WebSocket(pet.webSocketDebuggerUrl, { perMessageDeflate: false });
+await new Promise((r) => ws.once('open', r));
+let id = 0; const pending = new Map();
+ws.on('message', (raw) => { const m = JSON.parse(raw); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } });
+const send = (method, params = {}) => { const mid = ++id; ws.send(JSON.stringify({ id: mid, method, params })); return new Promise((r) => pending.set(mid, (m) => r(m.result ?? m.error))); };
+await send('Emulation.setDeviceMetricsOverride', { width: 460, height: 460, deviceScaleFactor: 2, mobile: false });
+await sleep(1200);
+const res = await send('Page.captureScreenshot', { format: 'png' });
+writeFileSync('D:/CustomTools/MEL/work/pet-2.3-shots/idle-now.png', Buffer.from(res.data, 'base64'));
+ws.close();

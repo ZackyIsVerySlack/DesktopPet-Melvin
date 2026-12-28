@@ -14,6 +14,7 @@ const defaults: Settings = {
   clickThrough: false,
   petScale: 1,
   lang: 'zh',
+  mutedActions: [],
 };
 
 test('atomic JSON persistence round-trips without temporary files', async () => {

@@ -1,4 +1,4 @@
-import { VOICE_DATA } from './voice-data';
+import { VOICE_DATA, VOICE_DURATION_MS } from './voice-data';
 
 /** 整点报时那 12 句，键名 hour1..hour12 对应 12 小时制。 */
 export type HourKey = `hour${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12}`;
@@ -109,7 +109,7 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
   slang8: 'Last warning hor，再 kacau 我就不理你 liao。',
   slang9: 'Eee-yer，这样也敢拿出来，geli 到。',
   slang10: 'GG lah bro，deadline 明天，你还在 Slack。',
-  slang11: '你笑 ah？这种天气在看电脑？',
+  slang11: '你笑ah？这种天气还在看电脑？',
   slang12: 'Wah steady leh，come I clap for you。',
   slang13: 'Eh，no link leh，你讲这个跟我有什么关系？',
   slang14: 'Kena pang seh again，一个人吃饭真 显。',
@@ -143,6 +143,34 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
   hour12: 'Oi，已经十二点了 lah！',
 };
 
+/** 动作 → 该动作能说的台词池：同一种动作换着说法，才不会听两天就猜得到下一句。 */
+export const STATE_LINES: Record<string, VoiceKey[]> = {
+  happy: ['happy', 'click1', 'click2', 'click3'],
+  waving: ['waving'],
+  jumping: ['jumping'],
+  failed: ['failed'],
+  levelup: ['levelup', 'levelup2'],
+  notify: ['notify'],
+  peek: ['peek1', 'peek2'],
+  eat: ['eat', 'eatwin'],
+  lift: ['traingym', 'fightwin'],
+  dance: ['traindance', 'dancewin'],
+  taunt: [
+    'taunt', 'taunt2', 'taunt3', 'taunt4', 'taunt5', 'taunt6',
+    'slang1', 'slang2', 'slang3', 'slang4', 'slang5', 'slang6', 'slang7', 'slang8', 'slang9', 'slang10',
+    'slang11', 'slang12', 'slang13', 'slang14', 'slang15', 'slang16', 'slang17', 'slang18', 'slang19', 'motto',
+  ],
+  'show-off': ['showoff', 'equip', 'out', 'phase'],
+  jail: ['jail'],
+  beg: ['beg', 'beg2'],
+};
+
+/** 贴边那两句不在 spec 状态里，单独给池子。 */
+export const EDGE_LINES: Record<string, VoiceKey[]> = {
+  'edge-dock': ['tapao'],
+  'edge-peek': ['peek1', 'peek2'],
+};
+
 /** 动作 → 专属配音：桌宠小窗、小屋舞台、右键菜单共用这一张表，声音永远跟着动作走。 */
 export const STATE_VOICE: Record<string, VoiceKey> = {
   happy: 'happy',
@@ -160,6 +188,12 @@ export const STATE_VOICE: Record<string, VoiceKey> = {
   jail: 'jail',
   beg: 'beg',
 };
+
+/** 动作要演多久：取该动作台词里最长的那条，动画不会在声音还没说完时就收回待机。 */
+export function stateVoiceDurationMs(stateId: string): number {
+  const pool = STATE_LINES[stateId] ?? EDGE_LINES[stateId] ?? [];
+  return pool.reduce((max, key) => Math.max(max, VOICE_DURATION_MS[key] ?? 0), 0);
+}
 
 /** 12 小时制的整点报时键；0 点归到 hour12，凌晨也能报「十二点」。 */
 export function hourVoiceKey(hour: number): HourKey {

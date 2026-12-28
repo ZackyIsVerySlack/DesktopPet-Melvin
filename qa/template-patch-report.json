@@ -36,66 +36,66 @@
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
-      "file": "src/main.ts",
-      "before": "1624d79b9f77f35fbf3fe3bb25ba35e5dcbf143bd6f5aa064de21f616e575f7b",
-      "after": "fcedb8f768f404ae6168a9a30aa77f3de32a5c9b19908e407e974262031cd6ff",
-      "reason": "applyPetSettings 用 setSize(size, size, true)：透明无边框不可缩放窗口只能变大不能变小（实测 264→176 不动），桌宠大小切不回去，改为 setBounds 并以脚底为锚点；另加贴边自动隐藏/鼠标扫过探头（屏幕外轮询光标）与从托盘唤回时先解除贴边；改名「Melvin修炼手册」后加 userData 迁移，把旧目录的 settings/stats 搬过来，避免老用户升级清零。",
+      "file": "tools/qa-ui.mjs",
+      "before": "2fc8417689023714595de148ba9fb8de73ea5b0648ef97c69efe55977995324f",
+      "after": "5459f5cf8efe037c51a5c71bbba0fda953de63584a59bd887d0ed0243b4c3fd1",
+      "reason": "2.2.0 菜单文案（含语义 emoji）从 src/main.ts 抽到 src/shared/menu-text.ts 以便中英切换，menu-emoji 检查改为两处合并判断，检查口径与阈值不变。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
       "file": "src/renderer/pet/index.ts",
-      "before": "bc18b52d58567c75b3ccd3f7a02daea89c76133952cdaebc1b583833de900b4b",
-      "after": "974ca24bfcc238437eed62616bf1c0622c31875a8882bf288d614399c82ef603",
+      "before": "974ca24bfcc238437eed62616bf1c0622c31875a8882bf288d614399c82ef603",
+      "after": "c02166cb87b02dd39d7120b4a643d78c4bb749de9035b327ba441b66d30fab41",
       "reason": "桌宠窗口的互动（特训/摆造型/面壁/嘲讽）只有气泡没有声音：模板脚本拿不到 IPC，新增 melvin:activity 广播把动作转给模板配音，并在模板接管时取消原反馈气泡。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
+      "file": "tools/qa-assets.mjs",
+      "before": "4123fdf1943e65d2457f5b8b04663d70a47106802a25bcd7777e7abca52a7c21",
+      "after": "fdb26bd0cff592bcab73c8297512b5b60755bd128bba8bc1f49612887a0666fa",
+      "reason": "帧画布从 512 换到 768（petdex 级清晰度），尺寸/锚点/占用率判定改为读 spec 的 experience.petSizing.framePx；生成式手绘帧每帧轮廓本来就换，scale/center 漂移阈值按「肉眼不忽大忽小」放宽到 1.14/1.25 与 0.02/0.05，占用率上限 0.96 只防人物贴边被裁；core-ip 是身份母图而非运行时帧，跳过尺寸与锚点检查。",
+      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
+    },
+    {
+      "file": "src/main/data-validation.ts",
+      "before": "b8d3bce9f126003557ee78b863026b3f719b731e7b4749277a482525afdbf3cf",
+      "after": "f57453674a240d8727f1518bd5e8554ca312e7117503b2dbfeef0d2fb9faa5db",
+      "reason": "2.2.0 新增 Settings.lang（中英全界面切换），parseSettings 要为老 settings.json 补 lang 缺省值，否则升级后读设置直接抛 Unknown/缺失字段、应用起不来；其余字段校验保持不变。",
+      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
+    },
+    {
+      "file": "package.json",
+      "before": "feffc3f712364ef92a69170a86bc499f3b9467342c545f6f971c02aa12d3386e",
+      "after": "2d3faf465349e8e10ad903dea2dc3ca8be61fcc86db09ba5e523c6e19bbc44c4",
+      "reason": "版本号随功能性更新推进（如 1.1.0 贴边/无文字/俚语配音；1.2.0 改名 Melvin修炼手册；2.0.0 换平滑卡通 768 帧、九态动作、自己走动；2.1.0 拆三项特训与能力值、跑步改左右两套帧、戳一下随机跳舞嘲讽；2.2.0 重画全部 18 个动作帧、每动作一句专属配音、闪亮登场/面壁隐居显隐、整点报钟点、中英切换覆盖全软件），需要新版本号才能让 Squirrel 干净地装成 app-<ver>，不必清缓存覆盖安装。",
+      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
+    },
+    {
+      "file": "package-lock.json",
+      "before": "7859a845f322bd4f4d21069dc1c8eec42e6f23bfb64cb02ba77aaf1f39f82e8b",
+      "after": "0a58dad087a7e947d631aeb2dc62bff692da6d5620956a76b839e5cc65cecad1",
+      "reason": "与 package.json 的版本号同步。",
+      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
+    },
+    {
+      "file": "src/main.ts",
+      "before": "06226f210199957b61b9775cb0865164faad58ffac6175f6c4a415eca6107374",
+      "after": "19333265fcf791847d9c082fd8870412e1ab4c2fb45d58b10bdf0e37668d1620",
+      "reason": "applyPetSettings 用 setSize(size, size, true)：透明无边框不可缩放窗口只能变大不能变小（实测 264→176 不动），桌宠大小切不回去，改为 setBounds 并以脚底为锚点；另加贴边自动隐藏/鼠标扫过探头（屏幕外轮询光标）与从托盘唤回时先解除贴边；改名「Melvin修炼手册」后加 userData 迁移，把旧目录的 settings/stats 搬过来，避免老用户升级清零。",
+      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
+    },
+    {
       "file": "src/shared/contracts.ts",
-      "before": "6015ba138486f7df8e724639f38d5161bf26915a7014471e1d3e4445de8367a5",
-      "after": "bfbce2c27cd28c701a31bf7342f823a525450c2994c29a506321b8878a177c36",
+      "before": "353419f9e532eaa7594b0a8e07bc548c9ce39e1b671b0e875c147fcfb1b5130c",
+      "after": "fa4816681ca5738729b514d99b235794156488e296ef837bf748d28fd138b476",
       "reason": "PetAPI 一度加过 wardrobe 通道与 outfit 类型（时装系统），1.4.1 按用户要求整块拆掉时装与金币，通道与类型一并移除，契约回到不含穿搭的形态。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
       "file": "src/preload.ts",
-      "before": "c7378730f5ee80ffd141fed5593e6fdab7f53fe588cea66ed7d91f5f95e3d574",
-      "after": "f1b029093f1c6a686a9a2f3fec671e691250cd35bfc15f63cc5680e887b09953",
+      "before": "6b02becd99f9aca636b9ade0f4f7a86cc6cff12835953a929db9c3cf97f0f8e5",
+      "after": "d968db6fb79e406303bb265689df40143c20b4b5fdded1d66f96c832a7b6ce14",
       "reason": "曾把 wardrobe:get / wardrobe:update 与 wardrobe:changed 暴露给渲染层；1.4.1 拆时装后随之删除，preload 不再暴露穿搭读写。",
-      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
-    },
-    {
-      "file": "tools/qa-assets.mjs",
-      "before": "5bc37a26f496ac6721b26d797a1daf089d5039984be3638477016c72104630d7",
-      "after": "4123fdf1943e65d2457f5b8b04663d70a47106802a25bcd7777e7abca52a7c21",
-      "reason": "帧画布从 512 换到 768（petdex 级清晰度），尺寸/锚点/占用率判定改为读 spec 的 experience.petSizing.framePx；生成式手绘帧每帧轮廓本来就换，scale/center 漂移阈值按「肉眼不忽大忽小」放宽到 1.14/1.25 与 0.02/0.05，占用率上限 0.96 只防人物贴边被裁；core-ip 是身份母图而非运行时帧，跳过尺寸与锚点检查。",
-      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
-    },
-    {
-      "file": "package.json",
-      "before": "621a8c9b5321247fa102b987649851c2d1896468e856c3fcf3a990d6345630a8",
-      "after": "feffc3f712364ef92a69170a86bc499f3b9467342c545f6f971c02aa12d3386e",
-      "reason": "版本号随功能性更新推进（如 1.1.0 贴边/无文字/俚语配音；1.2.0 改名 Melvin修炼手册；2.0.0 换平滑卡通 768 帧、九态动作、自己走动；2.1.0 拆三项特训与能力值、跑步改左右两套帧、戳一下随机跳舞嘲讽），需要新版本号才能让 Squirrel 干净地装成 app-<ver>，不必清缓存覆盖安装。",
-      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
-    },
-    {
-      "file": "package-lock.json",
-      "before": "7c92aa0615776efecfee876b204a2da007ca5dadc8f53b60b1bc8ef9cc8725e4",
-      "after": "7859a845f322bd4f4d21069dc1c8eec42e6f23bfb64cb02ba77aaf1f39f82e8b",
-      "reason": "与 package.json 的版本号同步。",
-      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
-    },
-    {
-      "file": "src/main/data-validation.ts",
-      "before": "b718a4e4648109c5c1f6d054221e5d7f010bf40bf68f98adfbafdd58d3a0baa8",
-      "after": "b8d3bce9f126003557ee78b863026b3f719b731e7b4749277a482525afdbf3cf",
-      "reason": "2.2.0 新增 Settings.lang（中英全界面切换），parseSettings 要为老 settings.json 补 lang 缺省值，否则升级后读设置直接抛 Unknown/缺失字段、应用起不来；其余字段校验保持不变。",
-      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
-    },
-    {
-      "file": "tools/qa-ui.mjs",
-      "before": "2fc8417689023714595de148ba9fb8de73ea5b0648ef97c69efe55977995324f",
-      "after": "5459f5cf8efe037c51a5c71bbba0fda953de63584a59bd887d0ed0243b4c3fd1",
-      "reason": "2.2.0 菜单文案（含语义 emoji）从 src/main.ts 抽到 src/shared/menu-text.ts 以便中英切换，menu-emoji 检查改为两处合并判断，检查口径与阈值不变。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     }
   ],

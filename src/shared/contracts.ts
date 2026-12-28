@@ -119,6 +119,8 @@ export interface Settings {
   petScale: number;
   /** 界面语言存在设置里：右键菜单和托盘在渲染层之外，只有主进程读得到。 */
   lang: 'zh' | 'en';
+  /** 被关掉的动作/配音键：动作不再随机触发，配音也不再播。 */
+  mutedActions: string[];
 }
 
 export interface Reminder {
@@ -182,6 +184,10 @@ export interface PetAPI {
     trigger: (id: string) => Promise<InteractionResult>;
     stats: () => Promise<PetStats>;
   };
+  /** 小屋里「演示」按钮：让桌宠把某个动作连台词演一遍。 */
+  preview: {
+    play: (stateId: string) => Promise<void>;
+  };
   files: {
     getPathForFile: (file: File) => string;
     put: (paths: string[]) => Promise<{ copied: string[]; failed: Array<{ source: string; reason: string }> }>;
@@ -211,6 +217,7 @@ export interface PetAPI {
     onReminder: (listener: (reminder: Reminder) => void) => () => void;
     onReminderCompose: (listener: () => void) => () => void;
     onStats: (listener: (stats: PetStats) => void) => () => void;
+    onSettings: (listener: (settings: Settings) => void) => () => void;
       onTypingStatus: (listener: (status: TypingStatus) => void) => () => void;
   };
 }
@@ -248,11 +255,14 @@ export function assertSettingsPatch(value: unknown): asserts value is Partial<Se
   }
   const obj = value as Record<string, unknown>;
   const booleanKeys = new Set(['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough']);
-  const allowedKeys = new Set([...booleanKeys, 'petScale', 'lang']);
+  const allowedKeys = new Set([...booleanKeys, 'petScale', 'lang', 'mutedActions']);
   for (const [key, item] of Object.entries(obj)) {
     if (!allowedKeys.has(key)) throw new TypeError(`Unknown settings field: ${key}`);
     if (booleanKeys.has(key) && typeof item !== 'boolean') throw new TypeError(`Invalid settings field: ${key}`);
     if (key === 'lang' && item !== 'zh' && item !== 'en') throw new TypeError('Invalid settings field: lang');
+    if (key === 'mutedActions' && (!Array.isArray(item) || item.length > 64 || item.some((name) => typeof name !== 'string' || !/^[a-z][a-z0-9-]*$/.test(name)))) {
+      throw new TypeError('Invalid settings field: mutedActions');
+    }
     if (key === 'petScale' && (typeof item !== 'number' || !Number.isFinite(item) || ![0.65, 0.8, 1, 1.2].includes(item))) {
       throw new TypeError('Invalid settings field: petScale');
     }

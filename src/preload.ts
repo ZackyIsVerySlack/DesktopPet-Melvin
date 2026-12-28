@@ -22,6 +22,9 @@ const api: PetAPI = {
     trigger: (id) => ipcRenderer.invoke('interactions:trigger', id) as Promise<InteractionResult>,
     stats: () => ipcRenderer.invoke('interactions:stats') as Promise<PetStats>,
   },
+  preview: {
+    play: (stateId) => ipcRenderer.invoke('state:preview', stateId) as Promise<void>,
+  },
   files: {
     getPathForFile: (file) => webUtils.getPathForFile(file),
     put: (paths) => ipcRenderer.invoke('files:put', paths),
@@ -49,6 +52,7 @@ const api: PetAPI = {
     onReminder: (listener) => subscribe<Reminder>('reminder:due', listener),
     onReminderCompose: (listener) => subscribe<void>('reminder:compose', listener),
     onStats: (listener) => subscribe<PetStats>('pet:stats', listener),
+    onSettings: (listener) => subscribe<Settings>('settings:changed', listener),
     onTypingStatus: (listener) => subscribe<TypingStatus>('typing:status', listener),
   },
 };

@@ -436,3 +436,94 @@ button {
 .toast[hidden] {
   display: none;
 }
+
+/* 动作清单：一行一个开关，行高比设置行紧一点，17 行也放得下。 */
+.action-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.action-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  background: #1b1824;
+  border: 2px solid #000;
+  box-shadow: inset 0 0 0 1px #332d40;
+}
+
+.action-item b {
+  font-size: 11px;
+}
+
+.action-item small {
+  display: block;
+  margin-top: 1px;
+  font-size: 9px;
+  color: var(--muted);
+}
+/* 清单一行两段：上面动作名+演示+开关，下面这个动作的全部台词。 */
+.action-item {
+  display: block;
+  padding: 8px 10px;
+}
+
+.action-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.action-head > div:first-child {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.action-head b {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.action-head small {
+  display: inline;
+  margin: 0;
+  font-size: 9px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.action-demo {
+  flex: none;
+  padding: 3px 9px;
+  font: inherit;
+  font-size: 10px;
+  color: var(--text);
+  background: #2a2436;
+  border: 2px solid #000;
+  box-shadow: inset 0 0 0 1px #453b59;
+  cursor: pointer;
+}
+
+.action-demo:hover {
+  background: #3a3049;
+}
+
+.action-lines {
+  margin: 7px 0 0;
+  padding: 7px 0 0 16px;
+  border-top: 1px dashed #2f283d;
+  list-style: disc;
+}
+
+.action-lines li {
+  font-size: 10px;
+  line-height: 1.5;
+  color: #cdc5da;
+  overflow-wrap: anywhere;
+}

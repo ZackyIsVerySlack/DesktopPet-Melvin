@@ -4,7 +4,7 @@
     "name": "Melvin修炼手册",
     "executableName": "MelvinHandbook",
     "appId": "com.melvin.diary",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "language": "zh-CN"
   },
   "targets": {
@@ -75,7 +75,7 @@
         "emoji": "✨",
         "label": "闪亮登场",
         "stateId": "show-off",
-        "durationMs": 6000,
+        "durationMs": 6500,
         "affectionGain": 3,
         "feedback": [
           "看我 this pose，stylo 到爆",
@@ -88,7 +88,7 @@
         "emoji": "🧱",
         "label": "面壁隐居",
         "stateId": "jail",
-        "durationMs": 4200,
+        "durationMs": 5100,
         "affectionGain": 1,
         "feedback": [
           "罚我蹲这里 lah，sian",
@@ -597,5 +597,5 @@
     "timeoutMinutes": 30,
     "unsigned": true
   },
-  "version": "2.2.0"
+  "version": "2.3.0"
 }
