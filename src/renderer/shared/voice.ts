@@ -8,7 +8,6 @@ export type VoiceKey =
   | 'out'
   | 'win'
   | 'lose'
-  | 'shop'
   | 'greet'
   | 'eatwin'
   | 'dancewin'
@@ -64,7 +63,6 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
   out: '出来 liao！养足精神，who wants to try？Come come，不要 shy lah！',
   win: 'Steady lah！这叫实力，不是运气 one hor！',
   lose: 'Paiseh paiseh，coins 不够 lah…你去 win 多几把再来 one！',
-  shop: '钱就是要花 one！你看我这个 outfit，very stylo lah！',
   greet: 'Oi！Wóa sī Melvin lah！一天三班，eat 到饱、dance 到爽、gym 到赢，steady bom bibi！',
   eatwin: 'Burp～这一桌 all finished liao，shiok ah！食力值 very power one！',
   dancewin: '看到没有？我的 move 很 power leh，auntie uncle 全部让路 lah！',
@@ -125,7 +123,7 @@ export const CLICK_LINES: VoiceKey[] = [
   'slang11', 'slang12', 'slang13', 'slang14', 'slang15', 'slang16', 'slang17', 'slang18', 'slang19',
   'motto',
 ];
-/** 三个特训 + 换行头各配一句，按动作区分，别让四种操作听起来一模一样。 */
+/** 三个特训 + 摆造型各配一句，按动作区分，别让四种操作听起来一模一样。 */
 export const TRAIN_LINES = {
   eat: 'traineat',
   dance: 'traindance',
@@ -190,6 +188,8 @@ export function playVoice(key: VoiceKey): void {
 export function voiceLineOf(key: VoiceKey): string {
   return VOICE_LINES[key];
 }
+
+
 
 
 

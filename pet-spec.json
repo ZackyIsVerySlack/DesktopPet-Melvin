@@ -4,7 +4,7 @@
     "name": "Melvin修炼手册",
     "executableName": "MelvinHandbook",
     "appId": "com.melvin.diary",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "language": "zh-CN"
   },
   "targets": {
@@ -111,13 +111,13 @@
       {
         "id": "show-off",
         "emoji": "😎",
-        "label": "换身行头",
+        "label": "摆个造型",
         "stateId": "show-off",
         "durationMs": 2200,
         "affectionGain": 3,
         "feedback": [
-          "看我 this outfit，stylo 到爆",
-          "钱花了才叫钱 lah",
+          "看我 this pose，stylo 到爆",
+          "这个气场，街坊都要让路 lah",
           "都让一让，主角来了 sia"
         ]
       },
@@ -512,6 +512,7 @@
     "unsigned": true
   }
 }
+
 
 
 

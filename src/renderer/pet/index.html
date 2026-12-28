@@ -39,17 +39,6 @@
       position: relative;
       z-index: 1;
     }
-    /* 时装分前后两层：披风要压在身体后面才不糊住人，其余（兵器、战甲、头套、拖鞋）盖在身上。 */
-    #gear-back, #gear-front {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      transform-origin: bottom center;
-    }
-    #gear-back { z-index: 0; }
-    #gear-front { z-index: 2; }
-    #gear-back .gear-item, #gear-front .gear-item { position: absolute; }
-    #gear-back svg, #gear-front svg { display: block; width: 100%; height: 100%; }
     .breathing {
       animation: breathe var(--breath-period, 3.2s) ease-in-out infinite;
     }
@@ -92,9 +81,7 @@
 </head>
 <body>
   <div id="pet-container">
-    <div id="gear-back" aria-hidden="true"></div>
     <img id="pet-sprite" class="breathing" alt="桌宠" draggable="false">
-    <div id="gear-front" aria-hidden="true"></div>
     <div id="feedback-bubble"></div>
   </div>
   <!--CLICK_VOICE_START-->

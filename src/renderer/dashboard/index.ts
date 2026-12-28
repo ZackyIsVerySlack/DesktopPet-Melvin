@@ -1,7 +1,5 @@
 import spec from '../../../pet-spec.json';
 import type { PetSpec, PetStats, Settings, InteractionSpec } from '../../shared/contracts';
-import { COSMETICS, cosmeticName, cosmeticTagline, slotLabel } from '../shared/cosmetics';
-import type { Slot } from '../shared/cosmetics';
 import { DiaryEngine, STAT_META } from '../shared/cultivation';
 import type { DiarySnapshot, StatKey } from '../shared/cultivation';
 import { applyStaticText, getLang, onLangChange, pick, setLang, t } from '../shared/i18n';
@@ -13,8 +11,6 @@ import './index.css';
 
 const petSpec = spec as PetSpec;
 const assetContext = require.context('../../assets/pet', true, /\.png$/i);
-
-const SLOT_ORDER: Slot[] = ['cape', 'shoes', 'armor', 'weapon', 'helmet'];
 
 function must<T extends HTMLElement>(id: string): T {
   const node = document.getElementById(id);
@@ -31,7 +27,6 @@ function framesOf(state: string): string[] {
 }
 
 const el = {
-  coinValue: must<HTMLElement>('coin-value'),
   phaseLine: must<HTMLElement>('phase-line'),
   stage: must<HTMLElement>('stage'),
   stageName: must<HTMLElement>('stage-name'),
@@ -44,8 +39,6 @@ const el = {
   phaseTrack: must<HTMLElement>('phase-track'),
   phaseHint: must<HTMLElement>('phase-hint'),
   phaseNote: must<HTMLElement>('phase-note'),
-  shopGrid: must<HTMLElement>('shop-grid'),
-  shopHint: must<HTMLElement>('shop-hint'),
   actionRow: must<HTMLElement>('action-row'),
   footStats: must<HTMLElement>('foot-stats'),
   toast: must<HTMLElement>('toast'),
@@ -190,30 +183,6 @@ function animate(state: string, ms: number): void {
   cycleSprite();
 }
 
-// 舞台高 320px、立绘 286px 且底对齐（见 index.css 的 .stage / .sprite-box），
-// 时装锚点是立绘自身的 0–100 坐标，换算成 px 才不会随窗口宽度漂。
-const STAGE_HEIGHT = 320;
-const SPRITE_HEIGHT = 286;
-
-function renderCosmetics(): void {
-  for (const slot of SLOT_ORDER) {
-    const host = document.querySelector<HTMLElement>(`.cos-${slot}`);
-    if (!host) continue;
-    const id = snapshot.equipped[slot];
-    const item = COSMETICS.find((candidate) => candidate.id === id);
-    if (!item) {
-      host.innerHTML = '';
-      continue;
-    }
-    host.style.top = `${STAGE_HEIGHT - SPRITE_HEIGHT + (item.anchor.y / 100) * SPRITE_HEIGHT}px`;
-    host.style.left = `calc(50% + ${(item.anchor.x / 100) * SPRITE_HEIGHT - SPRITE_HEIGHT / 2}px)`;
-    host.style.width = `${(item.anchor.size / 100) * SPRITE_HEIGHT}px`;
-    host.style.transform = `rotate(${item.anchor.rotate ?? 0}deg)`;
-    host.style.color = item.glow;
-    host.innerHTML = item.svg;
-  }
-}
-
 function renderStage(): void {
   snapshot = engine.snapshot();
   el.stage.dataset.scene = sceneOf(snapshot);
@@ -225,7 +194,6 @@ function renderStage(): void {
   if (snapshot.jailed) {
     el.jailText.textContent = t('phase.jailText', { stat: statName(snapshot.jailStat ?? 'eat'), m: Math.ceil(snapshot.jailLeftMs / 60000) });
   }
-  renderCosmetics();
   cycleSprite();
 }
 
@@ -258,7 +226,6 @@ function renderStats(): void {
     row.appendChild(action);
     el.statList.appendChild(row);
   }
-  el.coinValue.textContent = String(snapshot.coins);
   el.phaseLine.textContent = snapshot.jailed ? t('phase.jailed') : pick(snapshot.phase.label, snapshot.phase.labelEn);
 }
 
@@ -280,93 +247,6 @@ function renderPhaseTrack(): void {
     : t('phase.note', { stat: statName(snapshot.phase.stat) });
 }
 
-/* ---------------- 商城 ---------------- */
-
-// 穿戴状态本来只活在小屋的 localStorage 里，桌面上的那只读不到；每次改动镜像一份到主进程，
-// 由它落 wardrobe.json 并广播，桌宠窗口才能立刻换装、重开也还穿着。
-function syncWardrobe(): void {
-  const outfit: Record<string, string> = {};
-  for (const [slot, id] of Object.entries(engine.snapshot().equipped)) {
-    if (typeof id === 'string') outfit[slot] = id;
-  }
-  window.petAPI?.wardrobe.update(outfit).catch(() => {});
-}
-
-// 清过缓存或换了机器时 localStorage 可能还是空的，但主进程里留着上次穿的那套；
-// 能穿就穿回去，穿不了（这号还没买过）就先留着，免得小屋一开反而把桌面那身衣服扒掉。
-async function adoptRemoteWardrobe(): Promise<void> {
-  if (Object.keys(engine.snapshot().equipped).length > 0) return;
-  const remote = (await window.petAPI?.wardrobe.get().catch(() => undefined)) ?? {};
-  const owned = engine.snapshot().owned;
-  for (const [slot, id] of Object.entries(remote)) {
-    const item = COSMETICS.find((candidate) => candidate.id === id && candidate.slot === slot);
-    if (item && owned.includes(id)) engine.equip(id);
-  }
-}
-
-function buyOrWear(itemId: string): void {
-  const item = COSMETICS.find((candidate) => candidate.id === itemId);
-  if (!item) return;
-  snapshot = engine.snapshot();
-  if (snapshot.equipped[item.slot] === item.id) {
-    engine.unequip(item.slot);
-    syncWardrobe();
-    playVoice('shop');
-    say(t('bubble.unequipped'));
-    renderAll();
-    return;
-  }
-  if (!snapshot.owned.includes(item.id)) {
-    const result = engine.buy(item.id);
-    if (!result.ok) {
-      toast(t('toast.short', { n: item.price - snapshot.coins }));
-      playVoice('lose');
-      say(t('bubble.poor'));
-      renderAll();
-      return;
-    }
-    toast(t('toast.bought', { name: cosmeticName(item) }));
-    engine.equip(item.id);
-  } else {
-    engine.equip(item.id);
-  }
-  syncWardrobe();
-  playVoice('equip');
-  say(VOICE_LINES.equip);
-  animate('show-off', 2400);
-  void window.petAPI?.interactions.trigger('show-off');
-  renderAll();
-}
-
-function renderShop(): void {
-  snapshot = engine.snapshot();
-  el.shopGrid.innerHTML = '';
-  el.shopHint.textContent = t('shop.hint', { n: snapshot.coins });
-  for (const item of COSMETICS) {
-    const owned = snapshot.owned.includes(item.id);
-    const equipped = snapshot.equipped[item.slot] === item.id;
-    const card = document.createElement('div');
-    card.className = `shop-card${owned ? ' owned' : ''}${equipped ? ' equipped' : ''}`;
-    card.innerHTML = `
-      <div class="shop-thumb" style="color:${item.glow}">${item.svg}</div>
-      <div class="shop-name">${cosmeticName(item)}</div>
-      <div class="shop-tag">${slotLabel(item.slot)} · ${cosmeticTagline(item)}</div>
-    `;
-    const bottom = document.createElement('div');
-    bottom.className = 'shop-bottom';
-    const price = document.createElement('div');
-    price.className = `shop-price${!owned && snapshot.coins < item.price ? ' lack' : ''}`;
-    price.textContent = owned ? t('shop.owned') : t('shop.price', { n: item.price });
-    const button = document.createElement('button');
-    button.className = equipped ? 'btn btn-ghost' : owned ? 'btn btn-primary' : 'btn';
-    button.textContent = equipped ? t('shop.wearing') : owned ? t('shop.wear') : t('shop.buy');
-    button.addEventListener('click', () => buyOrWear(item.id));
-    bottom.append(price, button);
-    card.appendChild(bottom);
-    el.shopGrid.appendChild(card);
-  }
-}
-
 /* ---------------- 互动 ---------------- */
 
 /** 互动按钮名写在 spec 里只有中文，英文名放这儿，spec 结构就不用为翻译多开字段。 */
@@ -374,7 +254,7 @@ const INTERACTION_LABEL_EN: Record<string, string> = {
   'train-eat': 'Eat Training',
   'train-dance': 'Dance Training',
   'train-fitness': 'Fight Training',
-  'show-off': 'Change Outfit',
+  'show-off': 'Strike a Pose',
   'visit-jail': 'Corner Time',
   taunt: 'Let Him Mock',
 };
@@ -527,7 +407,6 @@ function finishGame(kind: StatKey, win: boolean, score: number): void {
   el.resultLines.innerHTML = '';
   const lines = [
     t('result.score', { n: score }),
-    win ? t('result.coins', { n: outcome.coins }) : t('result.noCoins'),
     win ? t('result.statDown', { stat: statName(kind), n: outcome.stat }) : t('result.retry'),
   ];
   if (outcome.jailed) lines.push(t('result.jailed', { stat: statName(kind) }));
@@ -605,7 +484,6 @@ function renderAll(): void {
   renderStage();
   renderStats();
   renderPhaseTrack();
-  renderShop();
   renderSettings();
   renderFoot();
 }
@@ -694,8 +572,6 @@ async function boot(): Promise<void> {
   await loadSettings();
   await refreshStats();
   // 老版本只把穿搭存在 localStorage 里，开一次小屋就补进主进程，桌面那只不用重新买。
-  await adoptRemoteWardrobe();
-  if (Object.keys(engine.snapshot().equipped).length > 0) syncWardrobe();
   renderAll();
   startSpriteLoop();
   window.setInterval(() => {
@@ -719,3 +595,7 @@ async function boot(): Promise<void> {
 }
 
 void boot();
+
+
+
+

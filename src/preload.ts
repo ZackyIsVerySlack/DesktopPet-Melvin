@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
-import type { InteractionResult, InteractionSpec, Outfit, PetAPI, PetStats, Reminder, RuntimeFailureReport, RuntimeReadyReport, Settings, StateActivity, TypingStatus } from './shared/contracts';
+import type { InteractionResult, InteractionSpec, PetAPI, PetStats, Reminder, RuntimeFailureReport, RuntimeReadyReport, Settings, StateActivity, TypingStatus } from './shared/contracts';
 
 function subscribe<T>(channel: string, listener: (value: T) => void): () => void {
   const wrapped = (_event: Electron.IpcRendererEvent, value: T) => listener(value);
@@ -21,10 +21,6 @@ const api: PetAPI = {
     list: () => ipcRenderer.invoke('interactions:list') as Promise<InteractionSpec[]>,
     trigger: (id) => ipcRenderer.invoke('interactions:trigger', id) as Promise<InteractionResult>,
     stats: () => ipcRenderer.invoke('interactions:stats') as Promise<PetStats>,
-  },
-  wardrobe: {
-    get: () => ipcRenderer.invoke('wardrobe:get') as Promise<Outfit>,
-    update: (outfit) => ipcRenderer.invoke('wardrobe:update', outfit) as Promise<Outfit>,
   },
   files: {
     getPathForFile: (file) => webUtils.getPathForFile(file),
@@ -51,7 +47,6 @@ const api: PetAPI = {
     onReminder: (listener) => subscribe<Reminder>('reminder:due', listener),
     onReminderCompose: (listener) => subscribe<void>('reminder:compose', listener),
     onStats: (listener) => subscribe<PetStats>('pet:stats', listener),
-    onWardrobe: (listener) => subscribe<Outfit>('wardrobe:changed', listener),
     onTypingStatus: (listener) => subscribe<TypingStatus>('typing:status', listener),
   },
 };
@@ -96,3 +91,4 @@ window.addEventListener('DOMContentLoaded', () => {
     void ipcRenderer.invoke('runtime:renderer-ready', { role, bootstrapComplete: true });
   }, 0);
 });
+

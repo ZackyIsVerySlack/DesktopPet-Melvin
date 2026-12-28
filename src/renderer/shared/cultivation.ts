@@ -1,6 +1,3 @@
-import { COSMETICS, slotOf } from './cosmetics';
-import type { Slot } from './cosmetics';
-
 export type StatKey = 'eat' | 'dance' | 'fight';
 
 export interface Phase {
@@ -51,9 +48,6 @@ export function jailMs(): number {
 
 export interface DiaryStore {
   stats: Record<StatKey, number>;
-  coins: number;
-  owned: string[];
-  equipped: Partial<Record<Slot, string>>;
   lastHour: number;
   jailUntil: number | null;
   jailStat: StatKey | null;
@@ -65,9 +59,6 @@ export interface DiaryStore {
 
 export interface DiarySnapshot {
   stats: Record<StatKey, number>;
-  coins: number;
-  owned: string[];
-  equipped: Partial<Record<Slot, string>>;
   phase: Phase;
   phaseIndex: number;
   hoursIntoPhase: number;
@@ -86,16 +77,13 @@ export type DiaryEvent =
   | { type: 'phase-shift'; phase: Phase }
   | { type: 'jail'; stat: StatKey; until: number }
   | { type: 'release'; stat: StatKey }
-  | { type: 'coins'; delta: number; total: number };
+;
 
 const STORAGE_KEY = 'melvin-diary-v1';
 
 function freshStore(now: number): DiaryStore {
   return {
     stats: { eat: 2, dance: 2, fight: 2 },
-    coins: 60,
-    owned: [],
-    equipped: {},
     lastHour: Math.floor(now / HOUR_MS),
     jailUntil: null,
     jailStat: null,
@@ -129,9 +117,6 @@ function loadStore(now: number): DiaryStore {
         dance: clampStat(Number(stats.dance ?? base.stats.dance)),
         fight: clampStat(Number(stats.fight ?? base.stats.fight)),
       },
-      coins: Math.max(0, Math.round(Number(parsed.coins ?? base.coins))),
-      owned: Array.isArray(parsed.owned) ? parsed.owned.filter((id): id is string => typeof id === 'string' && COSMETICS.some((item) => item.id === id)) : [],
-      equipped: sanitizeEquipped(parsed.equipped, parsed.owned ?? []),
       lastHour: Number.isFinite(parsed.lastHour) ? Number(parsed.lastHour) : base.lastHour,
       jailUntil: typeof parsed.jailUntil === 'number' && parsed.jailUntil > 0 ? parsed.jailUntil : null,
       jailStat: parsed.jailStat === 'eat' || parsed.jailStat === 'dance' || parsed.jailStat === 'fight' ? parsed.jailStat : null,
@@ -149,22 +134,9 @@ function loadStore(now: number): DiaryStore {
   }
 }
 
-function sanitizeEquipped(equipped: Partial<Record<Slot, string>> | undefined, owned: string[]): Partial<Record<Slot, string>> {
-  const result: Partial<Record<Slot, string>> = {};
-  if (!equipped || typeof equipped !== 'object') return result;
-  for (const [slot, id] of Object.entries(equipped)) {
-    if (typeof id !== 'string') continue;
-    const item = COSMETICS.find((candidate) => candidate.id === id);
-    if (!item || !owned.includes(id) || item.slot !== slot) continue;
-    result[item.slot] = item.id;
-  }
-  return result;
-}
-
 export interface GameOutcome {
   blocked: boolean;
   win: boolean;
-  coins: number;
   stat: number;
   jailed: boolean;
   message: string;
@@ -262,9 +234,6 @@ export class DiaryEngine {
     const into = (hourOfDay - phase.startHour + 24) % 24;
     return {
       stats: { ...this.store.stats },
-      coins: this.store.coins,
-      owned: [...this.store.owned],
-      equipped: { ...this.store.equipped },
       phase,
       phaseIndex: PHASES.findIndex((item) => item.id === phase.id),
       hoursIntoPhase: into,
@@ -286,17 +255,13 @@ export class DiaryEngine {
 
   gameResult(game: StatKey, win: boolean, score: number): GameOutcome {
     if (this.isJailed()) {
-      return { blocked: true, win: false, coins: 0, stat: this.store.stats[game], jailed: true, message: '人在小黑屋，摆烂中，练不了。' };
+      return { blocked: true, win: false, stat: this.store.stats[game], jailed: true, message: '人在小黑屋，摆烂中，练不了。' };
     }
     this.store.games += 1;
     if (!win) {
       this.save();
-      return { blocked: false, win: false, coins: 0, stat: this.store.stats[game], jailed: false, message: '这局没赢，能力值没动。' };
+      return { blocked: false, win: false, stat: this.store.stats[game], jailed: false, message: '这局没赢，能力值没动。' };
     }
-    const level = this.difficulty(game);
-    const bonus = Math.min(24, Math.round(score / 2));
-    const coins = 12 + level * 5 + bonus;
-    this.store.coins += coins;
     this.store.wins[game] += 1;
     const before = this.store.stats[game];
     this.store.stats[game] = clampStat(before - 1);
@@ -307,40 +272,7 @@ export class DiaryEngine {
       this.store.jailStat = game;
     }
     this.save();
-    this.emit({ type: 'coins', delta: coins, total: this.store.coins });
     if (jailed) this.emit({ type: 'jail', stat: game, until: this.store.jailUntil ?? 0 });
-    return { blocked: false, win: true, coins, stat: this.store.stats[game], jailed, message: jailed ? '赢是赢了，能力值归零，人被关进小黑屋了。' : '赢了，能力值降 1，金币到手。' };
-  }
-
-  buy(itemId: string): { ok: boolean; message: string } {
-    const item = COSMETICS.find((candidate) => candidate.id === itemId);
-    if (!item) return { ok: false, message: '没有这件东西。' };
-    if (this.store.owned.includes(itemId)) return { ok: false, message: '早就买过了。' };
-    if (this.store.coins < item.price) return { ok: false, message: `还差 ${item.price - this.store.coins} 金币。` };
-    this.store.coins -= item.price;
-    this.store.owned = [...this.store.owned, itemId];
-    this.save();
-    this.emit({ type: 'coins', delta: -item.price, total: this.store.coins });
-    return { ok: true, message: `拿下「${item.name}」！` };
-  }
-
-  equip(itemId: string): { ok: boolean; message: string } {
-    const item = COSMETICS.find((candidate) => candidate.id === itemId);
-    if (!item) return { ok: false, message: '没有这件东西。' };
-    if (!this.store.owned.includes(itemId)) return { ok: false, message: '先买再穿。' };
-    this.store.equipped = { ...this.store.equipped, [item.slot]: itemId };
-    this.save();
-    return { ok: true, message: `穿上「${item.name}」。` };
-  }
-
-  unequip(slot: Slot): void {
-    const next = { ...this.store.equipped };
-    delete next[slot];
-    this.store.equipped = next;
-    this.save();
-  }
-
-  slotOfItem(itemId: string): Slot | undefined {
-    return slotOf(itemId);
+    return { blocked: false, win: true, stat: this.store.stats[game], jailed, message: jailed ? '赢是赢了，能力值归零，人被关进小黑屋了。' : '赢了，能力值降 1。' };
   }
 }
