@@ -12,6 +12,7 @@ import { atomicWriteJson, uniqueDestination } from './main/persistence';
 import { TypingListener } from './main/typing-listener';
 import { localDateKey, nextReminderDelay, parsePersistedStats, parseReminders, parseSettings, type PersistedStats } from './main/data-validation';
 import { readValidatedJson } from './main/persistence';
+import { menuText } from './shared/menu-text';
 import trayIconPath from './assets/tray/tray-icon.png';
 
 const spec = specData as PetSpec;
@@ -73,6 +74,7 @@ const defaultSettings: Settings = {
   typingReaction: spec.features.typingReaction,
   clickThrough: false,
   petScale: spec.experience.petSizing.defaultScale,
+  lang: 'zh',
 };
 
 const defaultStats: PersistedStats = {
@@ -549,7 +551,7 @@ function createWindows(): void {
     show: false,
     resizable: true,
     hasShadow: true,
-    title: `${spec.character.displayName}的小屋`,
+    title: menuText(settings.lang, 'window.dashboardTitle', { name: spec.character.displayName }),
     opacity: e2eMode ? 0 : 1,
   }, 'dashboard', DASHBOARD_WINDOW_PRELOAD_WEBPACK_ENTRY);
   void dashboardWindow.loadURL(DASHBOARD_WINDOW_WEBPACK_ENTRY);
@@ -647,37 +649,73 @@ function showDashboard(): void {
   broadcastStats();
 }
 
+/**
+ * 显隐桌宠两条路：闪亮登场是「叫出来给你看」，面壁隐居是「先演完面壁再消失」。
+ * 直接 hide() 会让人物凭空消失，用户明确要求隐藏也要走动画。
+ */
+async function entranceFromMenu(): Promise<void> {
+  showPet();
+  await triggerInteraction('show-off');
+}
+
+function faceWallThenHide(): void {
+  if (!petWindow || petWindow.isDestroyed() || !petWindow.isVisible()) return;
+  const jail = spec.experience.interactions.find((item) => item.stateId === 'jail');
+  const wait = (jail?.durationMs ?? 1600) + 260;
+  void triggerInteraction('visit-jail');
+  setTimeout(() => {
+    if (!petWindow || petWindow.isDestroyed()) return;
+    petWindow.hide();
+  }, wait);
+}
+
+function menuLabel(key: string): string {
+  return menuText(settings.lang, key);
+}
+
 function buildPetMenu(): Electron.MenuItemConstructorOptions[] {
   const items: Electron.MenuItemConstructorOptions[] = [];
-  if (spec.features.interactions) {
-    for (const interaction of spec.experience.interactions) {
-      items.push({ label: `${interaction.emoji} ${interaction.label}`, click: () => void triggerInteraction(interaction.id) });
-    }
-    if (spec.experience.interactions.length) items.push({ type: 'separator' });
-  }
-  if (spec.features.reminders) items.push({ label: '⏰ 添加提醒', click: showReminderComposer });
-  if (spec.features.dashboard) items.push({ label: `🏠 ${spec.character.displayName}的小屋`, click: showDashboard });
-  if (spec.features.filePocket) items.push({ label: '📁 打开文件口袋', click: () => void openPocket() });
+  items.push({ label: menuLabel('menu.entrance'), click: () => void entranceFromMenu() });
+  items.push({ label: menuLabel('menu.faceWall'), click: () => faceWallThenHide() });
+  if (spec.features.reminders) items.push({ label: menuLabel('menu.reminder'), click: showReminderComposer });
+  if (spec.features.dashboard) items.push({ label: menuLabel('menu.dashboard'), click: showDashboard });
+  if (spec.features.filePocket) items.push({ label: menuLabel('menu.pocket'), click: () => void openPocket() });
   items.push({ type: 'separator' });
   items.push({
-    label: edgeDockEnabled ? '🫥 贴边自动隐藏：开' : '🫥 贴边自动隐藏：关',
+    label: menuLabel(edgeDockEnabled ? 'menu.edgeDockOn' : 'menu.edgeDockOff'),
     click: () => {
       edgeDockEnabled = !edgeDockEnabled;
       if (edgeDockEnabled) syncEdgeDock();
       else releaseEdgeDock();
     },
   });
-  items.push({ label: settings.clickThrough ? '🖱️ 关闭鼠标穿透' : '🖱️ 开启鼠标穿透', click: () => void saveSettings({ ...settings, clickThrough: !settings.clickThrough }) });
   items.push({
-    label: roamEnabled ? '🚶 自己溜达：开' : '🚶 自己溜达：关',
+    label: menuLabel(settings.clickThrough ? 'menu.clickThroughOff' : 'menu.clickThroughOn'),
+    click: () => void saveSettings({ ...settings, clickThrough: !settings.clickThrough }),
+  });
+  items.push({
+    label: menuLabel(roamEnabled ? 'menu.roamOn' : 'menu.roamOff'),
     click: () => {
       roamEnabled = !roamEnabled;
       if (roamEnabled) scheduleRoam();
       else stopRoam('toggle-off');
     },
   });
-  items.push({ label: '🙈 隐藏桌宠', click: () => petWindow?.hide() });
   return items;
+}
+
+function trayMenuItems(): Electron.MenuItemConstructorOptions[] {
+  return [
+    { label: menuLabel('menu.show'), click: () => void entranceFromMenu() },
+    { label: menuLabel('menu.faceWall'), click: () => faceWallThenHide() },
+    { label: menuLabel('menu.dashboard'), click: showDashboard },
+    {
+      label: menuLabel(settings.clickThrough ? 'menu.clickThroughOff' : 'menu.clickThroughOn'),
+      click: () => void saveSettings({ ...settings, clickThrough: !settings.clickThrough }),
+    },
+    { type: 'separator' },
+    { label: menuLabel('menu.quit'), click: () => { isQuitting = true; app.quit(); } },
+  ];
 }
 
 function createTray(): void {
@@ -687,14 +725,8 @@ function createTray(): void {
   if (trayImage.isEmpty()) throw new Error(`Tray icon is empty: ${resolvedTrayIconPath}`);
   tray = new Tray(trayImage.resize({ width: 32, height: 32, quality: 'best' }));
   tray.setToolTip(spec.app.name);
-  tray.setContextMenu(Menu.buildFromTemplate([
-    { label: `🐾 显示${spec.character.displayName}`, click: () => showPet() },
-    { label: `🏠 ${spec.character.displayName}的小屋`, click: showDashboard },
-    { label: settings.clickThrough ? '🖱️ 关闭鼠标穿透' : '🖱️ 开启鼠标穿透', click: () => void saveSettings({ ...settings, clickThrough: !settings.clickThrough }) },
-    { type: 'separator' },
-    { label: '🚪 退出', click: () => { isQuitting = true; app.quit(); } },
-  ]));
-  tray.on('click', () => petWindow?.isVisible() ? petWindow.hide() : showPet());
+  tray.setContextMenu(Menu.buildFromTemplate(trayMenuItems()));
+  tray.on('click', () => petWindow?.isVisible() ? faceWallThenHide() : void entranceFromMenu());
 }
 
 async function saveSettings(next: Settings): Promise<Settings> {
@@ -703,18 +735,16 @@ async function saveSettings(next: Settings): Promise<Settings> {
   applyPetSettings();
   restartTypingListener();
   createTrayMenuRefresh();
+  // 切语言是全局的：窗口标题也得跟着换，不然英文界面配一个中文标题栏。
+  if (dashboardWindow && !dashboardWindow.isDestroyed()) {
+    dashboardWindow.setTitle(menuText(settings.lang, 'window.dashboardTitle', { name: spec.character.displayName }));
+  }
   return settings;
 }
 
 function createTrayMenuRefresh(): void {
   if (!tray) return;
-  tray.setContextMenu(Menu.buildFromTemplate([
-    { label: `🐾 显示${spec.character.displayName}`, click: () => showPet() },
-    { label: `🏠 ${spec.character.displayName}的小屋`, click: showDashboard },
-    { label: settings.clickThrough ? '🖱️ 关闭鼠标穿透' : '🖱️ 开启鼠标穿透', click: () => void saveSettings({ ...settings, clickThrough: !settings.clickThrough }) },
-    { type: 'separator' },
-    { label: '🚪 退出', click: () => { isQuitting = true; app.quit(); } },
-  ]));
+  tray.setContextMenu(Menu.buildFromTemplate(trayMenuItems()));
 }
 
 function broadcastTypingStatus(): void {
@@ -914,6 +944,8 @@ function registerIpc(): void {
   ipcMain.handle('window:hide-reminder', (event) => { assertSender(event, ['reminder']); reminderWindow?.hide(); });
   ipcMain.handle('window:hide-dashboard', (event) => { assertSender(event, ['dashboard']); dashboardWindow?.hide(); });
   ipcMain.handle('window:hide-pet', (event) => { assertSender(event, ['pet', 'dashboard']); petWindow?.hide(); });
+  ipcMain.handle('window:show-pet', (event) => { assertSender(event, ['dashboard', 'reminder']); void entranceFromMenu(); });
+  ipcMain.handle('window:face-wall-hide', (event) => { assertSender(event, ['dashboard']); faceWallThenHide(); });
 }
 
 async function initialize(): Promise<void> {

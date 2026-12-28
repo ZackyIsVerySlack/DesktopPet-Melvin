@@ -37,6 +37,8 @@ const api: PetAPI = {
     hideReminder: () => ipcRenderer.invoke('window:hide-reminder') as Promise<void>,
     hideDashboard: () => ipcRenderer.invoke('window:hide-dashboard') as Promise<void>,
     hidePet: () => ipcRenderer.invoke('window:hide-pet') as Promise<void>,
+    showPet: () => ipcRenderer.invoke('window:show-pet') as Promise<void>,
+    faceWallHide: () => ipcRenderer.invoke('window:face-wall-hide') as Promise<void>,
   },
   runtime: {
     ready: (report: RuntimeReadyReport) => ipcRenderer.invoke('runtime:ready', report) as Promise<void>,

@@ -1,8 +1,8 @@
 import spec from '../../../pet-spec.json';
-import type { InteractionSpec, PetSpec, PetStats, Settings } from '../../shared/contracts';
+import type { PetSpec, PetStats, Settings } from '../../shared/contracts';
 import { applyStaticText, getLang, onLangChange, pick, setLang, t } from '../shared/i18n';
 import type { Lang } from '../shared/i18n';
-import { playVoice, setVoiceEnabled, VOICE_LINES, CLICK_LINES, TRAIN_LINES, pickLine, type VoiceKey } from '../shared/voice';
+import { playVoice, setVoiceEnabled, STATE_VOICE, VOICE_LINES } from '../shared/voice';
 import './index.css';
 
 const petSpec = spec as PetSpec;
@@ -28,7 +28,8 @@ const el = {
   stageName: must<HTMLElement>('stage-name'),
   stageSprite: must<HTMLImageElement>('stage-sprite'),
   bubble: must<HTMLElement>('bubble'),
-  actionRow: must<HTMLElement>('action-row'),
+  entranceBtn: must<HTMLButtonElement>('btn-entrance'),
+  faceWallBtn: must<HTMLButtonElement>('btn-face-wall'),
   footStats: must<HTMLElement>('foot-stats'),
   toast: must<HTMLElement>('toast'),
   toggleAlwaysOnTop: must<HTMLElement>('toggle-always-on-top'),
@@ -39,7 +40,6 @@ const el = {
 };
 
 let settings: Settings | null = null;
-let interactions: InteractionSpec[] = [];
 let stats: PetStats | null = null;
 let spriteTimer = 0;
 let spriteIndex = 0;
@@ -115,36 +115,29 @@ function renderStage(): void {
   cycleSprite();
 }
 
-/* ---------------- 互动 ---------------- */
+/* ---------------- 显隐桌宠 ---------------- */
 
-/** 互动按钮名写在 spec 里只有中文，英文名放这儿，spec 结构就不用为翻译多开字段。 */
-const INTERACTION_LABEL_EN: Record<string, string> = {
-  'show-off': 'Strike a Pose',
-  'visit-jail': 'Corner Time',
-};
+// 两个按钮就是一句话的两个方向：叫出来要有登场动画，收起来要先面壁再消失，不凭空不见。
+function showEntrance(): void {
+  void window.petAPI?.window.showPet();
+  animate('show-off', 6000);
+  announce('show-off');
+  void refreshStats();
+}
 
-const INTERACTION_VOICE: Record<string, VoiceKey> = {
-  'show-off': TRAIN_LINES.equip,
-  'visit-jail': 'jail',
-};
+function hideByFaceWall(): void {
+  void window.petAPI?.window.faceWallHide();
+  animate('jail', 4200);
+  announce('jail');
+  void refreshStats();
+}
 
-function renderActions(): void {
-  el.actionRow.innerHTML = '';
-  for (const interaction of interactions) {
-    const button = document.createElement('button');
-    button.className = 'action-btn';
-    const label = pick(interaction.label, INTERACTION_LABEL_EN[interaction.id] ?? interaction.label);
-    button.innerHTML = `<span>${interaction.emoji}</span>${label}`;
-    button.addEventListener('click', () => {
-      void window.petAPI?.interactions.trigger(interaction.id);
-      animate(interaction.stateId, interaction.durationMs + 600);
-      const key = INTERACTION_VOICE[interaction.id] ?? 'greet';
-      playVoice(key);
-      say(VOICE_LINES[key]);
-      void refreshStats();
-    });
-    el.actionRow.appendChild(button);
-  }
+/** 小屋自己放音：桌宠那边接到的是 silent 活动，不会再放一遍。 */
+function announce(state: string): void {
+  const key = STATE_VOICE[state];
+  if (!key) return;
+  playVoice(key);
+  say(VOICE_LINES[key]);
 }
 
 /* ---------------- 设置 ---------------- */
@@ -251,15 +244,17 @@ function bindEvents(): void {
   }
   for (const button of Array.from(el.langRow.querySelectorAll<HTMLButtonElement>('[data-lang]'))) {
     button.addEventListener('click', () => {
-      setLang(button.dataset.lang === 'en' ? 'en' : 'zh');
+      const next: Lang = button.dataset.lang === 'en' ? 'en' : 'zh';
+      setLang(next);
+      // 语言要存进设置：右键菜单和托盘在主进程里，只有它能同时切。
+      void patchSettings({ lang: next });
     });
   }
+  el.entranceBtn.addEventListener('click', showEntrance);
+  el.faceWallBtn.addEventListener('click', hideByFaceWall);
   el.stageSprite.addEventListener('click', () => {
-    const key = pickLine(CLICK_LINES);
-    animate('happy', 1600);
-    playVoice(key);
-    say(VOICE_LINES[key]);
-    void window.petAPI?.interactions.trigger('show-off');
+    animate('happy', 1300);
+    announce('happy');
     void refreshStats();
   });
   window.addEventListener('beforeunload', () => {
@@ -271,14 +266,10 @@ function bindEvents(): void {
 
 async function boot(): Promise<void> {
   onLangChange(renderAll);
-  try {
-    interactions = (await window.petAPI?.interactions.list()) ?? [];
-  } catch {
-    interactions = [];
-  }
   bindEvents();
-  renderActions();
   await loadSettings();
+  // 设置里存的语言是权威值：换机器、清 localStorage 之后界面和菜单都还跟着它。
+  if (settings && settings.lang !== getLang()) setLang(settings.lang);
   await refreshStats();
   renderAll();
   cycleSprite();

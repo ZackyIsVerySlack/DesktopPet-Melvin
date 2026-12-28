@@ -35,10 +35,17 @@
 
       <section class="panel">
         <div class="panel-head">
-          <h2 data-i18n="play.title">逗他一下</h2>
-          <span class="panel-hint" data-i18n="play.hint">右键桌宠也有</span>
+          <h2 data-i18n="pet.title">桌宠显隐</h2>
+          <span class="panel-hint" data-i18n="pet.hint">右键桌宠也有</span>
         </div>
-        <div class="action-row" id="action-row"></div>
+        <div class="action-row" id="pet-row">
+          <button class="action-btn" id="btn-entrance" type="button">
+            <span>✨</span><em data-i18n="pet.entrance">闪亮登场</em>
+          </button>
+          <button class="action-btn" id="btn-face-wall" type="button">
+            <span>🧱</span><em data-i18n="pet.faceWall">面壁隐居</em>
+          </button>
+        </div>
       </section>
 
       <section class="panel">
@@ -47,7 +54,7 @@
         </div>
         <div class="setting-list">
           <div class="setting-row">
-            <div><b data-i18n="settings.language">界面语言</b><small data-i18n="settings.languageDesc">切了立刻生效，配音不变</small></div>
+            <div><b data-i18n="settings.language">界面语言</b><small data-i18n="settings.languageDesc">整个软件都跟着切，含右键菜单</small></div>
             <div class="size-row" id="lang-row">
               <button class="size-btn active" data-lang="zh" data-i18n="lang.zh">中文</button>
               <button class="size-btn" data-lang="en" data-i18n="lang.en">English</button>
@@ -62,7 +69,7 @@
             <div class="toggle" id="toggle-click-through"></div>
           </div>
           <div class="setting-row">
-            <div><b data-i18n="settings.voice">新加坡腔配音</b><small data-i18n="settings.voiceDesc">每小时那句「Oi 我 level up 了」</small></div>
+            <div><b data-i18n="settings.voice">新加坡腔配音</b><small data-i18n="settings.voiceDesc">每个动作一句，整点报一次钟点</small></div>
             <div class="toggle active" id="toggle-voice"></div>
           </div>
           <div class="setting-row">

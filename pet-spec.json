@@ -4,7 +4,7 @@
     "name": "Melvin修炼手册",
     "executableName": "MelvinHandbook",
     "appId": "com.melvin.diary",
-    "version": "2.1.0",
+    "version": "2.2.0",
     "language": "zh-CN"
   },
   "targets": {
@@ -72,10 +72,10 @@
     "interactions": [
       {
         "id": "show-off",
-        "emoji": "😎",
-        "label": "摆个造型",
+        "emoji": "✨",
+        "label": "闪亮登场",
         "stateId": "show-off",
-        "durationMs": 3400,
+        "durationMs": 6000,
         "affectionGain": 3,
         "feedback": [
           "看我 this pose，stylo 到爆",
@@ -85,8 +85,8 @@
       },
       {
         "id": "visit-jail",
-        "emoji": "🚔",
-        "label": "去面个壁",
+        "emoji": "🧱",
+        "label": "面壁隐居",
         "stateId": "jail",
         "durationMs": 4200,
         "affectionGain": 1,
@@ -141,9 +141,7 @@
         "idle/idle-03.png",
         "idle/idle-04.png",
         "idle/idle-05.png",
-        "idle/idle-06.png",
-        "idle/idle-07.png",
-        "idle/idle-08.png"
+        "idle/idle-06.png"
       ],
       "frameDurationMs": 700,
       "loop": true,
@@ -166,13 +164,9 @@
         "blink/blink-01.png",
         "blink/blink-02.png",
         "blink/blink-03.png",
-        "blink/blink-04.png",
-        "blink/blink-05.png",
-        "blink/blink-06.png",
-        "blink/blink-07.png",
-        "blink/blink-08.png"
+        "blink/blink-04.png"
       ],
-      "frameDurationMs": 100,
+      "frameDurationMs": 90,
       "loop": false,
       "priority": 30,
       "interrupt": "restart",
@@ -195,11 +189,9 @@
         "happy/happy-03.png",
         "happy/happy-04.png",
         "happy/happy-05.png",
-        "happy/happy-06.png",
-        "happy/happy-07.png",
-        "happy/happy-08.png"
+        "happy/happy-06.png"
       ],
-      "frameDurationMs": 110,
+      "frameDurationMs": 120,
       "loop": false,
       "priority": 70,
       "interrupt": "restart",
@@ -222,11 +214,9 @@
         "notify/notify-03.png",
         "notify/notify-04.png",
         "notify/notify-05.png",
-        "notify/notify-06.png",
-        "notify/notify-07.png",
-        "notify/notify-08.png"
+        "notify/notify-06.png"
       ],
-      "frameDurationMs": 130,
+      "frameDurationMs": 120,
       "loop": false,
       "priority": 95,
       "interrupt": "restart",
@@ -249,11 +239,9 @@
         "peek/peek-03.png",
         "peek/peek-04.png",
         "peek/peek-05.png",
-        "peek/peek-06.png",
-        "peek/peek-07.png",
-        "peek/peek-08.png"
+        "peek/peek-06.png"
       ],
-      "frameDurationMs": 150,
+      "frameDurationMs": 130,
       "loop": false,
       "priority": 68,
       "interrupt": "resume",
@@ -276,11 +264,9 @@
         "run-right/run-right-03.png",
         "run-right/run-right-04.png",
         "run-right/run-right-05.png",
-        "run-right/run-right-06.png",
-        "run-right/run-right-07.png",
-        "run-right/run-right-08.png"
+        "run-right/run-right-06.png"
       ],
-      "frameDurationMs": 90,
+      "frameDurationMs": 100,
       "loop": true,
       "priority": 80,
       "interrupt": "resume",
@@ -303,11 +289,9 @@
         "run-left/run-left-03.png",
         "run-left/run-left-04.png",
         "run-left/run-left-05.png",
-        "run-left/run-left-06.png",
-        "run-left/run-left-07.png",
-        "run-left/run-left-08.png"
+        "run-left/run-left-06.png"
       ],
-      "frameDurationMs": 90,
+      "frameDurationMs": 100,
       "loop": true,
       "priority": 80,
       "interrupt": "resume",
@@ -330,11 +314,9 @@
         "waving/waving-03.png",
         "waving/waving-04.png",
         "waving/waving-05.png",
-        "waving/waving-06.png",
-        "waving/waving-07.png",
-        "waving/waving-08.png"
+        "waving/waving-06.png"
       ],
-      "frameDurationMs": 120,
+      "frameDurationMs": 140,
       "loop": false,
       "priority": 62,
       "interrupt": "restart",
@@ -357,11 +339,9 @@
         "jumping/jumping-03.png",
         "jumping/jumping-04.png",
         "jumping/jumping-05.png",
-        "jumping/jumping-06.png",
-        "jumping/jumping-07.png",
-        "jumping/jumping-08.png"
+        "jumping/jumping-06.png"
       ],
-      "frameDurationMs": 90,
+      "frameDurationMs": 100,
       "loop": false,
       "priority": 64,
       "interrupt": "restart",
@@ -384,9 +364,7 @@
         "failed/failed-03.png",
         "failed/failed-04.png",
         "failed/failed-05.png",
-        "failed/failed-06.png",
-        "failed/failed-07.png",
-        "failed/failed-08.png"
+        "failed/failed-06.png"
       ],
       "frameDurationMs": 130,
       "loop": false,
@@ -411,11 +389,9 @@
         "levelup/levelup-03.png",
         "levelup/levelup-04.png",
         "levelup/levelup-05.png",
-        "levelup/levelup-06.png",
-        "levelup/levelup-07.png",
-        "levelup/levelup-08.png"
+        "levelup/levelup-06.png"
       ],
-      "frameDurationMs": 100,
+      "frameDurationMs": 110,
       "loop": false,
       "priority": 100,
       "interrupt": "restart",
@@ -438,11 +414,9 @@
         "eat/eat-03.png",
         "eat/eat-04.png",
         "eat/eat-05.png",
-        "eat/eat-06.png",
-        "eat/eat-07.png",
-        "eat/eat-08.png"
+        "eat/eat-06.png"
       ],
-      "frameDurationMs": 190,
+      "frameDurationMs": 300,
       "loop": true,
       "priority": 58,
       "interrupt": "resume",
@@ -465,11 +439,9 @@
         "lift/lift-03.png",
         "lift/lift-04.png",
         "lift/lift-05.png",
-        "lift/lift-06.png",
-        "lift/lift-07.png",
-        "lift/lift-08.png"
+        "lift/lift-06.png"
       ],
-      "frameDurationMs": 190,
+      "frameDurationMs": 300,
       "loop": true,
       "priority": 58,
       "interrupt": "resume",
@@ -492,11 +464,9 @@
         "dance/dance-03.png",
         "dance/dance-04.png",
         "dance/dance-05.png",
-        "dance/dance-06.png",
-        "dance/dance-07.png",
-        "dance/dance-08.png"
+        "dance/dance-06.png"
       ],
-      "frameDurationMs": 160,
+      "frameDurationMs": 250,
       "loop": true,
       "priority": 72,
       "interrupt": "restart",
@@ -519,11 +489,9 @@
         "show-off/show-off-03.png",
         "show-off/show-off-04.png",
         "show-off/show-off-05.png",
-        "show-off/show-off-06.png",
-        "show-off/show-off-07.png",
-        "show-off/show-off-08.png"
+        "show-off/show-off-06.png"
       ],
-      "frameDurationMs": 150,
+      "frameDurationMs": 200,
       "loop": true,
       "priority": 85,
       "interrupt": "restart",
@@ -546,11 +514,9 @@
         "jail/jail-03.png",
         "jail/jail-04.png",
         "jail/jail-05.png",
-        "jail/jail-06.png",
-        "jail/jail-07.png",
-        "jail/jail-08.png"
+        "jail/jail-06.png"
       ],
-      "frameDurationMs": 200,
+      "frameDurationMs": 250,
       "loop": true,
       "priority": 88,
       "interrupt": "restart",
@@ -573,11 +539,9 @@
         "beg/beg-03.png",
         "beg/beg-04.png",
         "beg/beg-05.png",
-        "beg/beg-06.png",
-        "beg/beg-07.png",
-        "beg/beg-08.png"
+        "beg/beg-06.png"
       ],
-      "frameDurationMs": 200,
+      "frameDurationMs": 250,
       "loop": false,
       "priority": 93,
       "interrupt": "restart",
@@ -600,11 +564,9 @@
         "taunt/taunt-03.png",
         "taunt/taunt-04.png",
         "taunt/taunt-05.png",
-        "taunt/taunt-06.png",
-        "taunt/taunt-07.png",
-        "taunt/taunt-08.png"
+        "taunt/taunt-06.png"
       ],
-      "frameDurationMs": 220,
+      "frameDurationMs": 300,
       "loop": false,
       "priority": 94,
       "interrupt": "restart",
@@ -634,5 +596,6 @@
     },
     "timeoutMinutes": 30,
     "unsigned": true
-  }
+  },
+  "version": "2.2.0"
 }

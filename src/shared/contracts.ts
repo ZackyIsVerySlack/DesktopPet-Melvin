@@ -117,6 +117,8 @@ export interface Settings {
   typingReaction: boolean;
   clickThrough: boolean;
   petScale: number;
+  /** 界面语言存在设置里：右键菜单和托盘在渲染层之外，只有主进程读得到。 */
+  lang: 'zh' | 'en';
 }
 
 export interface Reminder {
@@ -195,6 +197,10 @@ export interface PetAPI {
     hideReminder: () => Promise<void>;
     hideDashboard: () => Promise<void>;
     hidePet: () => Promise<void>;
+    /** 闪亮登场：把桌宠叫出来并播登场动画。 */
+    showPet: () => Promise<void>;
+    /** 面壁隐居：先播面壁动画，再隐藏窗口。 */
+    faceWallHide: () => Promise<void>;
   };
   runtime: {
     ready: (report: RuntimeReadyReport) => Promise<void>;
@@ -242,10 +248,11 @@ export function assertSettingsPatch(value: unknown): asserts value is Partial<Se
   }
   const obj = value as Record<string, unknown>;
   const booleanKeys = new Set(['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough']);
-  const allowedKeys = new Set([...booleanKeys, 'petScale']);
+  const allowedKeys = new Set([...booleanKeys, 'petScale', 'lang']);
   for (const [key, item] of Object.entries(obj)) {
     if (!allowedKeys.has(key)) throw new TypeError(`Unknown settings field: ${key}`);
     if (booleanKeys.has(key) && typeof item !== 'boolean') throw new TypeError(`Invalid settings field: ${key}`);
+    if (key === 'lang' && item !== 'zh' && item !== 'en') throw new TypeError('Invalid settings field: lang');
     if (key === 'petScale' && (typeof item !== 'number' || !Number.isFinite(item) || ![0.65, 0.8, 1, 1.2].includes(item))) {
       throw new TypeError('Invalid settings field: petScale');
     }

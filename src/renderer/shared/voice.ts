@@ -1,5 +1,8 @@
 import { VOICE_DATA } from './voice-data';
 
+/** 整点报时那 12 句，键名 hour1..hour12 对应 12 小时制。 */
+export type HourKey = `hour${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12}`;
+
 export type VoiceKey =
   | 'levelup'
   | 'levelup2'
@@ -52,7 +55,15 @@ export type VoiceKey =
   | 'slang18'
   | 'slang19'
   | 'tapao'
-  | 'call';
+  | 'call'
+  | 'happy'
+  | 'waving'
+  | 'jumping'
+  | 'failed'
+  | 'notify'
+  | 'eat'
+  | 'showoff'
+  | HourKey;
 
 /** 配音对应的字幕；除升级那句固定的「Oi 我 level up 了」，其余都按 Singlish 的嘴法写。 */
 export const VOICE_LINES: Record<VoiceKey, string> = {
@@ -110,7 +121,51 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
   // 贴边隐藏与唤回各配一句，动作和声音一起走，别让窗口默默滑走。
   tapao: '饿 liǎo，我去 Tapao Mac。',
   call: '叫我做莫？',
+  // 每个动作一句专属台词：动作和台词对得上，才不像随机播报。
+  happy: '哈哈哈哈！今天心情 steady lah！',
+  waving: 'Oi，我在这里 lah，看到没有？',
+  jumping: '跳一下！胖仔也可以很灵活 hor！',
+  failed: 'Aiyo……又是我错 lah，唉。',
+  notify: 'Oi，看这里 lah，有事情跟你讲。',
+  eat: 'Oi，开动 liao！鸡腿先来两只，makan 到饱！',
+  showoff: '闪亮登场！这个 look，auntie 都要回头 one！',
+  hour1: 'Oi，已经一点了 lah！',
+  hour2: 'Oi，已经二点了 lah！',
+  hour3: 'Oi，已经三点了 lah！',
+  hour4: 'Oi，已经四点了 lah！',
+  hour5: 'Oi，已经五点了 lah！',
+  hour6: 'Oi，已经六点了 lah！',
+  hour7: 'Oi，已经七点了 lah！',
+  hour8: 'Oi，已经八点了 lah！',
+  hour9: 'Oi，已经九点了 lah！',
+  hour10: 'Oi，已经十点了 lah！',
+  hour11: 'Oi，已经十一点了 lah！',
+  hour12: 'Oi，已经十二点了 lah！',
 };
+
+/** 动作 → 专属配音：桌宠小窗、小屋舞台、右键菜单共用这一张表，声音永远跟着动作走。 */
+export const STATE_VOICE: Record<string, VoiceKey> = {
+  happy: 'happy',
+  waving: 'waving',
+  jumping: 'jumping',
+  failed: 'failed',
+  levelup: 'levelup',
+  notify: 'notify',
+  peek: 'peek1',
+  eat: 'eat',
+  lift: 'traingym',
+  dance: 'traindance',
+  taunt: 'taunt',
+  'show-off': 'showoff',
+  jail: 'jail',
+  beg: 'beg',
+};
+
+/** 12 小时制的整点报时键；0 点归到 hour12，凌晨也能报「十二点」。 */
+export function hourVoiceKey(hour: number): HourKey {
+  const twelve = hour % 12 === 0 ? 12 : hour % 12;
+  return `hour${twelve}` as HourKey;
+}
 
 /** 赢了要跪地求饶、输了要嘲讽——用户明确要求的反常结算演出。 */
 export const WIN_LINES: VoiceKey[] = ['beg', 'beg2'];

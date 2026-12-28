@@ -20,10 +20,11 @@ test('local date keys use calendar fields instead of UTC serialization', () => {
 });
 
 test('settings accept only complete, finite, whitelisted values', () => {
-  const valid = { edgeSnap: true, alwaysOnTop: true, typingReaction: false, clickThrough: false, petScale: 0.8 };
+  const valid = { edgeSnap: true, alwaysOnTop: true, typingReaction: false, clickThrough: false, petScale: 0.8, lang: 'zh' };
   assert.deepEqual(parseSettings(valid), valid);
   assert.throws(() => parseSettings({ ...valid, petScale: Number.NaN }), /petScale/);
   assert.throws(() => parseSettings({ ...valid, petScale: 0.81 }), /petScale/);
+  assert.throws(() => parseSettings({ ...valid, lang: 'fr' }), /lang/);
   assert.throws(() => parseSettings({ ...valid, surprise: true }), /Unknown/);
   assert.throws(() => assertSettingsPatch({ edgeSnap: 1 }), /edgeSnap/);
   assert.throws(() => assertSettingsPatch({ constructor: true }), /Unknown/);

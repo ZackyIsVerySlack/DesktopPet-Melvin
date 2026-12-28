@@ -94,13 +94,14 @@ function animate(): void {
 
 // 闲着的时候自己找事做：吃两只鸡腿、举几下铁，别的都是小动作。
 // durationMs 给足，让一轮手脚动作演完，不像闪一下就收。
-const AMBIENT_ACTIONS: Array<{ id: string; durationMs: number; voice: boolean }> = [
-  { id: 'eat', durationMs: 7600, voice: true },
-  { id: 'lift', durationMs: 7200, voice: true },
-  { id: 'waving', durationMs: 1400, voice: false },
-  { id: 'jumping', durationMs: 1100, voice: false },
-  { id: 'happy', durationMs: 1300, voice: false },
-  { id: 'levelup', durationMs: 1600, voice: false },
+// 每个动作都由模板那边配一句专属台词，所以这里不需要再挑声音，只负责喊「我开始做这个了」。
+const AMBIENT_ACTIONS: Array<{ id: string; durationMs: number }> = [
+  { id: 'eat', durationMs: 7600 },
+  { id: 'lift', durationMs: 7200 },
+  { id: 'waving', durationMs: 1400 },
+  { id: 'jumping', durationMs: 1100 },
+  { id: 'happy', durationMs: 1300 },
+  { id: 'levelup', durationMs: 1600 },
 ].filter((action) => stateById.has(action.id));
 
 // 戳他时随机挑一个：多数是随便乐一下，偶尔跳两步舞或者开口嘲讽。
@@ -130,7 +131,7 @@ function scheduleAmbient(): void {
       const action = AMBIENT_ACTIONS[Math.floor(Math.random() * AMBIENT_ACTIONS.length)];
       if (action) {
         setState(action.id, action.durationMs);
-        if (action.voice) announceState(action.id);
+        announceState(action.id);
       }
     }
     scheduleAmbient();
@@ -161,6 +162,8 @@ container.addEventListener('click', () => {
   playSquash();
   const action = pickTapAction();
   setState(action.id, action.durationMs);
+  // 戳出来的动作同样要出声：台词由模板按动作映射，不在这里随机挑。
+  announceState(action.id);
   scheduleIdleEvents();
 });
 

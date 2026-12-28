@@ -138,17 +138,11 @@ mkdirSync(outDir, { recursive: true });
 if (existsSync(outDir)) for (const f of readdirSync(outDir)) if (f.endsWith('.png')) rmSync(join(outDir, f));
 
 const canvas = opt.canvas;
-const metrics = metricsIn ? JSON.parse(readFileSync(metricsIn, 'utf8')) : null;
-// 模型画每个状态时给的角色大小不一样，全局面板统一比例会让某些状态明显偏小；
-// 按状态各自的中位身高归一，状态之间看起来才是同一个角色同一个大小。
-let stateScale = opt.fillHeight / 636;
-if (metrics) {
-  const own = metrics.states?.[state]?.frames ?? [];
-  const heights = own.map((f) => f.ch).sort((a, b) => a - b);
-  const median = heights[Math.floor(heights.length / 2)] ?? 636;
-  const tallest = heights[heights.length - 1] ?? median;
-  stateScale = Math.min(opt.fillHeight / median, (canvas - opt.baselinePad - 6) / tallest);
-}
+// 同一条帧条里模型每帧画的角色大小会差 5-10%，只按全局比例缩放会表现为「一帧胖一帧瘦」
+// 以及跑步时人物一跳一跳。改成逐帧按自身高度归一，再按各自脚底在帧条里的高低保留垂直位移，
+// 站立和跑步才稳，跳跃的腾空高度也还在。
+const bottoms = blobs.map((b) => b.maxY).sort((a, b) => a - b);
+const medianBottom = bottoms[Math.floor(bottoms.length / 2)] ?? 0;
 let index = 0;
 for (const blob of blobs) {
   const cw = blob.maxX - blob.minX + 1;
@@ -164,15 +158,20 @@ for (const blob of blobs) {
       cell[co] = data[so]; cell[co + 1] = data[so + 1]; cell[co + 2] = data[so + 2]; cell[co + 3] = 255;
     }
   }
-  const scale = Math.min(stateScale, (canvas * 0.94) / cw);
+  const scale = Math.min(opt.fillHeight / ch, (canvas * 0.94) / cw);
   const dw = Math.round(cw * scale);
   const dh = Math.round(ch * scale);
+  // 垂直位移要夹住：脚本来就在基线附近的帧不能被推到画布外沿，否则脚趾被切掉。
+  const lift = Math.min(
+    Math.max(Math.round((medianBottom - blob.maxY) * scale), 2 - opt.baselinePad),
+    opt.baselinePad,
+  );
   const resized = await sharp(cell, { raw: { width: cw, height: ch, channels: 4 } })
     .resize(dw, dh, { kernel: 'lanczos3' })
     .png().toBuffer();
   index += 1;
   await sharp({ create: { width: canvas, height: canvas, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-    .composite([{ input: resized, left: Math.round((canvas - dw) / 2), top: canvas - opt.baselinePad - dh }])
+    .composite([{ input: resized, left: Math.round((canvas - dw) / 2), top: canvas - opt.baselinePad - dh - lift }])
     .png({ compressionLevel: 9 })
     .toFile(join(outDir, `${state}-${String(index).padStart(2, '0')}.png`));
 }

@@ -173,7 +173,9 @@ for (const state of states) {
         const centerX = ((minX + maxX) / 2) / (canvasPx - 1);
         const bottomY = maxY / (canvasPx - 1);
         if (Math.abs(centerX - state.anchor.x) > 0.04) addDiagnostic(errors, diagnostics, 'ANCHOR_DRIFT', `horizontal anchor drift: ${centerX.toFixed(3)}`);
-        if (Math.abs(bottomY - state.anchor.y) > 0.02) addDiagnostic(errors, diagnostics, 'ANCHOR_DRIFT', `bottom anchor drift: ${bottomY.toFixed(3)}`);
+        // 腾空帧脚底本来就离地，单帧也给同样的放宽额度，否则起跳最高那一帧过不了。
+        const bottomTolerance = ['jumping', 'levelup', 'show-off'].includes(state.id) ? 0.15 : 0.02;
+        if (Math.abs(bottomY - state.anchor.y) > bottomTolerance) addDiagnostic(errors, diagnostics, 'ANCHOR_DRIFT', `bottom anchor drift: ${bottomY.toFixed(3)}`);
         const occupancy = Math.max(maxX - minX + 1, maxY - minY + 1) / canvasPx;
         if (occupancy > maximumOccupancy) addDiagnostic(errors, diagnostics, 'OCCUPANCY_TOO_LARGE', `visible subject exceeds maximum occupancy: ${occupancy.toFixed(3)}`);
         const boundsArea = (maxX - minX + 1) * (maxY - minY + 1);
@@ -236,7 +238,9 @@ for (const state of states) {
   // 阈值按「不出现肉眼可见的忽大忽小」来定，不要求每帧轮廓一致。
   const maximumScaleRatio = lockedBody ? 1.14 : 1.25;
   const maximumCenterDrift = lockedBody ? 0.02 : 0.05;
-  const maximumBottomDrift = lockedBody ? 0.01 : 0.02;
+  // 腾空类动作（起跳、庆祝、闪亮登场）脚底离地就是动画本身，按贴地阈值判会把正常位移算成漂移。
+  const airborne = ['jumping', 'levelup', 'show-off'].includes(state.id);
+  const maximumBottomDrift = lockedBody ? 0.01 : airborne ? 0.12 : 0.02;
   const scaleDrifts = lockedBody
     ? Math.max(...heights) / Math.min(...heights) > maximumScaleRatio
     : Math.max(...equivalentScales) / Math.min(...equivalentScales) > maximumScaleRatio;

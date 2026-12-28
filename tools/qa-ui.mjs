@@ -10,6 +10,8 @@ const files = {
   dashboard: await readFile(path.join(root, 'src', 'renderer', 'dashboard', 'index.css'), 'utf8'),
   reminder: await readFile(path.join(root, 'src', 'renderer', 'reminder', 'index.css'), 'utf8'),
   pet: await readFile(path.join(root, 'src', 'renderer', 'pet', 'index.css'), 'utf8'),
+  // 菜单文案按语言抽到了 shared/menu-text，表情符号跟着搬过去，检查要看这两处合并。
+  menuText: await readFile(path.join(root, 'src', 'shared', 'menu-text.ts'), 'utf8'),
 };
 const checks = [];
 const add = (id, passed, detail) => checks.push({ id, passed, detail });
@@ -21,7 +23,7 @@ add('dashboard-hidden-scrollbar', /scrollbar-width:\s*none/.test(files.dashboard
 add('reminder-hidden-scrollbar', /scrollbar-width:\s*none/.test(files.reminder) && /::-webkit-scrollbar\s*\{[^}]*width:\s*0[^}]*height:\s*0/s.test(files.reminder), 'reminder internal scrolling must not expose a system scrollbar');
 add('native-control-reset', /appearance:\s*none/.test(files.dashboard) && /appearance:\s*none/.test(files.reminder), 'native form controls must reset OS appearance');
 add('png-tray-runtime', /path\.resolve\(__dirname,\s*trayIconPath\)/.test(files.main) && /nativeImage\.createFromPath/.test(files.main) && /\.isEmpty\(\)/.test(files.main) && !/createFromDataURL/.test(files.main), 'tray must resolve the bundled PNG beside the webpack main entry and reject an empty native image');
-add('menu-emoji', ['⏰', '🏠', '🖱️', '🙈', '🐾', '🚪'].every((emoji) => files.main.includes(emoji)) && spec.experience.interactions.every((interaction) => typeof interaction.emoji === 'string' && interaction.emoji.length > 0), 'system and interaction menus need semantic emoji');
+add('menu-emoji', ['⏰', '🏠', '🖱️', '🙈', '🐾', '🚪'].every((emoji) => files.main.includes(emoji) || files.menuText.includes(emoji)) && spec.experience.interactions.every((interaction) => typeof interaction.emoji === 'string' && interaction.emoji.length > 0), 'system and interaction menus need semantic emoji');
 
 const baseWindow = Number(spec.experience?.petSizing?.baseWindowPx);
 const defaultScale = Number(spec.experience?.petSizing?.defaultScale);

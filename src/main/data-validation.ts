@@ -25,20 +25,24 @@ export function localDateKey(date = new Date()): string {
 
 export function parseSettings(value: unknown): Settings {
   const obj = record(value, 'settings');
-  const expected = new Set(['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough', 'petScale']);
-  for (const key of Object.keys(obj)) if (!expected.has(key)) throw new TypeError(`Unknown settings field: ${key}`);
+  // 老版本 settings.json 没有 lang，缺省按中文补上，升级不该因为少个字段起不来。
+  const raw: Record<string, unknown> = { lang: 'zh', ...obj };
+  const expected = new Set(['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough', 'petScale', 'lang']);
+  for (const key of Object.keys(raw)) if (!expected.has(key)) throw new TypeError(`Unknown settings field: ${key}`);
   for (const key of ['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough'] as const) {
-    if (typeof obj[key] !== 'boolean') throw new TypeError(`Invalid settings field: ${key}`);
+    if (typeof raw[key] !== 'boolean') throw new TypeError(`Invalid settings field: ${key}`);
   }
-  if (typeof obj.petScale !== 'number' || !Number.isFinite(obj.petScale) || !PET_SCALES.includes(obj.petScale as typeof PET_SCALES[number])) {
+  if (raw.lang !== 'zh' && raw.lang !== 'en') throw new TypeError('Invalid settings field: lang');
+  if (typeof raw.petScale !== 'number' || !Number.isFinite(raw.petScale) || !PET_SCALES.includes(raw.petScale as typeof PET_SCALES[number])) {
     throw new TypeError('Invalid settings field: petScale');
   }
   return {
-    edgeSnap: obj.edgeSnap as boolean,
-    alwaysOnTop: obj.alwaysOnTop as boolean,
-    typingReaction: obj.typingReaction as boolean,
-    clickThrough: obj.clickThrough as boolean,
-    petScale: obj.petScale,
+    edgeSnap: raw.edgeSnap as boolean,
+    alwaysOnTop: raw.alwaysOnTop as boolean,
+    typingReaction: raw.typingReaction as boolean,
+    clickThrough: raw.clickThrough as boolean,
+    petScale: raw.petScale,
+    lang: raw.lang,
   };
 }
 
