@@ -233,6 +233,9 @@ function secureWindow(options: Electron.BrowserWindowConstructorOptions, role: R
       nodeIntegration: false,
       sandbox: true,
       devTools: !app.isPackaged,
+      // 透明置顶窗口会被 Chromium 当成被遮住的窗口，把 rAF 降到 1fps：跑步/呼吸看着像只移动不动腿。
+      // 桌宠一直在桌面上，不需要省这点电。
+      backgroundThrottling: false,
     },
   }), role);
 }
@@ -401,7 +404,8 @@ function releaseEdgeDock(): void {
  * 自己溜达：空闲一阵子就沿桌面横着跑一段，撞到工作区边缘就掉头，路上被人碰一下会停下来。
  * 窗口坐标只有主进程动得了，所以位移在这里做，渲染层只管按 movement:left/right 播跑步帧。
  */
-const ROAM_SPEED_PX_PER_S = 82;
+// 走得比原来快一点：80px/s 配跑动作像在滑，160px/s 才看得出是在跑。
+const ROAM_SPEED_PX_PER_S = 160;
 const ROAM_BREATH_MS = { min: 7000, max: 15000 };
 let roamEnabled = spec.features.autonomousMovement;
 let roamTimer: ReturnType<typeof setTimeout> | undefined;
@@ -435,8 +439,8 @@ function startRoam(): void {
   const work = screen.getDisplayMatching(bounds).workArea;
   const minX = work.x;
   const maxX = work.x + work.width - bounds.width;
-  // 一次走一小段就够，每次都从屏幕一头跑到另一头会像失控。
-  const distance = 150 + Math.random() * 260;
+  // 一次走一小段就够，每次都从屏幕一头跑到另一头会像失控；跑太短又看不出在跑。
+  const distance = 200 + Math.random() * 320;
   const goRight = roamDirection === 1 ? bounds.x + distance <= maxX : bounds.x - distance < minX;
   roamDirection = goRight ? 1 : -1;
   const targetX = Math.min(maxX, Math.max(minX, bounds.x + roamDirection * distance));

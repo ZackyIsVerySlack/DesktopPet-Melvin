@@ -6,11 +6,12 @@ import { join } from 'node:path';
 
 const args = process.argv.slice(2);
 const opt = { canvas: 768, fillHeight: 636, baselinePad: 44, count: 8 };
-let mode = 'render'; let metricsIn; let metricsOut;
+let mode = 'render'; let metricsIn; let metricsOut; let flip = false;
 let strip; let state; let outRoot = 'D:/CustomTools/MEL/melvin-diary/src/assets/pet';
-for (let i = 0; i < args.length; i += 2) {
+for (let i = 0; i < args.length; i += 1) {
   const key = args[i].replace(/^--/, '');
-  const value = args[i + 1];
+  if (key === 'flip') { flip = true; continue; }
+  const value = args[i + 1]; i += 1;
   if (key === 'strip') strip = value;
   else if (key === 'state') state = value;
   else if (key === 'out') outRoot = value;
@@ -21,7 +22,9 @@ for (let i = 0; i < args.length; i += 2) {
 }
 if (!strip || !state) throw new Error('need --strip and --state');
 
-const { data, info } = await sharp(strip).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+// 反方向不重新出图：整条横排翻转相当于逐帧镜像，左右跑才不会出现「姿势和位移对不上」。
+const prepared = flip ? sharp(strip).flop().png().toBuffer({ resolveWithObject: false }) : strip;
+const { data, info } = await sharp(await prepared).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
 const { width: w, height: h } = info;
 const idx = (x, y) => (y * w + x) * 4;
 const [br, bg_, bb] = [data[idx(2, 2)], data[idx(2, 2) + 1], data[idx(2, 2) + 2]];
@@ -32,7 +35,12 @@ for (let y = 0; y < h; y += 1) {
   for (let x = 0; x < w; x += 1) {
     const o = idx(x, y);
     const d = Math.abs(data[o] - br) + Math.abs(data[o + 1] - bg_) + Math.abs(data[o + 2] - bb);
-    ink[y * w + x] = d > 88 ? 1 : 0;
+    const maxCh = Math.max(data[o], data[o + 1], data[o + 2]);
+    const minCh = Math.min(data[o], data[o + 1], data[o + 2]);
+    const neutral = maxCh - minCh < 14;
+    // 模型爱在脚底补一层浅灰投影：颜色中性又亮，按卡通线稿不该算角色，留着会变成一条灰带。
+    const shadow = neutral && (data[o] + data[o + 1] + data[o + 2]) / 3 > 175;
+    ink[y * w + x] = !shadow && d > 88 ? 1 : 0;
   }
 }
 

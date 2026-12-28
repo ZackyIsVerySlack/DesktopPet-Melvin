@@ -10,13 +10,15 @@ const issues = [];
 const usedFiles = new Set();
 usedFiles.add(spec.character.coreAsset.replaceAll('\\', '/'));
 const triggerOwners = new Map();
+// 戳一下允许挂多个候选状态，渲染层按权重随机播其中一个。
+const multiOwnerTriggers = new Set(['pointer:tap']);
 const stateById = new Map(spec.states.map((state) => [state.id, state]));
 
 for (const state of spec.states) {
   for (const frame of state.frames) usedFiles.add(frame.replaceAll('\\', '/'));
   if (!state.triggers.length) issues.push({ gate: 'reachability', state: state.id, message: 'state has no runtime trigger' });
   for (const trigger of state.triggers) {
-    if (triggerOwners.has(trigger)) issues.push({ gate: 'reachability', state: state.id, message: `trigger ${trigger} is already owned by ${triggerOwners.get(trigger)}` });
+    if (triggerOwners.has(trigger) && !multiOwnerTriggers.has(trigger)) issues.push({ gate: 'reachability', state: state.id, message: `trigger ${trigger} is already owned by ${triggerOwners.get(trigger)}` });
     triggerOwners.set(trigger, state.id);
   }
 }

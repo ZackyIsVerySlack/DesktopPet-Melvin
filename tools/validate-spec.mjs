@@ -8,8 +8,11 @@ const errors = [];
 const knownTriggers = new Set([
   'app:start', 'ambient:idle', 'ambient:blink', 'ambient:random', 'pointer:tap', 'window:drag', 'window:edge-snap',
   'reminder:due', 'typing:activity', 'file:drop', 'file:drop-success', 'file:drop-fail', 'movement:left', 'movement:right',
-  'ambient:waving', 'ambient:jumping', 'ambient:failed',
+  'ambient:waving', 'ambient:jumping', 'ambient:failed', 'ambient:eat', 'ambient:lift',
 ]);
+// 戳一下可以演出好几个不同反应（乐一下 / 跳舞 / 嘲讽），由渲染层按权重随机挑；
+// 自适应反应则必须一个触发只对一态，否则帧序列会打架。
+const multiOwnerTriggers = new Set(['pointer:tap']);
 if (spec.schemaVersion !== 5) errors.push('schemaVersion must equal 5');
 const mojibakePattern = /\ufffd|锛|鈥|灏忛噾|妗屽疇|鍠傚皬|鎽告懜/u;
 if (mojibakePattern.test(specText) || mojibakePattern.test(packageText)) errors.push('probable UTF-8/GBK mojibake; restore the UTF-8 source files');
@@ -50,7 +53,7 @@ for (const state of spec.states ?? []) {
   if (!Array.isArray(state.triggers) || !state.triggers.length) errors.push(`state has no runtime trigger: ${state.id}`);
   for (const trigger of state.triggers ?? []) {
     if (!knownTriggers.has(trigger) && !(trigger.startsWith('interaction:') && interactions.has(trigger.slice(12)))) errors.push(`unknown trigger ${trigger} on ${state.id}`);
-    if (triggers.has(trigger)) errors.push(`trigger ${trigger} maps to both ${triggers.get(trigger)} and ${state.id}`);
+    if (triggers.has(trigger) && !multiOwnerTriggers.has(trigger)) errors.push(`trigger ${trigger} maps to both ${triggers.get(trigger)} and ${state.id}`);
     triggers.set(trigger, state.id);
   }
 }

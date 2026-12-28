@@ -32,18 +32,12 @@ for (const state of petSpec.states) {
 
 const stateById = new Map(petSpec.states.map((state) => [state.id, state]));
 
-// 只有 run-right 一套跑步帧，向左边跑靠 CSS 的 scale 翻转；用 scale 而不是改 transform，
-// 因为呼吸/挤压动画占着 transform，写进去会被下一帧动画顶掉。
-function applyMirror(stateId: string): void {
-  const state = stateById.get(stateId);
-  sprite.style.setProperty('scale', state && state.mirrorSafe && state.direction === 'left' ? '-1 1' : '1 1');
-}
+// 左右跑各出一套朝向正确的帧，不再靠 CSS 翻转：翻转会让动作和位移方向对不上。
 
 const stateMachine = new PetStateMachine(petSpec.states, performance.now());
 container.dataset.state = stateMachine.currentStateId();
 let idleTimer: ReturnType<typeof setTimeout> | null = null;
 let blinkTimer: ReturnType<typeof setTimeout> | null = null;
-let animationFrame: number | null = null;
 
 // 设置呼吸动画
 const breathing = petSpec.motion.breathing;
@@ -80,49 +74,82 @@ function setState(stateId: string, durationMs?: number): void {
   container.dataset.state = snapshot.stateId;
   const frameUrl = assetMap.get(snapshot.frame);
   if (frameUrl) sprite.src = frameUrl;
-  applyMirror(snapshot.stateId);
 }
 
-// 动画循环
-function animate(timestamp: number): void {
-  const snapshot = stateMachine.tick(timestamp);
+// 模板脚本只能听见主进程发的活动，自己触发的动作要主动喊一声，配音才不会断。
+function announceState(stateId: string): void {
+  window.dispatchEvent(new CustomEvent('melvin:activity', { detail: { stateId, kind: 'ambient' } }));
+}
+
+// 动画循环：用定时器而不是 requestAnimationFrame，透明置顶窗口被判定遮挡时 rAF 会掉到 1fps，
+// 走路时就只剩窗口在动、腿不迈。30fps 对 90-200ms 的帧间隔足够。
+function animate(): void {
+  const snapshot = stateMachine.tick(performance.now());
   container.dataset.state = snapshot.stateId;
   if (snapshot.stateChanged) {
     const frameUrl = assetMap.get(snapshot.frame);
     if (frameUrl) sprite.src = frameUrl;
-    applyMirror(snapshot.stateId);
   }
-  animationFrame = requestAnimationFrame(animate);
 }
 
-const AMBIENT_ACTIONS = ['waving', 'jumping', 'happy', 'levelup'].filter((id) => stateById.has(id));
+// 闲着的时候自己找事做：吃两只鸡腿、举几下铁，别的都是小动作。
+// durationMs 给足，让一轮手脚动作演完，不像闪一下就收。
+const AMBIENT_ACTIONS: Array<{ id: string; durationMs: number; voice: boolean }> = [
+  { id: 'eat', durationMs: 7600, voice: true },
+  { id: 'lift', durationMs: 7200, voice: true },
+  { id: 'waving', durationMs: 1400, voice: false },
+  { id: 'jumping', durationMs: 1100, voice: false },
+  { id: 'happy', durationMs: 1300, voice: false },
+  { id: 'levelup', durationMs: 1600, voice: false },
+].filter((action) => stateById.has(action.id));
 
-// 调度空闲事件（眨眼、随机动作）
-function scheduleIdleEvents(): void {
+// 戳他时随机挑一个：多数是随便乐一下，偶尔跳两步舞或者开口嘲讽。
+const TAP_ACTIONS: Array<{ id: string; durationMs: number; weight: number }> = [
+  { id: 'happy', durationMs: 1300, weight: 4 },
+  { id: 'dance', durationMs: 6200, weight: 3 },
+  { id: 'taunt', durationMs: 5600, weight: 3 },
+].filter((action) => stateById.has(action.id));
+
+// 眨眼和自己找事做各走各的定时器：以前共用一个调度函数，眨眼每次都会把「待会干点啥」的
+// 倒计时清零，结果待机动作几乎永远轮不到。
+function scheduleBlink(): void {
   if (blinkTimer) clearTimeout(blinkTimer);
-  if (idleTimer) clearTimeout(idleTimer);
-
-  // 随机眨眼
-  const blinkDelay = 2000 + Math.random() * 4000;
   blinkTimer = setTimeout(() => {
-    if (stateMachine.currentStateId() === 'idle') {
-      setState('blink');
-    }
-    scheduleIdleEvents();
-  }, blinkDelay);
+    if (stateMachine.currentStateId() === 'idle') setState('blink');
+    scheduleBlink();
+  }, 2000 + Math.random() * 4000);
+}
 
-  // 随机空闲动作
+function scheduleAmbient(): void {
+  if (idleTimer) clearTimeout(idleTimer);
   const idleMin = petSpec.motion.idleIntervalMs.min;
   const idleMax = petSpec.motion.idleIntervalMs.max;
-  const idleDelay = idleMin + Math.random() * (idleMax - idleMin);
   idleTimer = setTimeout(() => {
-    // 一个人待着别只有呼吸：偶尔挥个手、跳一下，像 petdex 那些宠物自己找事做。
-    if (stateMachine.currentStateId() === 'idle' && Math.random() < 0.5) {
-      const pick = AMBIENT_ACTIONS[Math.floor(Math.random() * AMBIENT_ACTIONS.length)];
-      if (pick) setState(pick);
+    // 一个人待着别只有呼吸：偶尔吃口东西、举两下铁，像 petdex 那些宠物自己找事做。
+    if (stateMachine.currentStateId() === 'idle' && Math.random() < 0.6) {
+      const action = AMBIENT_ACTIONS[Math.floor(Math.random() * AMBIENT_ACTIONS.length)];
+      if (action) {
+        setState(action.id, action.durationMs);
+        if (action.voice) announceState(action.id);
+      }
     }
-    scheduleIdleEvents();
-  }, idleDelay);
+    scheduleAmbient();
+  }, idleMin + Math.random() * (idleMax - idleMin));
+}
+
+function scheduleIdleEvents(): void {
+  scheduleBlink();
+  scheduleAmbient();
+}
+
+function pickTapAction(): { id: string; durationMs: number } {
+  const total = TAP_ACTIONS.reduce((sum, action) => sum + action.weight, 0);
+  let roll = Math.random() * total;
+  for (const action of TAP_ACTIONS) {
+    roll -= action.weight;
+    if (roll <= 0) return action;
+  }
+  return TAP_ACTIONS[TAP_ACTIONS.length - 1] ?? { id: 'happy', durationMs: 1300 };
 }
 
 // 点击事件
@@ -132,7 +159,8 @@ container.addEventListener('click', () => {
     return;
   }
   playSquash();
-  setState('happy');
+  const action = pickTapAction();
+  setState(action.id, action.durationMs);
   scheduleIdleEvents();
 });
 
@@ -160,12 +188,13 @@ container.addEventListener('pointermove', (event) => {
   if (!isDragging) return;
   if (dragUpdatePending) return;
   dragUpdatePending = true;
-  requestAnimationFrame(() => {
+  // 拖拽跟手不能用 rAF：窗口被判定遮挡时它会被压到 1fps，拖动就一顿一顿的。
+  setTimeout(() => {
     void (dragBegin ?? Promise.resolve())
       .then(() => window.petAPI?.window.updateDrag())
       .catch(() => {})
       .finally(() => { dragUpdatePending = false; });
-  });
+  }, 16);
 });
 
 function finishPointer(event: PointerEvent): void {
@@ -240,7 +269,7 @@ async function init(): Promise<void> {
     // 素材确认可用后再启动 idle 和动画循环。
     setState('idle');
     scheduleIdleEvents();
-    animationFrame = requestAnimationFrame(animate);
+    setInterval(animate, 33);
 
     // 报告就绪
     await window.petAPI?.runtime.ready({
