@@ -4,7 +4,7 @@
     "name": "Melvin修炼手册",
     "executableName": "MelvinHandbook",
     "appId": "com.melvin.diary",
-    "version": "2.7.7",
+    "version": "2.7.8",
     "language": "zh-CN"
   },
   "targets": {
@@ -796,6 +796,56 @@
       "priority": 90,
       "interrupt": "restart",
       "cooldownMs": 2000,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
+    },
+    {
+      "id": "knock-left",
+      "triggers": [
+        "system:window-open-mirror"
+      ],
+      "frames": [
+        "knock-left/knock-left-01.png",
+        "knock-left/knock-left-02.png",
+        "knock-left/knock-left-03.png",
+        "knock-left/knock-left-04.png",
+        "knock-left/knock-left-05.png",
+        "knock-left/knock-left-06.png"
+      ],
+      "frameDurationMs": 120,
+      "loop": true,
+      "priority": 90,
+      "interrupt": "restart",
+      "cooldownMs": 2000,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
+    },
+    {
+      "id": "block",
+      "triggers": [
+        "ambient:block"
+      ],
+      "frames": [
+        "block/block-01.png",
+        "block/block-02.png",
+        "block/block-03.png",
+        "block/block-04.png",
+        "block/block-05.png",
+        "block/block-06.png"
+      ],
+      "frameDurationMs": 180,
+      "loop": true,
+      "priority": 92,
+      "interrupt": "restart",
+      "cooldownMs": 5000,
       "direction": "neutral",
       "anchor": {
         "x": 0.5,

@@ -66,6 +66,7 @@ export type VoiceKey =
   | 'sysbat'
   | 'sysdisk'
   | 'knock'
+  | 'block'
   | HourKey;
 
 /** 配音对应的字幕；除升级那句固定的「Oi 我 level up 了」，其余都按 Singlish 的嘴法写。 */
@@ -136,6 +137,7 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
   sysbat: '电量不够 liao，快插电，不然我要跟你一起 shut down one！',
   sysdisk: '磁盘快爆 liao，清一点垃圾 lah，我连站的地方都没有了。',
   knock: 'Knock knock！新 window 开 liao，出来见人 lah！',
+  block: 'Oi，mouse 都被我挡 liao，不要 work 了 lah，陪我玩一下 leh！',
   hour1: 'Oi，已经一点了 lah！',
   hour2: 'Oi，已经二点了 lah！',
   hour3: 'Oi，已经三点了 lah！',
@@ -175,6 +177,8 @@ export const STATE_LINES: Record<string, VoiceKey[]> = {
   beg: ['beg'],
   bored: ['bored'],
   knock: ['knock'],
+  'knock-left': ['knock'],
+  block: ['block'],
 };
 
 /** 贴边那两句不在 spec 状态里，单独给池子。 */
@@ -208,6 +212,8 @@ export const STATE_VOICE: Record<string, VoiceKey> = {
   beg: 'beg',
   bored: 'bored',
   knock: 'knock',
+  'knock-left': 'knock',
+  block: 'block',
 };
 
 /** 动作要演多久：取该动作台词里最长的那条，动画不会在声音还没说完时就收回待机。 */

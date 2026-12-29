@@ -594,19 +594,24 @@ function startRoam(): void {
 /** 敲窗口的冷却：连着打开一批窗口（解压、IDE、浏览器多标签）会把他变成复读机。 */
 const KNOCK_COOLDOWN_MS = 15_000;
 const KNOCK_MS = 2600;
+// 「多久没人理他才许自己找事做」：正式运行十分钟，验收时用 MELVIN_TEST_IDLE_MS 缩短，不然没法测。
+const IDLE_BEFORE_SELF_ACTION_MS = Number(process.env.MELVIN_TEST_IDLE_MS) > 0
+  ? Number(process.env.MELVIN_TEST_IDLE_MS)
+  : ROAM_QUIET_BEFORE_MS;
+const BLOCK_CHECK_MS = Number(process.env.MELVIN_TEST_IDLE_MS) > 0 ? 3000 : 60_000;
 let lastKnockAt = 0;
 let walkStep: ReturnType<typeof setInterval> | undefined;
 
 /**
  * 敲窗口：桌面上冒出个新窗口就跑过去敲两下，让那扇窗抖一抖。
- * 只在自由活动开着时做，那个开关的意思是「别自己动」，他跑半个屏幕去敲窗显然算出格。
+ * 只在「自由活动开着 + 好久没人理他」时做：这是他闲得发慌才想起来干的事，正干活时满屏跑去敲窗只会碍事。
  */
 function knockOpenedWindow(opened: OpenedWindow): void {
   if (!settings.freeRoam || !petWindow || petWindow.isDestroyed() || !petWindow.isVisible()) return;
   if (dragSession || edgeDock || edgeAnim || dropAnim || walkStep) return;
   if (focusStatus().active || quietForFullscreen) return;
-  // 这是对「来了个新窗口」的反应，不按「十分钟没人理他才许自己动」那套压着：真等十分钟，敲门就没意义了。
   if (Date.now() < petBusyUntil) return;
+  if (Date.now() - lastInteractedAt < IDLE_BEFORE_SELF_ACTION_MS) return;
   if (Date.now() - lastKnockAt < KNOCK_COOLDOWN_MS) return;
   const area = screen.getDisplayMatching(opened.rect);
   // 全屏独占的窗口（游戏、投屏、放映）不碰：挪它一下可能把画面弄乱，也多半挪不动。
@@ -614,21 +619,54 @@ function knockOpenedWindow(opened: OpenedWindow): void {
   if (full) return;
   if (opened.rect.width < 240 || opened.rect.height < 160) return;
   const bounds = petWindow.getBounds();
-  // 站在目标窗口左下角外侧：拳头的落点正好压在窗边上，看起来才像在敲它而不是敲空气。
+  // 站在目标窗口右下角外侧：身子压在窗边、拳头的落点朝左打在窗框上。
   const stand = {
     x: Math.min(area.workArea.x + area.workArea.width - bounds.width,
-      Math.max(area.workArea.x, Math.round(opened.rect.x - bounds.width * 0.72))),
+      Math.max(area.workArea.x, Math.round(opened.rect.x + opened.rect.width - bounds.width * 0.28))),
     y: Math.min(area.workArea.y + area.workArea.height - bounds.height,
-      Math.max(area.workArea.y, Math.round(opened.rect.y + opened.rect.height * 0.62 - bounds.height / 2))),
+      Math.max(area.workArea.y, Math.round(opened.rect.y + opened.rect.height * 0.7 - bounds.height / 2))),
   };
   lastKnockAt = Date.now();
   petBusyUntil = Date.now() + KNOCK_MS + 1500;
   stopRoam('knock');
   void logger?.write('info', 'knock-window', { handle: opened.handle, target: opened.rect, stand });
   walkTo(stand, () => {
-    sendActivity({ kind: 'knock', stateId: 'knock', durationMs: KNOCK_MS });
-    shakeWindow(opened.handle);
+    // 站在窗右边，拳头得往左敲：同一套帧镜像出来的 knock-left。
+    sendActivity({ kind: 'knock', stateId: 'knock-left', durationMs: KNOCK_MS });
+    shakeWindow(opened.handle, KNOCK_MS);
     petBusyUntil = Date.now() + KNOCK_MS;
+  });
+}
+
+/** 太久没人陪他：他跑到指针上站着不让开，一直要人陪。 */
+const BLOCK_MS = 4900;
+const BLOCK_HOLD_MS = 20_000;
+const BLOCK_COOLDOWN_MS = 10 * 60_000;
+let lastBlockAt = 0;
+
+function blockMouse(): void {
+  if (!settings.freeRoam || !petWindow || petWindow.isDestroyed() || !petWindow.isVisible()) return;
+  if (dragSession || edgeDock || edgeAnim || dropAnim || walkStep) return;
+  if (focusStatus().active || quietForFullscreen) return;
+  if (Date.now() < petBusyUntil) return;
+  if (Date.now() - lastInteractedAt < IDLE_BEFORE_SELF_ACTION_MS) return;
+  if (Date.now() - lastBlockAt < BLOCK_COOLDOWN_MS) return;
+  const cursor = screen.getCursorScreenPoint();
+  const area = screen.getDisplayNearestPoint(cursor);
+  const bounds = petWindow.getBounds();
+  // 他的身子大约在窗口中间偏下，这么摆才能让肚皮正好盖住指针那个点。
+  const stand = {
+    x: Math.min(area.workArea.x + area.workArea.width - bounds.width,
+      Math.max(area.workArea.x, Math.round(cursor.x - bounds.width / 2))),
+    y: Math.min(area.workArea.y + area.workArea.height - bounds.height,
+      Math.max(area.workArea.y, Math.round(cursor.y - bounds.height * 0.62))),
+  };
+  lastBlockAt = Date.now();
+  petBusyUntil = Date.now() + BLOCK_MS + BLOCK_HOLD_MS;
+  stopRoam('block');
+  void logger?.write('info', 'block-mouse', { cursor, stand });
+  walkTo(stand, () => {
+    sendActivity({ kind: 'block', stateId: 'block', durationMs: BLOCK_MS });
   });
 }
 
@@ -1574,11 +1612,14 @@ async function initialize(): Promise<void> {
       applyQuiet();
     }, knockOpenedWindow);
     systemTicker = setInterval(systemTick, 60_000);
+    // 挡鼠标不是对新窗口的反应，得自己盯着「多久没人理他」，一分钟看一次够用。
+    blockTicker = setInterval(blockMouse, BLOCK_CHECK_MS);
   }
 }
 
 let watchDispose: (() => void) | undefined;
 let systemTicker: ReturnType<typeof setInterval> | undefined;
+let blockTicker: ReturnType<typeof setInterval> | undefined;
 
 /** 心情每分钟 -1：只广播不落盘太勤，每 5 分钟才写一次文件，退出时反正会写。 */
 let moodTicker: ReturnType<typeof setInterval> | undefined;
@@ -1633,6 +1674,8 @@ app.on('before-quit', (event) => {
   watchDispose = undefined;
   if (systemTicker) clearInterval(systemTicker);
   systemTicker = undefined;
+  if (blockTicker) clearInterval(blockTicker);
+  blockTicker = undefined;
   clearFocusTimers();
   for (const timer of dropTimers) clearTimeout(timer);
   dropTimers = [];

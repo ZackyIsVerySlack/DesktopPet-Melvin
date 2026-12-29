@@ -135,6 +135,8 @@ const ACTION_VOICE_MS: Record<string, number> = {
   peek: 1600,
   bored: 4200,
   knock: 2600,
+  'knock-left': 2600,
+  block: 4900,
 };
 
 function durationFor(stateId: string, fallback: number): number {
@@ -161,7 +163,7 @@ const AMBIENT_QUIET_BEFORE_MS = 10 * 60_000;
 const NON_INTERACTION_KINDS = new Set([
   'roam', 'roam-stop', 'edge-dock', 'edge-peek', 'edge-snap', 'typing', 'notify',
   'quiet-on', 'quiet-off', 'focus-start', 'focus-done', 'focus-stop',
-  'sys-hot', 'sys-battery', 'sys-disk', 'fell', 'knock',
+  'sys-hot', 'sys-battery', 'sys-disk', 'fell', 'knock', 'knock-left', 'block',
 ]);
 // 专注期间他不自娱自乐：不挑自主动作、不发呆躺地上，就安静站在旁边。
 let focusQuiet = false;

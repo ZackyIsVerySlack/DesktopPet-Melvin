@@ -72,37 +72,37 @@
     },
     {
       "file": "src/renderer/pet/index.ts",
-      "before": "7b530005fee9024913cd26ae62e2a408a5e74674b2df7635016ab0c5281127c3",
-      "after": "3dbd4c9f11629365a17ae6ace9463b4039698b5b934e61345ae9299803bba25e",
+      "before": "3dbd4c9f11629365a17ae6ace9463b4039698b5b934e61345ae9299803bba25e",
+      "after": "ea8adaf4ea27660dcfd9ac9d953b3094fb4338035658101ce03d068d90efca70",
       "reason": "桌宠窗口的互动（特训/摆造型/面壁/嘲讽）只有气泡没有声音：模板脚本拿不到 IPC，新增 melvin:activity 广播把动作转给模板配音，并在模板接管时取消原反馈气泡。 2.5.0 起：开机不再自报家门（无交互不出声），自主动作只在 10 分钟无人搭理后出现且静音，心情低于 20 才躺地喊一句，戳一下头顶浮出心情值。2.5.2：贴边探头、打字反应、到点提醒这些系统动作也被算成「人来找他」，10 分钟静默永远被重置，吃食物和举铁根本轮不到；改为白名单式排除，只认真实互动。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
       "file": "tools/validate-spec.mjs",
-      "before": "628db07d1f019370e4ea55324c85ec99d3a65056d93c2ee974e2ef9abd7bb5a4",
-      "after": "86b86c9c13213e6ddd053c14fdb70ac252a7a1fe205e8a11f8d4eeb705677186",
+      "before": "86b86c9c13213e6ddd053c14fdb70ac252a7a1fe205e8a11f8d4eeb705677186",
+      "after": "ef18c987659030f223425a3ebc28cf8626568470689961077c5150a345fce842",
       "reason": "2.0 每个状态统一 8 帧（含 blink/idle/互动状态），并新增 waving/jumping/failed 三个 ambient 触发器与 petSizing.framePx；把「互动 5-6 帧」「blink 必须正好 5 帧」「idle 4-6 帧」这类上限放宽到 8 帧，避免校验规则和新的帧数直接打架。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
-      "file": "src/main.ts",
-      "before": "57536118512feb4bfa72b099f896385b37506625ca14a3e2869f8e6bb7c41580",
-      "after": "cf074e55454d1e58f6d386dce7a15ef0111386a290fbbf067606dc9df62ddeb0",
-      "reason": "applyPetSettings 用 setSize(size, size, true)：透明无边框不可缩放窗口只能变大不能变小（实测 264→176 不动），桌宠大小切不回去，改为 setBounds 并以脚底为锚点；另加贴边自动隐藏/鼠标扫过探头（屏幕外轮询光标）与从托盘唤回时先解除贴边；改名「Melvin修炼手册」后加 userData 迁移，把旧目录的 settings/stats 搬过来，避免老用户升级清零。2.5.1：小屋是开机预加载、之后只 show/hide，脚注只在 boot 取一次 stats，戳桌宠加的心情永远进不去，dashboardWindow 的 show 事件补一次 broadcastStats。2.5.2：冷启动落右下角会自动贴边缩起来，startRoam 见到 edgeDock 就 return，导致开机后再也不朝鼠标跑；改为先 releaseEdgeDock 再计算路线。",
-      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
-    },
-    {
       "file": "package.json",
-      "before": "ada319f35b5b19ee2ad79a61ea89797abf6c5706051f1d9c40c90285f98030b1",
-      "after": "10e48f33cd2231b40c92488aa29fcd19eb905f169cb59349e35aaae059188c51",
+      "before": "10e48f33cd2231b40c92488aa29fcd19eb905f169cb59349e35aaae059188c51",
+      "after": "9db95178908e4d056baa96e3ea4df1c60a6b4ddf1af8f6a58ad41ff102945cfb",
       "reason": "版本号随功能性更新推进（如 1.1.0 贴边/无文字/俚语配音；1.2.0 改名 Melvin修炼手册；2.0.0 换平滑卡通 768 帧、九态动作、自己走动；2.1.0 拆三项特训与能力值、跑步改左右两套帧、戳一下随机跳舞嘲讽；2.2.0 重画全部 18 个动作帧、每动作一句专属配音、闪亮登场/面壁隐居显隐、整点报钟点、中英切换覆盖全软件），需要新版本号才能让 Squirrel 干净地装成 app-<ver>，不必清缓存覆盖安装。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
       "file": "package-lock.json",
-      "before": "4cf89e83a6e46b0c6c53f8ff76aa425cd9f652810d47b853f5248078826ec850",
-      "after": "e75ce5d29774e4b3e30361b832cd3d7a9d523ff8003ed5f15910c613a9927891",
+      "before": "e75ce5d29774e4b3e30361b832cd3d7a9d523ff8003ed5f15910c613a9927891",
+      "after": "7f7f10203b3d6d454eb5352bfac02ed782fab4d2207f38a95fe39dc6e45c7630",
       "reason": "与 package.json 的版本号同步。",
+      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
+    },
+    {
+      "file": "src/main.ts",
+      "before": "9d68e8d6b967dfae1b6adddc1fcdee542494c4cc07109747392bff3559bcf6f2",
+      "after": "3abe25269eba1e3a269c9629719d28c06f8ce704f7e3984546483583fd82984e",
+      "reason": "applyPetSettings 用 setSize(size, size, true)：透明无边框不可缩放窗口只能变大不能变小（实测 264→176 不动），桌宠大小切不回去，改为 setBounds 并以脚底为锚点；另加贴边自动隐藏/鼠标扫过探头（屏幕外轮询光标）与从托盘唤回时先解除贴边；改名「Melvin修炼手册」后加 userData 迁移，把旧目录的 settings/stats 搬过来，避免老用户升级清零。2.5.1：小屋是开机预加载、之后只 show/hide，脚注只在 boot 取一次 stats，戳桌宠加的心情永远进不去，dashboardWindow 的 show 事件补一次 broadcastStats。2.5.2：冷启动落右下角会自动贴边缩起来，startRoam 见到 edgeDock 就 return，导致开机后再也不朝鼠标跑；改为先 releaseEdgeDock 再计算路线。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     }
   ],

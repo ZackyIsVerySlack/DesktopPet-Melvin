@@ -29,13 +29,20 @@ public class MelvinShake {
   }
 }
 '@
-[MelvinShake]::Shake(__HANDLE__, 7, 8, 130)
+[MelvinShake]::Shake(__HANDLE__, __AMPLITUDE__, __ROUNDS__, __INTERVAL__)
 `;
 
-/** 让目标窗口左右抖两下。权限不够或窗口已关闭时脚本会静默退出，调用方不必等结果。 */
-export function shakeWindow(handle: number): void {
+/** 让目标窗口左右抖，持续时间与桌宠敲击动画一致，动画停下窗也停下。权限不够或窗口已关闭时脚本静默退出。 */
+export function shakeWindow(handle: number, durationMs: number, amplitude = 7): void {
   if (process.platform !== 'win32') return;
-  const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', SHAKE_SCRIPT.replace('__HANDLE__', String(Math.trunc(handle)))], {
+  const interval = 130;
+  const rounds = Math.max(2, Math.round(durationMs / interval));
+  const script = SHAKE_SCRIPT
+    .replace('__HANDLE__', String(Math.trunc(handle)))
+    .replace('__ROUNDS__', String(rounds))
+    .replace('__AMPLITUDE__', String(amplitude))
+    .replace('__INTERVAL__', String(interval));
+  const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], {
     windowsHide: true,
     stdio: 'ignore',
   });
