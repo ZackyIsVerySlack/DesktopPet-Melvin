@@ -4,7 +4,7 @@
     "name": "Melvin修炼手册",
     "executableName": "MelvinHandbook",
     "appId": "com.melvin.diary",
-    "version": "2.5.2",
+    "version": "2.6.2",
     "language": "zh-CN"
   },
   "targets": {
@@ -193,9 +193,9 @@
       ],
       "frameDurationMs": 120,
       "loop": false,
-      "priority": 70,
+      "priority": 82,
       "interrupt": "restart",
-      "cooldownMs": 300,
+      "cooldownMs": 0,
       "direction": "neutral",
       "anchor": {
         "x": 0.5,
@@ -443,9 +443,9 @@
       ],
       "frameDurationMs": 250,
       "loop": true,
-      "priority": 72,
+      "priority": 82,
       "interrupt": "restart",
-      "cooldownMs": 300,
+      "cooldownMs": 0,
       "direction": "neutral",
       "anchor": {
         "x": 0.5,
@@ -543,9 +543,9 @@
       ],
       "frameDurationMs": 300,
       "loop": false,
-      "priority": 94,
+      "priority": 82,
       "interrupt": "restart",
-      "cooldownMs": 400,
+      "cooldownMs": 0,
       "direction": "neutral",
       "anchor": {
         "x": 0.5,
@@ -571,6 +571,206 @@
       "priority": 30,
       "interrupt": "resume",
       "cooldownMs": 30000,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
+    },
+    {
+      "id": "happy2",
+      "triggers": [
+        "pointer:tap"
+      ],
+      "frames": [
+        "happy2/happy2-01.png",
+        "happy2/happy2-02.png",
+        "happy2/happy2-03.png",
+        "happy2/happy2-04.png",
+        "happy2/happy2-05.png",
+        "happy2/happy2-06.png"
+      ],
+      "frameDurationMs": 200,
+      "loop": true,
+      "priority": 82,
+      "interrupt": "restart",
+      "cooldownMs": 0,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
+    },
+    {
+      "id": "happy3",
+      "triggers": [
+        "pointer:tap"
+      ],
+      "frames": [
+        "happy3/happy3-01.png",
+        "happy3/happy3-02.png",
+        "happy3/happy3-03.png",
+        "happy3/happy3-04.png",
+        "happy3/happy3-05.png",
+        "happy3/happy3-06.png"
+      ],
+      "frameDurationMs": 200,
+      "loop": true,
+      "priority": 82,
+      "interrupt": "restart",
+      "cooldownMs": 0,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
+    },
+    {
+      "id": "dance2",
+      "triggers": [
+        "pointer:tap"
+      ],
+      "frames": [
+        "dance2/dance2-01.png",
+        "dance2/dance2-02.png",
+        "dance2/dance2-03.png",
+        "dance2/dance2-04.png",
+        "dance2/dance2-05.png",
+        "dance2/dance2-06.png"
+      ],
+      "frameDurationMs": 200,
+      "loop": true,
+      "priority": 82,
+      "interrupt": "restart",
+      "cooldownMs": 0,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
+    },
+    {
+      "id": "taunt2",
+      "triggers": [
+        "pointer:tap"
+      ],
+      "frames": [
+        "taunt2/taunt2-01.png",
+        "taunt2/taunt2-02.png",
+        "taunt2/taunt2-03.png",
+        "taunt2/taunt2-04.png",
+        "taunt2/taunt2-05.png",
+        "taunt2/taunt2-06.png"
+      ],
+      "frameDurationMs": 200,
+      "loop": true,
+      "priority": 82,
+      "interrupt": "restart",
+      "cooldownMs": 0,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
+    },
+    {
+      "id": "taunt3",
+      "triggers": [
+        "pointer:tap"
+      ],
+      "frames": [
+        "taunt3/taunt3-01.png",
+        "taunt3/taunt3-02.png",
+        "taunt3/taunt3-03.png",
+        "taunt3/taunt3-04.png",
+        "taunt3/taunt3-05.png",
+        "taunt3/taunt3-06.png"
+      ],
+      "frameDurationMs": 200,
+      "loop": true,
+      "priority": 82,
+      "interrupt": "restart",
+      "cooldownMs": 0,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
+    },
+    {
+      "id": "taunt4",
+      "triggers": [
+        "pointer:tap"
+      ],
+      "frames": [
+        "taunt4/taunt4-01.png",
+        "taunt4/taunt4-02.png",
+        "taunt4/taunt4-03.png",
+        "taunt4/taunt4-04.png",
+        "taunt4/taunt4-05.png",
+        "taunt4/taunt4-06.png"
+      ],
+      "frameDurationMs": 200,
+      "loop": true,
+      "priority": 82,
+      "interrupt": "restart",
+      "cooldownMs": 0,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
+    },
+    {
+      "id": "lift2",
+      "triggers": [
+        "pointer:tap"
+      ],
+      "frames": [
+        "lift2/lift2-01.png",
+        "lift2/lift2-02.png",
+        "lift2/lift2-03.png",
+        "lift2/lift2-04.png",
+        "lift2/lift2-05.png",
+        "lift2/lift2-06.png"
+      ],
+      "frameDurationMs": 200,
+      "loop": true,
+      "priority": 82,
+      "interrupt": "restart",
+      "cooldownMs": 0,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
+    },
+    {
+      "id": "showoff2",
+      "triggers": [
+        "pointer:tap"
+      ],
+      "frames": [
+        "showoff2/showoff2-01.png",
+        "showoff2/showoff2-02.png",
+        "showoff2/showoff2-03.png",
+        "showoff2/showoff2-04.png",
+        "showoff2/showoff2-05.png",
+        "showoff2/showoff2-06.png"
+      ],
+      "frameDurationMs": 200,
+      "loop": true,
+      "priority": 82,
+      "interrupt": "restart",
+      "cooldownMs": 0,
       "direction": "neutral",
       "anchor": {
         "x": 0.5,
