@@ -123,7 +123,7 @@ const ACTION_VOICE_MS: Record<string, number> = {
   taunt: 4300,
   taunt2: 6400,
   taunt3: 3800,
-  taunt4: 4800,
+  taunt4: 7500,
   'show-off': 4250,
   showoff2: 5400,
   jail: 5100,

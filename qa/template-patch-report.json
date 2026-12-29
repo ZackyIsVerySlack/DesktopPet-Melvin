@@ -78,13 +78,6 @@
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
-      "file": "src/renderer/pet/index.ts",
-      "before": "6c30deb683be0efc167ed8f08afe288e1c26ad6c42270402f8e58329156f7e33",
-      "after": "dd3eeb30b2af20a4b090acc789ba63ed976e2cd56c97717b4456b82f066272c5",
-      "reason": "桌宠窗口的互动（特训/摆造型/面壁/嘲讽）只有气泡没有声音：模板脚本拿不到 IPC，新增 melvin:activity 广播把动作转给模板配音，并在模板接管时取消原反馈气泡。 2.5.0 起：开机不再自报家门（无交互不出声），自主动作只在 10 分钟无人搭理后出现且静音，心情低于 20 才躺地喊一句，戳一下头顶浮出心情值。2.5.2：贴边探头、打字反应、到点提醒这些系统动作也被算成「人来找他」，10 分钟静默永远被重置，吃食物和举铁根本轮不到；改为白名单式排除，只认真实互动。",
-      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
-    },
-    {
       "file": "tools/validate-spec.mjs",
       "before": "39474f8a83cd56b15c5e9e4089b1d491b0cf0e9f0b9410d475e153ffedd74565",
       "after": "628db07d1f019370e4ea55324c85ec99d3a65056d93c2ee974e2ef9abd7bb5a4",
@@ -92,16 +85,23 @@
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
+      "file": "src/renderer/pet/index.ts",
+      "before": "dd3eeb30b2af20a4b090acc789ba63ed976e2cd56c97717b4456b82f066272c5",
+      "after": "2b7775ac311ea7d8e430de6fcfaf49009dd27de6889936f371cdf664deb13a5c",
+      "reason": "桌宠窗口的互动（特训/摆造型/面壁/嘲讽）只有气泡没有声音：模板脚本拿不到 IPC，新增 melvin:activity 广播把动作转给模板配音，并在模板接管时取消原反馈气泡。 2.5.0 起：开机不再自报家门（无交互不出声），自主动作只在 10 分钟无人搭理后出现且静音，心情低于 20 才躺地喊一句，戳一下头顶浮出心情值。2.5.2：贴边探头、打字反应、到点提醒这些系统动作也被算成「人来找他」，10 分钟静默永远被重置，吃食物和举铁根本轮不到；改为白名单式排除，只认真实互动。",
+      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
+    },
+    {
       "file": "package.json",
-      "before": "c3df734ed6d1e3e0e57bd2720ad7a9f82950af2e0e6145380b3e4e0bee394888",
-      "after": "66f8726e7d50b49131bcb07f203c58198e6bae882ffdc0efd41adaf0cd4a57e2",
+      "before": "66f8726e7d50b49131bcb07f203c58198e6bae882ffdc0efd41adaf0cd4a57e2",
+      "after": "384d7f49f689a7cd9b66497946b83f318bbff83cc6c6c39e7b582132256f4eac",
       "reason": "版本号随功能性更新推进（如 1.1.0 贴边/无文字/俚语配音；1.2.0 改名 Melvin修炼手册；2.0.0 换平滑卡通 768 帧、九态动作、自己走动；2.1.0 拆三项特训与能力值、跑步改左右两套帧、戳一下随机跳舞嘲讽；2.2.0 重画全部 18 个动作帧、每动作一句专属配音、闪亮登场/面壁隐居显隐、整点报钟点、中英切换覆盖全软件），需要新版本号才能让 Squirrel 干净地装成 app-<ver>，不必清缓存覆盖安装。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
       "file": "package-lock.json",
-      "before": "284d29fe654479cf268dc6465692b12cb99772e2651f2c075d622b99c36bbad1",
-      "after": "f40646181ef3756ddcb632ee1b94f8f1a7091ebad22806add55fb794e5e5ee00",
+      "before": "f40646181ef3756ddcb632ee1b94f8f1a7091ebad22806add55fb794e5e5ee00",
+      "after": "c129c9cb3bbf7842bbef7b14f5a09933aa346951d7880577ac30b335e05f40d7",
       "reason": "与 package.json 的版本号同步。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     }
