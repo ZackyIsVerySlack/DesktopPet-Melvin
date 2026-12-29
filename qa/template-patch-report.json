@@ -93,15 +93,15 @@
     },
     {
       "file": "package.json",
-      "before": "0dcd3fc9754e9b64863dd4ba6717a1585ab79448531a52a406876942cdf66a2a",
-      "after": "5fc23099d9f66e2399f2f7287f71afb98970130f6664e6bc82430c92d1ad37b8",
+      "before": "5fc23099d9f66e2399f2f7287f71afb98970130f6664e6bc82430c92d1ad37b8",
+      "after": "53daa44b03d63527a03a9c856bc25e1d5ccbae5966df0cd05bee8899ad465ee2",
       "reason": "版本号随功能性更新推进（如 1.1.0 贴边/无文字/俚语配音；1.2.0 改名 Melvin修炼手册；2.0.0 换平滑卡通 768 帧、九态动作、自己走动；2.1.0 拆三项特训与能力值、跑步改左右两套帧、戳一下随机跳舞嘲讽；2.2.0 重画全部 18 个动作帧、每动作一句专属配音、闪亮登场/面壁隐居显隐、整点报钟点、中英切换覆盖全软件），需要新版本号才能让 Squirrel 干净地装成 app-<ver>，不必清缓存覆盖安装。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
       "file": "package-lock.json",
-      "before": "a741ab3e523d45bfb42a3dac1b15dd32448cd613fcb3ce390995409d329bcdd4",
-      "after": "97c452a45a28dd87f49f34fd71cd86d867ada98ce07c72774a8819349bab2853",
+      "before": "97c452a45a28dd87f49f34fd71cd86d867ada98ce07c72774a8819349bab2853",
+      "after": "04fde5f0a86defa8ac8c33c77409321d1dd4345d997c8d83a30d21a075ad5654",
       "reason": "与 package.json 的版本号同步。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     }

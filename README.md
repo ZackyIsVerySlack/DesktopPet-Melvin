@@ -1,70 +1,74 @@
-# Melvin修炼手册（Melvin Training Handbook）
+# Melvin 修炼手册
 
-新加坡人 Melvin 的桌面宠物：像素立绘（大头、黑背心、深灰短裤、人字拖），普通话带浓重新加坡腔，英文走 Singlish，全部配音来自本人录音克隆。
+一只住你桌面右下角的桌面宠物：胖胖的新加坡人 Melvin，黑背心、深灰短裤、人字拖，说话带浓重新加坡腔。会跑、会举铁、会吃东西、会贴边躲起来，心情差了会躺地上抱怨，你划词按快捷键它还会念给你听。
 
-## 玩法
+## 下载
 
-| 时段 | 能力值 | 场景 | 小游戏 |
-| --- | --- | --- | --- |
-| 06:00–14:00 | 食力值 | Kopitiam | 小贩中心阻击战：拿托盘把飞来的加料打下去 |
-| 14:00–22:00 | 舞力值 | Zouk | 舞池对拍：按掉下来的字母 |
-| 22:00–06:00 | 武力值 | Gym | 举铁冲刺：滑块进绿区按空格记一次 rep |
+| 系统 | 安装包 | 怎么装 |
+| --- | --- | --- |
+| **Windows 10/11（x64）** | [`MelvinHandbook-<版本>-x64-Setup.exe`](https://github.com/ZackyIsVerySlack/DesktopPet-Melvin/releases/latest) | 双击安装，装完自己出现在桌面右下角 |
+| **macOS（Apple Silicon）** | [`MelvinHandbook-<版本>-arm64.dmg`](https://github.com/ZackyIsVerySlack/DesktopPet-Melvin/releases/latest) | 打开 dmg 把 Melvin 拖进「应用程序」，首次启动右键 → 打开 |
 
-- 每满一小时，当前班次的能力值 +1；桌宠窗口在墙上整点念「Oi 我 level up 了 liao」。
-- 赢了小游戏反而能力值 −1，能力值掉到 0 会被关进小黑屋面壁一小时。
-- 玩家赢了他会跪地求饶，玩家输了他开嘲讽（Dustbin 那句、小垃圾那句、a small lie 那句都在池子里随机出）。
-- 三个特训按钮与摆造型按钮各有一条独立配音（traineat / traindance / traingym / equip）。
-- 桌面上的那只也会出声：右键菜单里点特训 / 摆造型 / 面壁 / 嘲讽，它自己念对应那句并显示同一句字幕；从小屋点的由小屋出声，桌宠只演动作，避免同一句叠成两轨。
-- 设置里的四档大小（迷你 0.65 / 标准 0.8 / 大 1.0 / 超大 1.2）可来回切，缩放以脚底为锚点，不会把人物顶出屏幕。
+上面两个链接都直接落到 [Releases 的 Assets](https://github.com/ZackyIsVerySlack/DesktopPet-Melvin/releases) 列表，历史版本也在那里。
 
-## 界面语言
+安装包没做代码签名：Windows 上 SmartScreen 会拦一次（「更多信息 → 仍要运行」），macOS 上第一次要右键「打开」而不是双击。
 
-小屋设置里第一行「界面语言 / UI language」，中文 ⇄ English 即时切换，选择存在 localStorage，重启保留。切换只动界面文案，配音与字幕仍保留 Singlish 原味。
+## 能做什么
+
+- **戳一下**：随机来一段动作＋专属台词；同一个动作不会连着演两遍。
+- **拖动**：按住左键满 2 秒才把人「拎」起来——双脚离地、领口被提住，松手只落一点点，摔坐两秒后站起来求饶。
+- **贴边隐藏**：拖到屏幕边缘会缩进去躲着，鼠标碰一下才探头。藏好之后不会自己跑出来。
+- **自由活动**：没人管它时会跑来跑去、举铁、吃东西，还会出声；鼠标一动它就停。
+- **专注模式**：25 / 5 / 45 分钟三档，开始和结束各有一句台词，期间它安静待在旁边。
+- **划词朗读**：选中文字按 `Ctrl + Alt + R`，它用系统语音念出来（上限 1200 字）。
+- **系统吐槽**：CPU 烤太热、内存快满、电量见底、磁盘快爆，它会自己开口数落你。
+- **全屏自动安静**：检测到全屏应用/游戏/视频就把自己藏起来，退出全屏自动回来；不想要可在小屋关掉。
+- **陪伴日记 + 心情值**：小屋里有最近 30 天心情柱，心情低于 20 会躺地上抱怨。
+
+## 小屋
+
+右键托盘图标或桌宠 →「打开小屋」：
+
+- 动作与配音清单：每个动作一条台词原文，带「演示」按钮，可在桌宠窗口真演一遍。
+- 每个动作能单独静音 / 恢复，静音后它不会再演这个动作。
+- 设置：大小四档、置顶、点击穿透、界面中英切换、贴边吸附、自由活动、全屏自动安静、系统吐槽。
+
+数据和设置在 `%APPDATA%\Melvin修炼手册\`（macOS 为 `~/Library/Application Support/Melvin修炼手册/`）：`settings.json`、`pet-stats.json`、`reminders.json`、`logs/app.jsonl`。
+
+## 配音
+
+全部来自本人 27 秒录音的单参考克隆，提示词只要求「照本人音色、音高、口音、语速、语气，不美化、不播音腔」。音频不进仓库的音频目录，直接内联成 base64 打进桌宠页：
+
+1. 原始录音放 `../work/voice-raw/<key>.wav`，key 与 `voice.ts` 的 VoiceKey 一一对应。
+2. `node ../work/tinyload.cjs` → 16k 单声道、剪首尾静音、统一增益。
+3. `node ../work/inline-voice.cjs` → 生成 `src/renderer/shared/voice-data.ts`。
+4. `node ../work/make-pet-html.cjs` → 把桌宠窗口要用的台词注入 `src/renderer/pet/index.html`（不要手改这个文件）。
+
+朗读走的不是这把嗓子：克隆音频是几十条固定台词，念不了任意文字，所以划词朗读用系统语音（Windows 上是 `System.Speech`）。
+
+## 开发
+
+```bash
+npm install
+npm run check            # tsc + spec / asset / UI / experience 全套门禁
+npm run dev              # 源码模式起桌宠与两个副窗口
+npm run package:win      # 免安装目录
+npm run make:win         # Windows 安装包
+```
+
+macOS 的 dmg 只能用真 Mac 打（`make-mac` 会在非 darwin 主机上直接拒绝），所以由 `.github/workflows/mac-dmg.yml` 在 macOS runner 上构建：推 `v*` tag 时自动生成 dmg 并挂到同一个 Release，也可以手动 `workflow_dispatch`。
 
 ## 目录
 
 ```
-src/main.ts              主进程：三窗口（桌宠 / 小屋 / 提醒）、托盘、右键菜单、设置与统计持久化
-src/preload.ts           contextBridge 暴露 petAPI
-src/renderer/pet/        桌宠窗口；index.html 由配音注入脚本生成，勿手改
-src/renderer/dashboard/  小屋：能力、进度、互动、设置、小游戏
-src/renderer/shared/     cultivation（三班与修为）、voice（台词与播放）、i18n（中英文案表）
-src/assets/pet/          13 组状态分镜，每组 4–5 帧 PNG
-pet-spec.json            应用规格（名称、主题、交互、状态机、窗口尺寸）
+src/main.ts                 主进程：三窗口（桌宠 / 小屋 / 提醒）、托盘、右键菜单、设置与统计
+src/main/system-watch.ts    全屏检测与电池/负载采样（Windows PowerShell）
+src/main/read-aloud.ts      划词朗读
+src/preload.ts              contextBridge 暴露 petAPI
+src/renderer/pet/           桌宠窗口；index.html 由配音注入脚本生成，勿手改
+src/renderer/dashboard/     小屋：设置、动作台词清单、专注面板、陪伴日记
+src/renderer/shared/        cultivation（三班与修为）、voice（台词）、i18n（中英文案）
+src/assets/pet/             28 组状态分镜（含 held / fell），每帧 768×768
+pet-spec.json               应用规格：名称、交互、状态机、窗口尺寸、触发器
+tools/                      门禁与打包脚本、帧生成脚本、CDP 验收脚本
 ```
-
-## 开发与打包
-
-```bash
-npm install
-npm run check        # tsc + spec/asset/UI/experience 全套校验
-npm run dev          # 源码模式起桌宠与两个副窗口
-npm run test:dev-smoke
-npm run package:win  # 免安装目录 release/Melvin修炼手册-win32-x64-ready-to-run
-npm run make:win     # NSIS 安装包 release/Melvin修炼手册-1.4.1-x64-Setup.exe
-```
-
-Windows 产物未签名，首次运行 SmartScreen 会提示「更多信息 → 仍要运行」。
-
-## 配音流水线
-
-配音不进仓库的音频目录，直接内联成 base64：
-
-1. 原始录音 / TTS 结果放 `../work/voice-raw/<key>.wav`（30 条，key 与 `voice.ts` 的 VoiceKey 一一对应）。
-2. `node ../work/tinyload.cjs` → 转 16k 单声道、剪首尾静音、统一增益，输出 `../work/voice-small/`。
-3. `node ../work/inline-voice.cjs` → 生成 `src/renderer/shared/voice-data.ts`。
-4. `node ../work/make-pet-html.cjs` → 把桌宠窗口用到的 13 条（被戳、自我介绍、整点报时、三个特训、摆造型、面壁、嘲讽）注入 `src/renderer/pet/index.html`。
-
-## 对 Electron 模板动过的两处
-
-脚手架模板有两处真缺陷，已就地修掉并记在 `qa/template-patch-report.json`（只改这两条受保护文件的哈希，没有删除或放宽任何检查）：
-
-1. `src/main.ts` 的 `applyPetSettings` 原来用 `setSize(size, size, true)`，在透明无边框不可缩放窗口上只能放大不能缩小（实测 264 缩回 176 不动），改成 `setBounds` 并以脚底为锚点。
-2. `src/renderer/pet/index.ts` 原来只把互动当气泡转发，桌宠窗口没有配音通道；改成把动作广播给内联音频的模板脚本，模板认领时取消原气泡，保证字幕和声音同一句。
-
-改配音后不要手改 `src/renderer/pet/index.html`，跑第 4 步重新生成。
-
-音色依据本人 27 秒录音做单参考克隆（`../work/ref-melvin-27s.wav`），提示词只要求「照本人音色、音高、口音、语速、语气，不美化、不播音腔」，加任何情绪修饰都会跑味。
-
-
-

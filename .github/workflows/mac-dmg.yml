@@ -1,0 +1,45 @@
+name: macOS DMG
+
+# Windows 安装包在本地打（Squirrel 只能在 Windows 上跑），macOS 的 dmg 只能由真 Mac 产出，
+# 所以 mac 包固定由这台 macOS runner 生成并挂到同一个 Release。
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  dmg:
+    runs-on: macos-14
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build dmg
+        run: npm run make:mac
+
+      - name: Rename artifact
+        run: |
+          node -e "const fs=require('fs');const path=require('path');const ver=require('./pet-spec.json').app.version;const files=fs.readdirSync('release').filter(f=>f.endsWith('.dmg'));if(!files.length)throw new Error('no dmg produced');fs.copyFileSync(path.join('release',files[0]),path.join('release',`MelvinHandbook-${ver}-arm64.dmg`));console.log('renamed',files[0])"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-dmg
+          path: release/MelvinHandbook-*-arm64.dmg
+          if-no-files-found: error
+
+      - name: Attach dmg to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${GITHUB_REF_NAME}" release/MelvinHandbook-*-arm64.dmg --clobber
