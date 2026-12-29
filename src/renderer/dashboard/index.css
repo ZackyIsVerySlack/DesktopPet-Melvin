@@ -472,6 +472,7 @@ button {
 }
 
 .mood-chart {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 5px;
@@ -514,4 +515,16 @@ button {
 /* 没采样的那天留一根压暗的地板线，比空白更像「还没记」而不是「崩了」。 */
 .mood-bar.is-empty i {
   background: #332b45;
+}
+
+/* 一周七天全是空的时候给一句说明，别让人对着七根地板线猜是不是坏了。 */
+.diary-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: var(--muted);
+  pointer-events: none;
 }

@@ -51,6 +51,7 @@ const STRINGS: Record<string, Entry> = {
   'diary.focusMax': { zh: '最长一次专注', en: 'Longest focus' },
   'diary.minutes': { zh: '{n} 分钟', en: '{n} min' },
   'diary.noData': { zh: '没记录', en: 'no data' },
+  'diary.trendHint': { zh: '从今天开始每天记一次心情', en: 'Mood records daily from today' },
   'settings.autoQuiet': { zh: '全屏时自动安静', en: 'Quiet on fullscreen' },
   'settings.autoQuietDesc': { zh: '看片、开会、打游戏时他闭嘴并躲起来', en: 'He mutes and hides during fullscreen apps' },
   'settings.systemReactions': { zh: '电脑吃紧时吐槽', en: 'Comment on system load' },

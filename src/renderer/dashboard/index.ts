@@ -266,6 +266,12 @@ function renderDiary(): void {
     column.append(bar, label);
     el.moodChart.appendChild(column);
   }
+  if (week.every((day) => day.mood <= 0)) {
+    const hint = document.createElement('div');
+    hint.className = 'diary-hint';
+    hint.textContent = t('diary.trendHint');
+    el.moodChart.appendChild(hint);
+  }
 }
 
 /* ---------------- 设置 ---------------- */
