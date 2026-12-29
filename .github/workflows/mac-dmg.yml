@@ -3,8 +3,20 @@ name: macOS DMG
 # Windows 安装包在本地打（Squirrel 只能在 Windows 上跑），macOS 的 dmg 只能由真 Mac 产出，
 # 所以 mac 包固定由 macOS runner 生成并挂到同一个 Release。
 # arm64 与 x64 两条并行：macOS 托管机时常抢不到，哪条先拿到就跑哪条，两条都拿到就都发。
+# attach_only：不重新构建，把某次已有 run 的 dmg 工件直接挂到指定 Release —— 省掉回本地转运 200MB。
 on:
   workflow_dispatch:
+    inputs:
+      attach_only:
+        description: '只挂已有产物，不重新构建（填 true）'
+        required: false
+        default: 'false'
+      release_tag:
+        description: '要挂到的 Release tag，例如 v2.7.5'
+        required: false
+      source_run:
+        description: '产物所在的 workflow run id'
+        required: false
   push:
     tags: ['v*']
 
@@ -13,6 +25,7 @@ permissions:
 
 jobs:
   dmg:
+    if: github.event_name == 'push' || inputs.attach_only != 'true'
     strategy:
       fail-fast: false
       matrix:
@@ -52,3 +65,29 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${GITHUB_REF_NAME}" release/MelvinHandbook-*.dmg --clobber
+
+  attach:
+    if: github.event_name == 'workflow_dispatch' && inputs.attach_only == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Pull dmg artifacts from the earlier run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SOURCE_RUN: ${{ inputs.source_run }}
+        run: |
+          set -e
+          mkdir -p dist
+          for name in mac-dmg-arm64 mac-dmg-x64; do
+            gh run download "$SOURCE_RUN" -R "$REPO" -n "$name" -D dist || echo "skip $name"
+          done
+          ls -R dist
+
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          set -e
+          find dist -name '*.dmg' -exec gh release upload "$TAG" {} --clobber \;
