@@ -88,6 +88,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.release_tag }}
+          REPO: ${{ github.repository }}
         run: |
           set -e
-          find dist -name '*.dmg' -exec gh release upload "$TAG" {} --clobber \;
+          find dist -name '*.dmg' -exec gh release upload "$TAG" {} -R "$REPO" --clobber \;
