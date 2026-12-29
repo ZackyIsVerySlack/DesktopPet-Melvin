@@ -4,7 +4,7 @@
     "name": "Melvin修炼手册",
     "executableName": "MelvinHandbook",
     "appId": "com.melvin.diary",
-    "version": "2.7.6",
+    "version": "2.7.7",
     "language": "zh-CN"
   },
   "targets": {
@@ -771,6 +771,31 @@
       "priority": 82,
       "interrupt": "restart",
       "cooldownMs": 0,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
+    },
+    {
+      "id": "knock",
+      "triggers": [
+        "system:window-open"
+      ],
+      "frames": [
+        "knock/knock-01.png",
+        "knock/knock-02.png",
+        "knock/knock-03.png",
+        "knock/knock-04.png",
+        "knock/knock-05.png",
+        "knock/knock-06.png"
+      ],
+      "frameDurationMs": 120,
+      "loop": true,
+      "priority": 90,
+      "interrupt": "restart",
+      "cooldownMs": 2000,
       "direction": "neutral",
       "anchor": {
         "x": 0.5,

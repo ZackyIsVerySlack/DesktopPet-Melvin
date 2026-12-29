@@ -11,7 +11,8 @@ import { draggedBounds, snapBounds, type Point, type Rect } from './main/drag';
 import { JsonLogger } from './main/logger';
 import { atomicWriteJson, uniqueDestination } from './main/persistence';
 import { TypingListener } from './main/typing-listener';
-import { startSystemWatch, type SystemSignal } from './main/system-watch';
+import { startSystemWatch, type OpenedWindow, type SystemSignal } from './main/system-watch';
+import { shakeWindow } from './main/window-knock';
 import { localDateKey, nextReminderDelay, parsePersistedStats, parseReminders, parseSettings, type PersistedStats } from './main/data-validation';
 import { readValidatedJson } from './main/persistence';
 import { menuText } from './shared/menu-text';
@@ -587,6 +588,83 @@ function startRoam(): void {
       y: Math.round(startY + dy * progress),
     }, false);
     if (progress >= 1) stopRoam('done');
+  }, 16);
+}
+
+/** 敲窗口的冷却：连着打开一批窗口（解压、IDE、浏览器多标签）会把他变成复读机。 */
+const KNOCK_COOLDOWN_MS = 15_000;
+const KNOCK_MS = 2600;
+let lastKnockAt = 0;
+let walkStep: ReturnType<typeof setInterval> | undefined;
+
+/**
+ * 敲窗口：桌面上冒出个新窗口就跑过去敲两下，让那扇窗抖一抖。
+ * 只在自由活动开着时做，那个开关的意思是「别自己动」，他跑半个屏幕去敲窗显然算出格。
+ */
+function knockOpenedWindow(opened: OpenedWindow): void {
+  if (!settings.freeRoam || !petWindow || petWindow.isDestroyed() || !petWindow.isVisible()) return;
+  if (dragSession || edgeDock || edgeAnim || dropAnim || walkStep) return;
+  if (focusStatus().active || quietForFullscreen) return;
+  // 这是对「来了个新窗口」的反应，不按「十分钟没人理他才许自己动」那套压着：真等十分钟，敲门就没意义了。
+  if (Date.now() < petBusyUntil) return;
+  if (Date.now() - lastKnockAt < KNOCK_COOLDOWN_MS) return;
+  const area = screen.getDisplayMatching(opened.rect);
+  // 全屏独占的窗口（游戏、投屏、放映）不碰：挪它一下可能把画面弄乱，也多半挪不动。
+  const full = opened.rect.width >= area.bounds.width - 8 && opened.rect.height >= area.bounds.height - 8;
+  if (full) return;
+  if (opened.rect.width < 240 || opened.rect.height < 160) return;
+  const bounds = petWindow.getBounds();
+  // 站在目标窗口左下角外侧：拳头的落点正好压在窗边上，看起来才像在敲它而不是敲空气。
+  const stand = {
+    x: Math.min(area.workArea.x + area.workArea.width - bounds.width,
+      Math.max(area.workArea.x, Math.round(opened.rect.x - bounds.width * 0.72))),
+    y: Math.min(area.workArea.y + area.workArea.height - bounds.height,
+      Math.max(area.workArea.y, Math.round(opened.rect.y + opened.rect.height * 0.62 - bounds.height / 2))),
+  };
+  lastKnockAt = Date.now();
+  petBusyUntil = Date.now() + KNOCK_MS + 1500;
+  stopRoam('knock');
+  void logger?.write('info', 'knock-window', { handle: opened.handle, target: opened.rect, stand });
+  walkTo(stand, () => {
+    sendActivity({ kind: 'knock', stateId: 'knock', durationMs: KNOCK_MS });
+    shakeWindow(opened.handle);
+    petBusyUntil = Date.now() + KNOCK_MS;
+  });
+}
+
+/** 走过去（不是瞬移）：窗口坐标只有主进程能动，渲染层照着 movement:left/right 播跑步帧。 */
+function walkTo(target: Point, onArrive: () => void): void {
+  if (!petWindow || petWindow.isDestroyed()) return;
+  const bounds = petWindow.getBounds();
+  const dx = target.x - bounds.x;
+  const dy = target.y - bounds.y;
+  if (Math.hypot(dx, dy) < 12) {
+    onArrive();
+    return;
+  }
+  const travelMs = Math.max(320, Math.round((Math.hypot(dx, dy) / ROAM_SPEED_PX_PER_S) * 1000));
+  sendActivity({ kind: 'roam', stateId: dx >= 0 ? 'run-right' : 'run-left', durationMs: travelMs });
+  const startX = bounds.x;
+  const startY = bounds.y;
+  const startedAt = Date.now();
+  walkStep = setInterval(() => {
+    if (!petWindow || petWindow.isDestroyed() || dragSession) {
+      if (walkStep) clearInterval(walkStep);
+      walkStep = undefined;
+      return;
+    }
+    const progress = Math.min(1, (Date.now() - startedAt) / travelMs);
+    markSelfMove();
+    petWindow.setBounds({
+      ...petWindow.getBounds(),
+      x: Math.round(startX + dx * progress),
+      y: Math.round(startY + dy * progress),
+    }, false);
+    if (progress >= 1) {
+      if (walkStep) clearInterval(walkStep);
+      walkStep = undefined;
+      onArrive();
+    }
   }, 16);
 }
 
@@ -1494,7 +1572,7 @@ async function initialize(): Promise<void> {
     watchDispose = startSystemWatch((signal) => {
       systemSignal = signal;
       applyQuiet();
-    });
+    }, knockOpenedWindow);
     systemTicker = setInterval(systemTick, 60_000);
   }
 }

@@ -9,7 +9,7 @@ const knownTriggers = new Set([
   'app:start', 'ambient:idle', 'ambient:blink', 'ambient:random', 'pointer:tap', 'window:drag', 'window:edge-snap',
   'reminder:due', 'typing:activity', 'file:drop', 'file:drop-success', 'file:drop-fail', 'movement:left', 'movement:right',
   'ambient:waving', 'ambient:jumping', 'ambient:failed', 'ambient:eat', 'ambient:lift', 'window:drop',
-  'window:drop-end',
+  'window:drop-end', 'system:window-open',
 ]);
 // 戳一下可以演出好几个不同反应（乐一下 / 跳舞 / 嘲讽），由渲染层按权重随机挑；
 // 自适应反应则必须一个触发只对一态，否则帧序列会打架。

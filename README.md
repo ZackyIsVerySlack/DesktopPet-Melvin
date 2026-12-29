@@ -20,6 +20,7 @@
 - **拖动**：按住左键满 2 秒才把人「拎」起来——双脚离地、领口被提住，松手只落一点点，摔坐两秒后站起来求饶。
 - **贴边隐藏**：拖到屏幕边缘会缩进去躲着，鼠标碰一下才探头。藏好之后不会自己跑出来。
 - **自由活动**：没人管它时会跑来跑去、举铁、吃东西，还会出声；鼠标一动它就停。
+- **敲新窗口**：桌面上冒出个新窗口，他会跑过去敲两下（「Knock knock！新 window 开 liao」），并把那扇窗晃两下提醒你。15 秒冷却，全屏应用不碰；想让他别乱跑就关掉自由活动。
 - **专注模式**：25 / 5 / 45 分钟三档，开始和结束各有一句台词，期间它安静待在旁边。
 - **系统吐槽**：CPU 烤太热、内存快满、电量见底、磁盘快爆，它会自己开口数落你。
 - **全屏自动安静**：检测到全屏应用/游戏/视频就把自己藏起来，退出全屏自动回来；不想要可在小屋关掉。
@@ -61,12 +62,13 @@ macOS 的 dmg 只能用真 Mac 打（`make-mac` 会在非 darwin 主机上直接
 
 ```
 src/main.ts                 主进程：三窗口（桌宠 / 小屋 / 提醒）、托盘、右键菜单、设置与统计
-src/main/system-watch.ts    全屏检测与电池/负载采样（Windows PowerShell）
+src/main/system-watch.ts    全屏检测、新窗口枚举与电池/负载采样（Windows PowerShell）
+src/main/window-knock.ts    让新出现的窗口左右抖两下（Win32 SetWindowPos，一次性进程）
 src/preload.ts              contextBridge 暴露 petAPI
 src/renderer/pet/           桌宠窗口；index.html 由配音注入脚本生成，勿手改
 src/renderer/dashboard/     小屋：设置、动作台词清单、专注面板、陪伴日记
 src/renderer/shared/        cultivation（三班与修为）、voice（台词）、i18n（中英文案）
-src/assets/pet/             28 组状态分镜（含 held / fell），每帧 768×768
+src/assets/pet/             29 组状态分镜（含 held / fell / knock），每帧 768×768
 pet-spec.json               应用规格：名称、交互、状态机、窗口尺寸、触发器
 tools/                      门禁与打包脚本、帧生成脚本、CDP 验收脚本
 ```
