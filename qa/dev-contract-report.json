@@ -1,0 +1,12 @@
+{
+  "generatedAt": "2026-12-29T02:51:37.133Z",
+  "passed": true,
+  "checks": {
+    "sourceDev": true,
+    "strictCsp": true,
+    "nonEvalSourceMap": true,
+    "threeRendererGate": true,
+    "isolatedSmoke": true
+  },
+  "issues": []
+}

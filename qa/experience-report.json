@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-12-29T02:51:37.378Z",
+  "passed": true,
+  "summary": {
+    "states": 26,
+    "triggers": 17,
+    "interactions": 2,
+    "multiFrameStates": [
+      "idle",
+      "blink",
+      "happy",
+      "notify",
+      "peek",
+      "run-right",
+      "run-left",
+      "waving",
+      "jumping",
+      "failed",
+      "eat",
+      "lift",
+      "dance",
+      "show-off",
+      "jail",
+      "beg",
+      "taunt",
+      "bored",
+      "happy2",
+      "happy3",
+      "dance2",
+      "taunt2",
+      "taunt3",
+      "taunt4",
+      "lift2",
+      "showoff2"
+    ],
+    "unusedAssets": [],
+    "missingAssets": []
+  },
+  "issues": []
+}

@@ -1,0 +1,61 @@
+{
+  "generatedAt": "2026-12-29T02:51:37.324Z",
+  "passed": true,
+  "checks": [
+    {
+      "id": "dashboard-transparent-root",
+      "passed": true,
+      "detail": "dashboard html/body must be transparent and page-level overflow hidden"
+    },
+    {
+      "id": "reminder-transparent-root",
+      "passed": true,
+      "detail": "reminder html/body must be transparent and page-level overflow hidden"
+    },
+    {
+      "id": "pet-transparent-root",
+      "passed": true,
+      "detail": "pet html/body must be transparent and page-level overflow hidden"
+    },
+    {
+      "id": "dashboard-hidden-scrollbar",
+      "passed": true,
+      "detail": "dashboard internal scrolling must not expose a system scrollbar"
+    },
+    {
+      "id": "reminder-hidden-scrollbar",
+      "passed": true,
+      "detail": "reminder internal scrolling must not expose a system scrollbar"
+    },
+    {
+      "id": "native-control-reset",
+      "passed": true,
+      "detail": "native form controls must reset OS appearance"
+    },
+    {
+      "id": "png-tray-runtime",
+      "passed": true,
+      "detail": "tray must resolve the bundled PNG beside the webpack main entry and reject an empty native image"
+    },
+    {
+      "id": "menu-emoji",
+      "passed": true,
+      "detail": "system and interaction menus need semantic emoji"
+    },
+    {
+      "id": "default-pet-size",
+      "passed": true,
+      "detail": "estimated visible subject 157.4px must be 120-175px"
+    },
+    {
+      "id": "minimum-pet-size",
+      "passed": true,
+      "detail": "estimated minimum visible subject 127.9px must be <=150px"
+    },
+    {
+      "id": "tray-icon-file",
+      "passed": true,
+      "detail": "tray icon 32×32, visible 74.0%"
+    }
+  ]
+}
