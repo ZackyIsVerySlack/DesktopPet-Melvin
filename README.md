@@ -7,7 +7,8 @@
 | 系统 | 安装包 | 怎么装 |
 | --- | --- | --- |
 | **Windows 10/11（x64）** | [`MelvinHandbook-<版本>-x64-Setup.exe`](https://github.com/ZackyIsVerySlack/DesktopPet-Melvin/releases/latest) | 双击安装，装完自己出现在桌面右下角 |
-| **macOS（Apple Silicon）** | [`MelvinHandbook-<版本>-arm64.dmg`](https://github.com/ZackyIsVerySlack/DesktopPet-Melvin/releases/latest) | 打开 dmg 把 Melvin 拖进「应用程序」，首次启动右键 → 打开 |
+| **macOS Apple Silicon（M 系列）** | [`MelvinHandbook-<版本>-arm64.dmg`](https://github.com/ZackyIsVerySlack/DesktopPet-Melvin/releases/latest) | 打开 dmg 把 Melvin 拖进「应用程序」，首次启动右键 → 打开 |
+| **macOS Intel** | [`MelvinHandbook-<版本>-x64.dmg`](https://github.com/ZackyIsVerySlack/DesktopPet-Melvin/releases/latest) | 同上 |
 
 上面两个链接都直接落到 [Releases 的 Assets](https://github.com/ZackyIsVerySlack/DesktopPet-Melvin/releases) 列表，历史版本也在那里。
 
