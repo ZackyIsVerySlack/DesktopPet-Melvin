@@ -945,26 +945,27 @@ function systemTick(): void {
 
 /* ---------------- 松手落地 ---------------- */
 
-// 拖起来一松手他该掉到地上，而不是浮在半空：下落用平方缓动（越接近地面越快），
-// 停在工作区底边（站在任务栏上沿），落地后先「哎哟」再求饶。
-const DROP_MIN_MS = 240;
+// 拖放的本意是「把他放到这儿」，所以松手只往下沉一小段就停，不一路掉到任务栏：
+// 掉得越远越像被扔掉，和他自己的体积感也对不上。
+const DROP_SETTLE_PX = 48;
+const DROP_SETTLE_MS = 200;
 let dropAnim: ReturnType<typeof setInterval> | undefined;
 let dropTimers: Array<ReturnType<typeof setTimeout>> = [];
 
-function dropToGround(): void {
+function dropInPlace(): void {
   if (!petWindow || petWindow.isDestroyed()) return;
   const bounds = petWindow.getBounds();
   const work = screen.getDisplayMatching(bounds).workArea;
-  const targetY = Math.max(work.y, work.y + work.height - bounds.height);
-  const distance = Math.max(0, targetY - bounds.y);
+  const floor = Math.max(work.y, work.y + work.height - bounds.height);
+  const targetY = Math.min(bounds.y + DROP_SETTLE_PX, floor);
+  const distance = targetY - bounds.y;
   if (distance <= 1) {
     landAfterDrop();
     return;
   }
-  const duration = Math.max(DROP_MIN_MS, Math.min(900, 220 + Math.sqrt(distance) * 16));
   const startedAt = Date.now();
-  markSelfMove(duration + 600);
-  petBusyUntil = Date.now() + duration + 13000;
+  markSelfMove(DROP_SETTLE_MS + 400);
+  petBusyUntil = Date.now() + DROP_SETTLE_MS + FELL_MS + BEG_MS + 1200;
   if (dropAnim) clearInterval(dropAnim);
   dropAnim = setInterval(() => {
     if (!petWindow || petWindow.isDestroyed()) {
@@ -972,9 +973,10 @@ function dropToGround(): void {
       dropAnim = undefined;
       return;
     }
-    const t = Math.min(1, (Date.now() - startedAt) / duration);
+    const t = Math.min(1, (Date.now() - startedAt) / DROP_SETTLE_MS);
     markSelfMove();
-    petWindow.setBounds({ ...bounds, y: Math.round(bounds.y + (targetY - bounds.y) * t * t) }, false);
+    // 平方缓动：起步慢、贴地那一下快，才像被松开手。
+    petWindow.setBounds({ ...bounds, y: Math.round(bounds.y + distance * t * t) }, false);
     if (t < 1) return;
     if (dropAnim) clearInterval(dropAnim);
     dropAnim = undefined;
@@ -983,21 +985,22 @@ function dropToGround(): void {
   }, 16);
 }
 
+const FELL_MS = 2000;
+const BEG_MS = 6200;
+
 function landAfterDrop(): void {
-  // 落地这一下要「摔了一下」的脸和声音，然后才是求饶：两句台词两段动画，顺序不能并。
-  // 2800ms 是旧的兜底时长，实测 fell 台词 5.7s，动画提前收会把后半句摔没了。
-  sendActivity({ kind: 'fell', stateId: 'fell', durationMs: 6000 });
+  // 只是被「放」下来，不是真摔：摔坐演 2 秒、不配音，接着站起来求饶（求饶那句才有声音）。
+  sendActivity({ kind: 'fell', stateId: 'fell', durationMs: FELL_MS });
   void logger?.write('info', 'drop-land', { bounds: petWindow?.getBounds() });
   for (const timer of dropTimers) clearTimeout(timer);
   dropTimers = [
     setTimeout(() => {
       if (!petWindow || petWindow.isDestroyed()) return;
-      sendActivity({ kind: 'beg', stateId: 'beg', durationMs: 6200 });
-      petBusyUntil = Date.now() + 6200;
-    }, 6000),
+      sendActivity({ kind: 'beg', stateId: 'beg', durationMs: BEG_MS });
+      petBusyUntil = Date.now() + BEG_MS;
+    }, FELL_MS),
   ];
 }
-
 async function readSelection(): Promise<void> {
   const result = await speakSelection();
   // 念的时候他挥挥手当「我来读」，不额外加台词，免得盖住正在念的内容。
@@ -1435,8 +1438,8 @@ function registerIpc(): void {
         return;
       }
     }
-    // 没丢到边上就是被「扔」下来的：掉到地上，先摔一下再求饶。
-    dropToGround();
+    // 没丢到边上就是放置：原地轻轻沉一下，摔坐 2 秒再起来求饶。
+    dropInPlace();
   });
   ipcMain.handle('window:show-context-menu', (event) => {
     assertSender(event, ['pet']);

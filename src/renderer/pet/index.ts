@@ -128,7 +128,6 @@ const ACTION_VOICE_MS: Record<string, number> = {
   showoff2: 5400,
   jail: 5100,
   beg: 6000,
-  fell: 5900,
   peek: 1600,
   bored: 4200,
 };
@@ -306,9 +305,9 @@ container.addEventListener('pointermove', (event) => {
   if (!isDragging && exceedsDragThreshold(pointerStart, { x: event.clientX, y: event.clientY })) {
     isDragging = true;
     dragBegin = window.petAPI?.window.beginDrag() ?? Promise.resolve();
-    // 被拖起来就求饶：时长先给足，松手时由 finishPointer 强制收回待机。
+    // 被拎起来就演「领口被提住、四肢垂着」的样子，不出声；松手由 finishPointer 收回待机。
     lastInteractedAt = Date.now();
-    if (setState('beg', 120_000)) announceState('beg');
+    setState('held', 120_000);
   }
   if (!isDragging) return;
   if (dragUpdatePending) return;

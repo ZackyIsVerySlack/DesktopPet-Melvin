@@ -86,7 +86,7 @@ const ACTION_ROWS: string[] = [
   'happy', 'happy2', 'happy3', 'waving', 'jumping', 'failed', 'notify', 'peek',
   'eat', 'lift', 'lift2', 'dance', 'dance2',
   'taunt', 'taunt2', 'taunt3', 'taunt4',
-  'show-off', 'showoff2', 'jail', 'beg', 'fell',
+  'show-off', 'showoff2', 'jail', 'held', 'beg', 'fell',
   'edge-dock', 'edge-peek',
 ];
 

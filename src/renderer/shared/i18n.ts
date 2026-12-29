@@ -77,8 +77,9 @@ const STRINGS: Record<string, Entry> = {
   'action.taunt': { zh: '嘲讽吐槽', en: 'Taunting' },
   'action.show-off': { zh: '闪亮登场', en: 'Make an entrance' },
   'action.jail': { zh: '面壁思过', en: 'Facing the wall' },
-  'action.beg': { zh: '被拖时求饶', en: 'Begging when dragged' },
-  'action.fell': { zh: '被丢地上', en: 'Dropped on the floor' },
+  'action.beg': { zh: '被放下后求饶', en: 'Begging after being put down' },
+  'action.held': { zh: '被拎起来', en: 'Held up by the collar' },
+  'action.fell': { zh: '被放下时摔坐', en: 'Sits down when put down' },
   'action.bored': { zh: '无聊躺地上', en: 'Lying around, bored' },
   // 尾部数字是同一个动作的第二、第三种姿势：一句台词一段专属动画，所以各要各的名字。
   'action.happy2': { zh: '被戳叉腰瞪人', en: 'Hands on hips, glaring' },

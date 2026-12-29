@@ -62,7 +62,6 @@ export type VoiceKey =
   | 'showoff'
   | 'focusstart'
   | 'focusdone'
-  | 'fell'
   | 'syshot'
   | 'sysbat'
   | 'sysdisk'
@@ -132,7 +131,6 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
   // 2.7 的四个新场景：专注开头结尾、被丢地上、电脑吃紧。
   focusstart: 'Shhh，专注 liao！接下来不要 kacau 我，我 steady 的。',
   focusdone: '时间到 liao！起来动一下，眼睛也要休息 hor！',
-  fell: 'Aiyo！屁股开花 liao，我这样都摔 one ah……',
   syshot: 'Wah，电脑烧到可以煎蛋 liao，慢一点 lah！',
   sysbat: '电量不够 liao，快插电，不然我要跟你一起 shut down one！',
   sysdisk: '磁盘快爆 liao，清一点垃圾 lah，我连站的地方都没有了。',
@@ -174,7 +172,6 @@ export const STATE_LINES: Record<string, VoiceKey[]> = {
   jail: ['jail'],
   beg: ['beg'],
   bored: ['bored'],
-  fell: ['fell'],
 };
 
 /** 贴边那两句不在 spec 状态里，单独给池子。 */
@@ -207,7 +204,6 @@ export const STATE_VOICE: Record<string, VoiceKey> = {
   jail: 'jail',
   beg: 'beg',
   bored: 'bored',
-  fell: 'fell',
 };
 
 /** 动作要演多久：取该动作台词里最长的那条，动画不会在声音还没说完时就收回待机。 */
