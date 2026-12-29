@@ -4,7 +4,7 @@
     "name": "Melvin修炼手册",
     "executableName": "MelvinHandbook",
     "appId": "com.melvin.diary",
-    "version": "2.5.1",
+    "version": "2.5.2",
     "language": "zh-CN"
   },
   "targets": {
@@ -597,5 +597,5 @@
     "timeoutMinutes": 30,
     "unsigned": true
   },
-  "version": "2.5.1"
+  "version": "2.5.2"
 }

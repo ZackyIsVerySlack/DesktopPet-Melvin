@@ -473,7 +473,9 @@ function stopRoam(reason: string): void {
 /** 朝鼠标跑：横向朝指针走，差得远时纵向也挪一点，别让他在鼠标正上方还一本正经横着跑。 */
 function startRoam(): void {
   if (!settings.freeRoam || !petWindow || petWindow.isDestroyed() || !petWindow.isVisible()) return;
-  if (dragSession || edgeDock || edgeAnim) return scheduleRoam();
+  if (dragSession || edgeAnim) return scheduleRoam();
+  // 贴在屏幕边缩着也得能出来：不先解除贴边，冷启动落右下角之后他就永远跑不了。
+  if (edgeDock) releaseEdgeDock();
   if (Date.now() < petBusyUntil || Date.now() - lastInteractedAt < ROAM_QUIET_BEFORE_MS) return scheduleRoam(30_000);
   const bounds = petWindow.getBounds();
   const display = screen.getDisplayMatching(bounds);

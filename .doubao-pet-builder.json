@@ -5,7 +5,6 @@
   "criticalFileHashes": {
     "forge.config.js": "b5f8ddc8a5b52c9d734c5dfc1f1cab9806032bb7f1d1a7fcb6c4b7d6f72c2a60",
     "webpack.renderer.config.js": "f0cbfe9f4f805126d0dd854b4024df83b2d08c2d67145ecae6bc29e5268ddda1",
-    "src/main.ts": "51565320b5b20ad490fab346d387723b191e8eeb5eda3b388a9494d169f7c375",
     "src/preload.ts": "2a8c1444ea571d849f19bba985fbbf1c705bcc497c8f23648d4a77708b5c5334",
     "src/main/data-validation.ts": "074c6e5b53e1891e83ae98963859b2c7ffe442758cec7552ef7610aed244c525",
     "src/renderer/pet/state-machine.ts": "6a163c22bdb08bb026d8c10cd973e13338f345ce68717cdecbe4eb4465657211",
@@ -20,16 +19,17 @@
     "tools/dev-ports.mjs": "33c3f354450ee0b4454117a3eba544e0e89f351c2a3656aeffe4ab9c0a4f2275",
     "tools/doctor.mjs": "2f79b020df8f71522d735802c1095f104e6438fe7b2629ebb6fd99dcf2f0d565",
     "tools/inspect-assets.mjs": "2b70044609d3868913ec0db7ba69470078d843fcfa5e7b7a9cabfbbc9e67f5a5",
-    "package.json": "7ba62f26003206498a71bc8392f115583bebdd3deb893fac0739bad50dcf464a",
-    "package-lock.json": "7687629cffe9c22f3077b9409796928ba7d0400e2d7afee165660f0706778e21",
+    "package.json": "20b4e907e16a948f86a78008ed2c7cfffaf974c769de6ecac4c58a7e7e31bf26",
+    "package-lock.json": "be79168089a522650bbfd6a4bbff9e15751f2a3c8fe23688e2494b2f1165e101",
     "src/shared/contracts.ts": "7ef278eaba9a03f4d30aa61a4ae6778e69c70887d20b66e8f03d1dbb646aa6a5",
-    "src/renderer/pet/index.ts": "20afc902a585cc21721390024fd0a2858834e60302ca1b5848ffea2cfb587f37",
     "tests/e2e/app.e2e.ts": "549b49b032dc04bec78267f5dd8e4d31fd73bd0b5d2ad424fa9bdb0f11789ff4",
     "tools/semantic-cutout.mjs": "4bec63f395adb94209e0d79f3f6f6fd7ad4050a77fffc3106ba56cbfb7177480",
     "tools/vision-cutout.swift": "47cd7606dde925be36d2f053265c95070a4d75d0b63b516825a15bf0045a6cdf",
     "tools/validate-spec.mjs": "4ec48efabf1ffc0b673f19be25a7d252352d76557547e28b288bca925396831c",
     "tools/validate-asset-links.mjs": "b5b48dd1388b5b342a2320e1a9aaaff792802381f5d574c582c0e2bf3473e041",
     "tools/qa-ui.mjs": "5459f5cf8efe037c51a5c71bbba0fda953de63584a59bd887d0ed0243b4c3fd1",
-    "tools/qa-experience.mjs": "7aa32b8f1232c3eed1f785e540572d1b3fb2ebaabed1dfdb1e32a40156fd23b1"
+    "tools/qa-experience.mjs": "7aa32b8f1232c3eed1f785e540572d1b3fb2ebaabed1dfdb1e32a40156fd23b1",
+    "src/main.ts": "d6a13f4821412fe63688d94cafd0a33cc9fcd262e88875f5173d14eae62af7f3",
+    "src/renderer/pet/index.ts": "b30a1f02dd25730b8dce65bffbdfe10283020f66afcbf22559692fa0a0921564"
   }
 }

@@ -133,6 +133,9 @@ function applyMuted(ids: string[]): void {
 
 // 没人搭理 10 分钟之后才自己找事做；在这之前他只会站那儿呼吸/眨眼。
 const AMBIENT_QUIET_BEFORE_MS = 10 * 60_000;
+// 这些活动是他自己动/系统自己弹的，不算「人来理他」：鼠标扫过贴边的探头、打字反应、到点提醒，
+// 以前每一种都会把 10 分钟静默重新计时，结果吃食物和举铁永远排不到。
+const NON_INTERACTION_KINDS = new Set(['roam', 'roam-stop', 'edge-dock', 'edge-peek', 'edge-snap', 'typing', 'notify']);
 // 心情低于这个数值才会躺地上喊「好显啊」，平时互动永远轮不到它。
 const MOOD_LOW_THRESHOLD = 20;
 
@@ -305,8 +308,8 @@ container.addEventListener('contextmenu', (e) => {
 
 // 监听状态活动
 window.petAPI?.events.onStateActivity((activity: StateActivity) => {
-  // 只有自己溜达不算「有人理他」，其余（菜单、屋里演示、互动）都算一次互动。
-  if (activity.kind !== 'roam' && activity.kind !== 'roam-stop') lastInteractedAt = Date.now();
+  // 只有真有人来找他才重新计时，他自己溜达和系统弹的东西都不算。
+  if (!NON_INTERACTION_KINDS.has(activity.kind)) lastInteractedAt = Date.now();
   // 被关掉的动作连主进程送来的也拒收，开关才是真的「不出现」。
   if (activity.stateId && !isMuted(activity.stateId)) {
     setState(activity.stateId, durationFor(activity.stateId, activity.durationMs ?? 0));
