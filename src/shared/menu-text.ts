@@ -26,7 +26,6 @@ const MENU: Record<string, { zh: string; en: string }> = {
   'menu.autoQuietOff': { zh: '🤫 全屏时自动安静：关', en: '🤫 Quiet on fullscreen: Off' },
   'menu.systemOn': { zh: '🩺 电脑吃紧时吐槽：开', en: '🩺 Comment on system load: On' },
   'menu.systemOff': { zh: '🩺 电脑吃紧时吐槽：关', en: '🩺 Comment on system load: Off' },
-  'menu.readAloud': { zh: '🗣️ 朗读选中文字（Ctrl+Alt+R）', en: '🗣️ Read selection (Ctrl+Alt+R)' },
   'menu.quit': { zh: '🚪 退出', en: '🚪 Quit' },
   'window.dashboardTitle': { zh: '{name}的小屋', en: '{name}’s Room' },
   'window.reminderTitle': { zh: '添加提醒', en: 'Add a reminder' },

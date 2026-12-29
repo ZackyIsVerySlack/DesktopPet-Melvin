@@ -160,7 +160,7 @@ const AMBIENT_QUIET_BEFORE_MS = 10 * 60_000;
 const NON_INTERACTION_KINDS = new Set([
   'roam', 'roam-stop', 'edge-dock', 'edge-peek', 'edge-snap', 'typing', 'notify',
   'quiet-on', 'quiet-off', 'focus-start', 'focus-done', 'focus-stop',
-  'sys-hot', 'sys-battery', 'sys-disk', 'read-aloud', 'read-empty', 'fell',
+  'sys-hot', 'sys-battery', 'sys-disk', 'fell',
 ]);
 // 专注期间他不自娱自乐：不挑自主动作、不发呆躺地上，就安静站在旁边。
 let focusQuiet = false;

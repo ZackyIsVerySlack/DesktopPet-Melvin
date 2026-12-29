@@ -21,7 +21,6 @@
 - **贴边隐藏**：拖到屏幕边缘会缩进去躲着，鼠标碰一下才探头。藏好之后不会自己跑出来。
 - **自由活动**：没人管它时会跑来跑去、举铁、吃东西，还会出声；鼠标一动它就停。
 - **专注模式**：25 / 5 / 45 分钟三档，开始和结束各有一句台词，期间它安静待在旁边。
-- **划词朗读**：选中文字按 `Ctrl + Alt + R`，它用系统语音念出来（上限 1200 字）。
 - **系统吐槽**：CPU 烤太热、内存快满、电量见底、磁盘快爆，它会自己开口数落你。
 - **全屏自动安静**：检测到全屏应用/游戏/视频就把自己藏起来，退出全屏自动回来；不想要可在小屋关掉。
 - **陪伴日记 + 心情值**：小屋里有最近 30 天心情柱，心情低于 20 会躺地上抱怨。
@@ -45,7 +44,6 @@
 3. `node ../work/inline-voice.cjs` → 生成 `src/renderer/shared/voice-data.ts`。
 4. `node ../work/make-pet-html.cjs` → 把桌宠窗口要用的台词注入 `src/renderer/pet/index.html`（不要手改这个文件）。
 
-朗读走的不是这把嗓子：克隆音频是几十条固定台词，念不了任意文字，所以划词朗读用系统语音（Windows 上是 `System.Speech`）。
 
 ## 开发
 
@@ -64,7 +62,6 @@ macOS 的 dmg 只能用真 Mac 打（`make-mac` 会在非 darwin 主机上直接
 ```
 src/main.ts                 主进程：三窗口（桌宠 / 小屋 / 提醒）、托盘、右键菜单、设置与统计
 src/main/system-watch.ts    全屏检测与电池/负载采样（Windows PowerShell）
-src/main/read-aloud.ts      划词朗读
 src/preload.ts              contextBridge 暴露 petAPI
 src/renderer/pet/           桌宠窗口；index.html 由配音注入脚本生成，勿手改
 src/renderer/dashboard/     小屋：设置、动作台词清单、专注面板、陪伴日记

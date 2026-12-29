@@ -79,29 +79,29 @@
     },
     {
       "file": "src/main.ts",
-      "before": "553935b7861bc131735c1980a7901bf0b08e9bf84bc3ba536a31ffae944c26fb",
-      "after": "361eba975ef2b4e2e7cc5eff2d44452d6c41653061b3b64e1ae804b51fec5f18",
+      "before": "361eba975ef2b4e2e7cc5eff2d44452d6c41653061b3b64e1ae804b51fec5f18",
+      "after": "3d7a4422ce95792c35c96a028d95f0b34464dff1d0b042eac08e40376ca03e02",
       "reason": "applyPetSettings 用 setSize(size, size, true)：透明无边框不可缩放窗口只能变大不能变小（实测 264→176 不动），桌宠大小切不回去，改为 setBounds 并以脚底为锚点；另加贴边自动隐藏/鼠标扫过探头（屏幕外轮询光标）与从托盘唤回时先解除贴边；改名「Melvin修炼手册」后加 userData 迁移，把旧目录的 settings/stats 搬过来，避免老用户升级清零。2.5.1：小屋是开机预加载、之后只 show/hide，脚注只在 boot 取一次 stats，戳桌宠加的心情永远进不去，dashboardWindow 的 show 事件补一次 broadcastStats。2.5.2：冷启动落右下角会自动贴边缩起来，startRoam 见到 edgeDock 就 return，导致开机后再也不朝鼠标跑；改为先 releaseEdgeDock 再计算路线。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
       "file": "src/renderer/pet/index.ts",
-      "before": "26320307528cc6d6064caae94ecc3ca6e36e99ddcdabd1fe99254bef9c49e3bc",
-      "after": "2e7716af92abc3c671c3c4cdc62f1eb7a874d81e88a945e2522073f5d493625b",
+      "before": "2e7716af92abc3c671c3c4cdc62f1eb7a874d81e88a945e2522073f5d493625b",
+      "after": "7b530005fee9024913cd26ae62e2a408a5e74674b2df7635016ab0c5281127c3",
       "reason": "桌宠窗口的互动（特训/摆造型/面壁/嘲讽）只有气泡没有声音：模板脚本拿不到 IPC，新增 melvin:activity 广播把动作转给模板配音，并在模板接管时取消原反馈气泡。 2.5.0 起：开机不再自报家门（无交互不出声），自主动作只在 10 分钟无人搭理后出现且静音，心情低于 20 才躺地喊一句，戳一下头顶浮出心情值。2.5.2：贴边探头、打字反应、到点提醒这些系统动作也被算成「人来找他」，10 分钟静默永远被重置，吃食物和举铁根本轮不到；改为白名单式排除，只认真实互动。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
       "file": "package.json",
-      "before": "5fc23099d9f66e2399f2f7287f71afb98970130f6664e6bc82430c92d1ad37b8",
-      "after": "53daa44b03d63527a03a9c856bc25e1d5ccbae5966df0cd05bee8899ad465ee2",
+      "before": "53daa44b03d63527a03a9c856bc25e1d5ccbae5966df0cd05bee8899ad465ee2",
+      "after": "ada319f35b5b19ee2ad79a61ea89797abf6c5706051f1d9c40c90285f98030b1",
       "reason": "版本号随功能性更新推进（如 1.1.0 贴边/无文字/俚语配音；1.2.0 改名 Melvin修炼手册；2.0.0 换平滑卡通 768 帧、九态动作、自己走动；2.1.0 拆三项特训与能力值、跑步改左右两套帧、戳一下随机跳舞嘲讽；2.2.0 重画全部 18 个动作帧、每动作一句专属配音、闪亮登场/面壁隐居显隐、整点报钟点、中英切换覆盖全软件），需要新版本号才能让 Squirrel 干净地装成 app-<ver>，不必清缓存覆盖安装。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
       "file": "package-lock.json",
-      "before": "97c452a45a28dd87f49f34fd71cd86d867ada98ce07c72774a8819349bab2853",
-      "after": "04fde5f0a86defa8ac8c33c77409321d1dd4345d997c8d83a30d21a075ad5654",
+      "before": "04fde5f0a86defa8ac8c33c77409321d1dd4345d997c8d83a30d21a075ad5654",
+      "after": "4cf89e83a6e46b0c6c53f8ff76aa425cd9f652810d47b853f5248078826ec850",
       "reason": "与 package.json 的版本号同步。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     }

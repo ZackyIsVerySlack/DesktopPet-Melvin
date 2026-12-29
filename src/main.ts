@@ -11,7 +11,6 @@ import { draggedBounds, snapBounds, type Point, type Rect } from './main/drag';
 import { JsonLogger } from './main/logger';
 import { atomicWriteJson, uniqueDestination } from './main/persistence';
 import { TypingListener } from './main/typing-listener';
-import { speakSelection } from './main/read-aloud';
 import { startSystemWatch, type SystemSignal } from './main/system-watch';
 import { localDateKey, nextReminderDelay, parsePersistedStats, parseReminders, parseSettings, type PersistedStats } from './main/data-validation';
 import { readValidatedJson } from './main/persistence';
@@ -1001,14 +1000,6 @@ function landAfterDrop(): void {
     }, FELL_MS),
   ];
 }
-async function readSelection(): Promise<void> {
-  const result = await speakSelection();
-  // 念的时候他挥挥手当「我来读」，不额外加台词，免得盖住正在念的内容。
-  if (result === 'speaking') sendActivity({ kind: 'read-aloud', stateId: 'waving', durationMs: 3000 });
-  else sendActivity({ kind: 'read-empty', stateId: 'failed', durationMs: 2400 });
-  void logger?.write('info', 'read-aloud', { result });
-}
-
 // 动作开关是小屋改的、桌宠和小屋都要立刻跟上：谁改的谁自己已经重绘，这里只负责把新设置推给别的窗口。
 function broadcastSettings(): void {
   for (const window of [petWindow, reminderWindow, dashboardWindow]) {
@@ -1146,7 +1137,6 @@ function buildPetMenu(): Electron.MenuItemConstructorOptions[] {
     label: menuLabel(settings.autoQuiet ? 'menu.autoQuietOn' : 'menu.autoQuietOff'),
     click: () => void saveSettings({ ...settings, autoQuiet: !settings.autoQuiet }),
   });
-  items.push({ label: menuLabel('menu.readAloud'), click: () => void readSelection() });
   return items;
 }
 
@@ -1165,7 +1155,6 @@ function trayMenuItems(): Electron.MenuItemConstructorOptions[] {
         createTrayMenuRefresh();
       },
     },
-    { label: menuLabel('menu.readAloud'), click: () => void readSelection() },
     { type: 'separator' },
     {
       label: menuLabel(settings.autoQuiet ? 'menu.autoQuietOn' : 'menu.autoQuietOff'),
@@ -1480,16 +1469,6 @@ function registerIpc(): void {
   });
 }
 
-function registerReadAloudShortcut(): void {
-  try {
-    // 用 Control+Alt+R 而不是 CommandOrControl：这是 Windows 桌面应用，写成 CommandOrControl 反而迷惑。
-    const registered = globalShortcut.register('Control+Alt+R', () => { void readSelection(); });
-    if (!registered) void logger?.write('warn', 'read-aloud-shortcut-unavailable', {});
-  } catch (error) {
-    void logger?.write('warn', 'read-aloud-shortcut-failed', { message: error instanceof Error ? error.message : String(error) });
-  }
-}
-
 async function initialize(): Promise<void> {
   await verifySourceAssetGate();
   logger = new JsonLogger(userFile('logs/app.jsonl'));
@@ -1517,7 +1496,6 @@ async function initialize(): Promise<void> {
       applyQuiet();
     });
     systemTicker = setInterval(systemTick, 60_000);
-    registerReadAloudShortcut();
   }
 }
 
