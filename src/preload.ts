@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
-import type { InteractionResult, InteractionSpec, PetAPI, PetStats, Reminder, RuntimeFailureReport, RuntimeReadyReport, Settings, StateActivity, TypingStatus } from './shared/contracts';
+import type { FocusStatus, InteractionResult, InteractionSpec, PetAPI, PetStats, Reminder, RuntimeFailureReport, RuntimeReadyReport, Settings, StateActivity, TypingStatus } from './shared/contracts';
 
 function subscribe<T>(channel: string, listener: (value: T) => void): () => void {
   const wrapped = (_event: Electron.IpcRendererEvent, value: T) => listener(value);
@@ -24,6 +24,11 @@ const api: PetAPI = {
   },
   preview: {
     play: (stateId) => ipcRenderer.invoke('state:preview', stateId) as Promise<void>,
+  },
+  focus: {
+    start: (minutes) => ipcRenderer.invoke('focus:start', minutes) as Promise<FocusStatus>,
+    stop: () => ipcRenderer.invoke('focus:stop') as Promise<FocusStatus>,
+    status: () => ipcRenderer.invoke('focus:status') as Promise<FocusStatus>,
   },
   files: {
     getPathForFile: (file) => webUtils.getPathForFile(file),
@@ -58,6 +63,7 @@ const api: PetAPI = {
     onSettings: (listener) => subscribe<Settings>('settings:changed', listener),
     onPetVisibility: (listener) => subscribe<boolean>('pet:visibility', listener),
     onTypingStatus: (listener) => subscribe<TypingStatus>('typing:status', listener),
+    onFocusStatus: (listener) => subscribe<FocusStatus>('focus:status', listener),
   },
 };
 

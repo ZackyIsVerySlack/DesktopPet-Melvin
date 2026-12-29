@@ -60,6 +60,12 @@ export type VoiceKey =
   | 'notify'
   | 'eat'
   | 'showoff'
+  | 'focusstart'
+  | 'focusdone'
+  | 'fell'
+  | 'syshot'
+  | 'sysbat'
+  | 'sysdisk'
   | HourKey;
 
 /** 配音对应的字幕；除升级那句固定的「Oi 我 level up 了」，其余都按 Singlish 的嘴法写。 */
@@ -123,6 +129,13 @@ export const VOICE_LINES: Record<VoiceKey, string> = {
   notify: 'Oi，看这里 lah，有事情跟你讲。',
   eat: 'Oi，开动 liao！鸡腿先来两只，makan 到饱！',
   showoff: '闪亮登场！这个 look，auntie 都要回头 one！',
+  // 2.7 的四个新场景：专注开头结尾、被丢地上、电脑吃紧。
+  focusstart: 'Shhh，专注 liao！接下来不要 kacau 我，我 steady 的。',
+  focusdone: '时间到 liao！起来动一下，眼睛也要休息 hor！',
+  fell: 'Aiyo！屁股开花 liao，我这样都摔 one ah……',
+  syshot: 'Wah，电脑烧到可以煎蛋 liao，慢一点 lah！',
+  sysbat: '电量不够 liao，快插电，不然我要跟你一起 shut down one！',
+  sysdisk: '磁盘快爆 liao，清一点垃圾 lah，我连站的地方都没有了。',
   hour1: 'Oi，已经一点了 lah！',
   hour2: 'Oi，已经二点了 lah！',
   hour3: 'Oi，已经三点了 lah！',
@@ -161,6 +174,7 @@ export const STATE_LINES: Record<string, VoiceKey[]> = {
   jail: ['jail'],
   beg: ['beg'],
   bored: ['bored'],
+  fell: ['fell'],
 };
 
 /** 贴边那两句不在 spec 状态里，单独给池子。 */
@@ -193,6 +207,7 @@ export const STATE_VOICE: Record<string, VoiceKey> = {
   jail: 'jail',
   beg: 'beg',
   bored: 'bored',
+  fell: 'fell',
 };
 
 /** 动作要演多久：取该动作台词里最长的那条，动画不会在声音还没说完时就收回待机。 */

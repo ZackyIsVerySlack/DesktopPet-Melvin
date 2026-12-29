@@ -14,6 +14,8 @@ const defaults: Settings = {
   clickThrough: false,
   petScale: 1,
   freeRoam: true,
+  autoQuiet: true,
+  systemReactions: true,
   lang: 'zh',
   mutedActions: [],
 };

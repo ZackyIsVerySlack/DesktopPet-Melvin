@@ -108,6 +108,23 @@ export interface PetStats {
   todayInteractions: number;
   companionMinutes: number;
   lastInteractionDate: string;
+  /** 陪伴天数：从第一次装到今天，含今天。 */
+  companionDays: number;
+  taps: number;
+  lifts: number;
+  eats: number;
+  /** 最长一次专注了多少分钟，日记里那一栏要拿它跟今天比。 */
+  focusMaxMinutes: number;
+  /** 最近 7 天每天的平均心情，画日记里的那条曲线。 */
+  moodWeek: Array<{ date: string; mood: number }>;
+}
+
+export interface FocusStatus {
+  active: boolean;
+  /** ISO 时间；没在专注时是空串。 */
+  endsAt: string;
+  minutes: number;
+  remainingMs: number;
 }
 
 export interface Settings {
@@ -122,6 +139,10 @@ export interface Settings {
   mutedActions: string[];
   /** 自由活动：关掉他就老老实实待在原地，不会自己跑来跑去。 */
   freeRoam: boolean;
+  /** 全屏应用（游戏、投屏、会议）占满屏幕时自动闭嘴并躲起来，退出全屏自己回来。 */
+  autoQuiet: boolean;
+  /** 电脑吃紧（CPU/内存/电量/磁盘）时他会念叨两句。 */
+  systemReactions: boolean;
 }
 
 export interface Reminder {
@@ -189,6 +210,11 @@ export interface PetAPI {
   preview: {
     play: (stateId: string) => Promise<void>;
   };
+  focus: {
+    start: (minutes: number) => Promise<FocusStatus>;
+    stop: () => Promise<FocusStatus>;
+    status: () => Promise<FocusStatus>;
+  };
   files: {
     getPathForFile: (file: File) => string;
     put: (paths: string[]) => Promise<{ copied: string[]; failed: Array<{ source: string; reason: string }> }>;
@@ -228,6 +254,7 @@ export interface PetAPI {
     /** 桌宠被藏起来或被叫回来时推给小屋，勾选框才不会和桌面状态打架。 */
     onPetVisibility: (listener: (visible: boolean) => void) => () => void;
       onTypingStatus: (listener: (status: TypingStatus) => void) => () => void;
+    onFocusStatus: (listener: (status: FocusStatus) => void) => () => void;
   };
 }
 
@@ -263,7 +290,7 @@ export function assertSettingsPatch(value: unknown): asserts value is Partial<Se
     throw new TypeError('Invalid settings patch');
   }
   const obj = value as Record<string, unknown>;
-  const booleanKeys = new Set(['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough', 'freeRoam']);
+  const booleanKeys = new Set(['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough', 'freeRoam', 'autoQuiet', 'systemReactions']);
   const allowedKeys = new Set([...booleanKeys, 'petScale', 'lang', 'mutedActions']);
   for (const [key, item] of Object.entries(obj)) {
     if (!allowedKeys.has(key)) throw new TypeError(`Unknown settings field: ${key}`);

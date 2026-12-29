@@ -128,6 +128,7 @@ const ACTION_VOICE_MS: Record<string, number> = {
   showoff2: 5400,
   jail: 5100,
   beg: 6000,
+  fell: 5900,
   peek: 1600,
   bored: 4200,
 };
@@ -151,9 +152,15 @@ function applyMuted(ids: string[]): void {
 
 // 没人搭理 10 分钟之后才自己找事做；在这之前他只会站那儿呼吸/眨眼。
 const AMBIENT_QUIET_BEFORE_MS = 10 * 60_000;
-// 这些活动是他自己动/系统自己弹的，不算「人来理他」：鼠标扫过贴边的探头、打字反应、到点提醒，
-// 以前每一种都会把 10 分钟静默重新计时，结果吃食物和举铁永远排不到。
-const NON_INTERACTION_KINDS = new Set(['roam', 'roam-stop', 'edge-dock', 'edge-peek', 'edge-snap', 'typing', 'notify']);
+// 这些活动是他自己动/系统自己弹的，不算「人来理他」：鼠标扫过贴边的探头、打字反应、到点提醒、
+// 全屏安静、专注开始结束、系统吐槽、落地求饶，以前每一种都会把 10 分钟静默重新计时。
+const NON_INTERACTION_KINDS = new Set([
+  'roam', 'roam-stop', 'edge-dock', 'edge-peek', 'edge-snap', 'typing', 'notify',
+  'quiet-on', 'quiet-off', 'focus-start', 'focus-done', 'focus-stop',
+  'sys-hot', 'sys-battery', 'sys-disk', 'read-aloud', 'read-empty', 'fell',
+]);
+// 专注期间他不自娱自乐：不挑自主动作、不发呆躺地上，就安静站在旁边。
+let focusQuiet = false;
 // 心情低于这个数值才会躺地上喊「好显啊」，平时互动永远轮不到它。
 const MOOD_LOW_THRESHOLD = 20;
 
@@ -198,6 +205,11 @@ function scheduleBlink(): void {
 function scheduleAmbient(): void {
   if (idleTimer) clearTimeout(idleTimer);
   idleTimer = setTimeout(() => {
+    // 专注模式里不许自己找事做，也不许躺地上抱怨：安静是他对这段时间的承诺。
+    if (focusQuiet) {
+      scheduleAmbient();
+      return;
+    }
     if (stateMachine.currentStateId() === 'idle') {
       // 心情太低优先躺地上：这一条不看有没有互动、也不静音。
       if (mood < MOOD_LOW_THRESHOLD && stateById.has('bored') && !isMuted('bored')) {
@@ -205,11 +217,11 @@ function scheduleAmbient(): void {
         scheduleAmbient();
         return;
       }
-      // 其余自主动作要等很久没人理他，而且只做动作不出声——他是在自己过日子，不是在跟人讲话。
+      // 自主动作现在也出声：安静交给「专注中」「全屏」两把开关管，闲着的时候他本来就该自己唠两句。
       if (Date.now() - lastInteractedAt >= AMBIENT_QUIET_BEFORE_MS) {
         const pool = AMBIENT_ACTIONS.filter((action) => !isMuted(action.id));
         const action = pool[Math.floor(Math.random() * pool.length)];
-        if (action) setState(action.id, action.durationMs);
+        if (action && setState(action.id, action.durationMs)) announceState(action.id);
       }
     }
     scheduleAmbient();
@@ -340,6 +352,11 @@ container.addEventListener('contextmenu', (e) => {
 window.petAPI?.events.onStateActivity((activity: StateActivity) => {
   // 只有真有人来找他才重新计时，他自己溜达和系统弹的东西都不算。
   if (!NON_INTERACTION_KINDS.has(activity.kind)) lastInteractedAt = Date.now();
+  if (activity.kind === 'focus-start') focusQuiet = true;
+  if (activity.kind === 'focus-done' || activity.kind === 'focus-stop') {
+    focusQuiet = false;
+    scheduleIdleEvents();
+  }
   // 被关掉的动作连主进程送来的也拒收，开关才是真的「不出现」。
   if (activity.stateId && !isMuted(activity.stateId)) {
     setState(activity.stateId, durationFor(activity.stateId, activity.durationMs ?? 0));

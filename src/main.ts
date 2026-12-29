@@ -1,15 +1,18 @@
-import { app, BrowserWindow, ipcMain, Menu, nativeImage, screen, shell, Tray, type IpcMainInvokeEvent } from 'electron';
+import { app, BrowserWindow, globalShortcut, ipcMain, Menu, nativeImage, screen, shell, Tray, type IpcMainInvokeEvent } from 'electron';
 import { copyFile, lstat, mkdir, readFile } from 'node:fs/promises';
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, statfsSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import specData from '../pet-spec.json';
-import type { InteractionResult, PetSpec, PetStats, Reminder, RuntimeFailureReport, RuntimeReadyReport, Settings, StateActivity, TypingStatus } from './shared/contracts';
+import type { FocusStatus, InteractionResult, PetSpec, PetStats, Reminder, RuntimeFailureReport, RuntimeReadyReport, Settings, StateActivity, TypingStatus } from './shared/contracts';
 import { assertInteractionId, assertReminderInput, assertRuntimeFailureReport, assertRuntimeReadyReport, assertSettingsPatch, assertStringArray } from './shared/contracts';
 import { draggedBounds, snapBounds, type Point, type Rect } from './main/drag';
 import { JsonLogger } from './main/logger';
 import { atomicWriteJson, uniqueDestination } from './main/persistence';
 import { TypingListener } from './main/typing-listener';
+import { speakSelection } from './main/read-aloud';
+import { startSystemWatch, type SystemSignal } from './main/system-watch';
 import { localDateKey, nextReminderDelay, parsePersistedStats, parseReminders, parseSettings, type PersistedStats } from './main/data-validation';
 import { readValidatedJson } from './main/persistence';
 import { menuText } from './shared/menu-text';
@@ -77,6 +80,8 @@ const defaultSettings: Settings = {
   lang: 'zh',
   mutedActions: [],
   freeRoam: true,
+  autoQuiet: true,
+  systemReactions: true,
 };
 
 const defaultStats: PersistedStats = {
@@ -85,6 +90,12 @@ const defaultStats: PersistedStats = {
   totalCompanionMs: 0,
   lastInteractionDate: localDateKey(),
   moodAt: Date.now(),
+  firstSeenDate: localDateKey(),
+  taps: 0,
+  lifts: 0,
+  eats: 0,
+  focusMaxMinutes: 0,
+  moodByDay: {},
 };
 
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
@@ -527,14 +538,15 @@ function stopRoam(reason: string): void {
 /** 朝鼠标跑：横向朝指针走，差得远时纵向也挪一点，别让他在鼠标正上方还一本正经横着跑。 */
 function startRoam(): void {
   if (!settings.freeRoam || !petWindow || petWindow.isDestroyed() || !petWindow.isVisible()) return;
-  if (dragSession || edgeAnim) return scheduleRoam();
+  if (dragSession || edgeAnim || dropAnim) return scheduleRoam();
   // 已经躲进屏幕边就别自己跑出来了：躲起来是他「睡了」的意思，只有人把鼠标凑过去才探头出来。
   if (edgeDock) return scheduleRoam(60_000);
+  if (focusStatus().active || quietForFullscreen) return scheduleRoam(60_000);
   if (Date.now() < petBusyUntil || Date.now() - lastInteractedAt < ROAM_QUIET_BEFORE_MS) return scheduleRoam(30_000);
   const bounds = petWindow.getBounds();
-  const display = screen.getDisplayMatching(bounds);
-  const work = display.workArea;
   const cursor = screen.getCursorScreenPoint();
+  // 目标屏幕跟着鼠标走：鼠标在副屏上他得跑过去，不能被夹在当前这块屏里原地打转。
+  const work = screen.getDisplayNearestPoint(cursor).workArea;
   const minX = work.x;
   const maxX = work.x + work.width - bounds.width;
   const minY = work.y;
@@ -678,6 +690,36 @@ function createWindows(): void {
   dashboardWindow.on('show', () => broadcastStats());
 }
 
+function dayKeyOffset(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  return localDateKey(date);
+}
+
+/** 日记里那条心情曲线：最近 7 天每天的平均值，今天还没采样就用此刻的心情顶上。 */
+function moodWeek(): Array<{ date: string; mood: number }> {
+  const today = localDateKey();
+  const week: Array<{ date: string; mood: number }> = [];
+  for (let back = 6; back >= 0; back -= 1) {
+    const date = dayKeyOffset(back);
+    const bucket = stats.moodByDay[date];
+    if (date === today) {
+      const live = bucket && bucket.count > 0 ? (bucket.sum + stats.mood) / (bucket.count + 1) : stats.mood;
+      week.push({ date, mood: Math.round(live) });
+      continue;
+    }
+    week.push({ date, mood: bucket && bucket.count > 0 ? Math.round(bucket.sum / bucket.count) : 0 });
+  }
+  return week;
+}
+
+function companionDays(): number {
+  const first = Date.parse(`${stats.firstSeenDate}T00:00:00`);
+  if (!Number.isFinite(first)) return 1;
+  const today = Date.parse(`${localDateKey()}T00:00:00`);
+  return Math.max(1, Math.round((today - first) / 86_400_000) + 1);
+}
+
 function publicStats(): PetStats {
   const liveMs = stats.totalCompanionMs + Math.max(0, Date.now() - sessionStartedAt);
   return {
@@ -685,6 +727,12 @@ function publicStats(): PetStats {
     todayInteractions: stats.todayInteractions,
     companionMinutes: Math.floor(liveMs / 60_000),
     lastInteractionDate: stats.lastInteractionDate,
+    companionDays: companionDays(),
+    taps: stats.taps,
+    lifts: stats.lifts,
+    eats: stats.eats,
+    focusMaxMinutes: stats.focusMaxMinutes,
+    moodWeek: moodWeek(),
   };
 }
 
@@ -729,6 +777,233 @@ function broadcastStats(): void {
 
 function sendActivity(activity: StateActivity): void {
   if (petWindow && !petWindow.isDestroyed()) petWindow.webContents.send('state:activity', activity);
+}
+
+/* ---------------- 专注模式 ---------------- */
+
+// 番茄钟：桌面窗口的位移只有主进程动得了，所以「专注期间别乱跑、别出声」全在这里压住。
+const FOCUS_MINUTES_DEFAULT = 25;
+let focusEndsAt = 0;
+let focusMinutes = FOCUS_MINUTES_DEFAULT;
+let focusTimer: ReturnType<typeof setTimeout> | undefined;
+let focusTicker: ReturnType<typeof setInterval> | undefined;
+
+function focusStatus(): FocusStatus {
+  const remaining = Math.max(0, focusEndsAt - Date.now());
+  return { active: remaining > 0, endsAt: focusEndsAt ? new Date(focusEndsAt).toISOString() : '', minutes: focusMinutes, remainingMs: remaining };
+}
+
+function broadcastFocus(): void {
+  const value = focusStatus();
+  for (const window of [petWindow, reminderWindow, dashboardWindow]) {
+    if (window && !window.isDestroyed()) window.webContents.send('focus:status', value);
+  }
+}
+
+function clearFocusTimers(): void {
+  if (focusTimer) clearTimeout(focusTimer);
+  if (focusTicker) clearInterval(focusTicker);
+  focusTimer = undefined;
+  focusTicker = undefined;
+}
+
+function beginFocus(minutes: number): FocusStatus {
+  const clean = Math.round(minutes);
+  if (!Number.isFinite(clean) || clean < 5 || clean > 180) throw new Error('Focus minutes must be between 5 and 180');
+  clearFocusTimers();
+  focusMinutes = clean;
+  focusEndsAt = Date.now() + clean * 60_000;
+  // 专注要的是「他安静待在旁边」：停掉溜达、从贴边里叫回来，不然他会在屏幕边上或满桌跑。
+  stopRoam('focus');
+  releaseEdgeDock();
+  markInteracted();
+  sendActivity({ kind: 'focus-start', stateId: 'idle', durationMs: 1600 });
+  focusTicker = setInterval(broadcastFocus, 30_000);
+  focusTimer = setTimeout(finishFocus, clean * 60_000);
+  void logger?.write('info', 'focus-start', { minutes: clean });
+  broadcastFocus();
+  return focusStatus();
+}
+
+function finishFocus(): void {
+  clearFocusTimers();
+  const minutes = focusMinutes;
+  focusEndsAt = 0;
+  stats.focusMaxMinutes = Math.max(stats.focusMaxMinutes, minutes);
+  void persistStats();
+  // 结束要「跳起来」+ 出声，安静了一整段之后的这一下才有奖励感。
+  sendActivity({ kind: 'focus-done', stateId: 'jumping', durationMs: 4200 });
+  void logger?.write('info', 'focus-done', { minutes, best: stats.focusMaxMinutes });
+  broadcastFocus();
+  broadcastStats();
+  scheduleRoam();
+}
+
+function endFocus(reason: string): FocusStatus {
+  clearFocusTimers();
+  focusEndsAt = 0;
+  sendActivity({ kind: 'focus-stop' });
+  void logger?.write('info', 'focus-stop', { reason });
+  broadcastFocus();
+  scheduleRoam();
+  return focusStatus();
+}
+
+/* ---------------- 全屏安静 ---------------- */
+
+let systemSignal: SystemSignal = { fullscreen: false, batteryPercent: null, charging: false };
+let quietForFullscreen = false;
+// 区分「因为全屏被藏起来」和「用户自己让他面壁」：只有前者退出全屏后自动回来。
+let quietHidPet = false;
+
+function applyQuiet(): void {
+  // 专注时已经在安静了，全屏开关再折腾一次只会让他忽隐忽现。
+  const shouldQuiet = settings.autoQuiet && systemSignal.fullscreen;
+  if (shouldQuiet === quietForFullscreen) return;
+  quietForFullscreen = shouldQuiet;
+  if (shouldQuiet) {
+    stopRoam('quiet');
+    sendActivity({ kind: 'quiet-on' });
+    if (petWindow && !petWindow.isDestroyed() && petWindow.isVisible()) {
+      petWindow.hide();
+      quietHidPet = true;
+    }
+  } else {
+    sendActivity({ kind: 'quiet-off' });
+    if (quietHidPet) {
+      quietHidPet = false;
+      showPet();
+    }
+  }
+  void logger?.write('info', shouldQuiet ? 'quiet-on' : 'quiet-off', { fullscreen: systemSignal.fullscreen });
+}
+
+/* ---------------- 电脑吃紧时的吐槽 ---------------- */
+
+let cpuPrev = { idle: 0, total: 0 };
+let cpuHighSamples = 0;
+const REACTION_COOLDOWN_MS = { hot: 30 * 60_000, battery: 90 * 60_000, disk: 6 * 60 * 60_000 };
+const lastReactionAt: Record<'hot' | 'battery' | 'disk', number> = { hot: 0, battery: 0, disk: 0 };
+
+function sampleCpu(): { idle: number; total: number } {
+  let idle = 0;
+  let total = 0;
+  for (const cpu of os.cpus()) {
+    for (const value of Object.values(cpu.times)) total += value;
+    idle += cpu.times.idle;
+  }
+  return { idle, total };
+}
+cpuPrev = sampleCpu();
+
+function cpuPercent(): number {
+  const next = sampleCpu();
+  const idleDiff = next.idle - cpuPrev.idle;
+  const totalDiff = next.total - cpuPrev.total;
+  cpuPrev = next;
+  if (totalDiff <= 0) return 0;
+  return Math.max(0, Math.min(100, 100 * (1 - idleDiff / totalDiff)));
+}
+
+function diskFreeGb(): number {
+  try {
+    const info = statfsSync(app.getPath('userData'));
+    return (info.bavail * info.bsize) / 1e9;
+  } catch {
+    return Number.POSITIVE_INFINITY;
+  }
+}
+
+function react(family: 'hot' | 'battery' | 'disk', kind: string, stateId: string, durationMs: number): void {
+  const now = Date.now();
+  if (now - lastReactionAt[family] < REACTION_COOLDOWN_MS[family]) return;
+  lastReactionAt[family] = now;
+  sendActivity({ kind, stateId, durationMs });
+  void logger?.write('info', kind, {});
+}
+
+function systemTick(): void {
+  if (!settings.systemReactions || focusStatus().active || quietForFullscreen) return;
+  if (!petWindow || petWindow.isDestroyed() || !petWindow.isVisible() || edgeDock) return;
+  if (Date.now() < petBusyUntil) return;
+  const cpu = cpuPercent();
+  const memory = 1 - os.freemem() / os.totalmem();
+  // 单次毛刺不算：连着三分钟都吃紧才开口，否则一编译就骂一遍。
+  cpuHighSamples = cpu >= 85 || memory >= 0.92 ? cpuHighSamples + 1 : 0;
+  if (cpuHighSamples >= 3) {
+    cpuHighSamples = 0;
+    react('hot', 'sys-hot', 'failed', 4000);
+    return;
+  }
+  const battery = systemSignal.batteryPercent;
+  if (battery !== null && battery <= 20 && !systemSignal.charging) {
+    react('battery', 'sys-battery', 'notify', 4000);
+    return;
+  }
+  if (diskFreeGb() < 5) react('disk', 'sys-disk', 'notify', 4000);
+}
+
+/* ---------------- 松手落地 ---------------- */
+
+// 拖起来一松手他该掉到地上，而不是浮在半空：下落用平方缓动（越接近地面越快），
+// 停在工作区底边（站在任务栏上沿），落地后先「哎哟」再求饶。
+const DROP_MIN_MS = 240;
+let dropAnim: ReturnType<typeof setInterval> | undefined;
+let dropTimers: Array<ReturnType<typeof setTimeout>> = [];
+
+function dropToGround(): void {
+  if (!petWindow || petWindow.isDestroyed()) return;
+  const bounds = petWindow.getBounds();
+  const work = screen.getDisplayMatching(bounds).workArea;
+  const targetY = Math.max(work.y, work.y + work.height - bounds.height);
+  const distance = Math.max(0, targetY - bounds.y);
+  if (distance <= 1) {
+    landAfterDrop();
+    return;
+  }
+  const duration = Math.max(DROP_MIN_MS, Math.min(900, 220 + Math.sqrt(distance) * 16));
+  const startedAt = Date.now();
+  markSelfMove(duration + 600);
+  petBusyUntil = Date.now() + duration + 13000;
+  if (dropAnim) clearInterval(dropAnim);
+  dropAnim = setInterval(() => {
+    if (!petWindow || petWindow.isDestroyed()) {
+      if (dropAnim) clearInterval(dropAnim);
+      dropAnim = undefined;
+      return;
+    }
+    const t = Math.min(1, (Date.now() - startedAt) / duration);
+    markSelfMove();
+    petWindow.setBounds({ ...bounds, y: Math.round(bounds.y + (targetY - bounds.y) * t * t) }, false);
+    if (t < 1) return;
+    if (dropAnim) clearInterval(dropAnim);
+    dropAnim = undefined;
+    petWindow.setBounds({ ...bounds, y: targetY }, false);
+    landAfterDrop();
+  }, 16);
+}
+
+function landAfterDrop(): void {
+  // 落地这一下要「摔了一下」的脸和声音，然后才是求饶：两句台词两段动画，顺序不能并。
+  // 2800ms 是旧的兜底时长，实测 fell 台词 5.7s，动画提前收会把后半句摔没了。
+  sendActivity({ kind: 'fell', stateId: 'fell', durationMs: 6000 });
+  void logger?.write('info', 'drop-land', { bounds: petWindow?.getBounds() });
+  for (const timer of dropTimers) clearTimeout(timer);
+  dropTimers = [
+    setTimeout(() => {
+      if (!petWindow || petWindow.isDestroyed()) return;
+      sendActivity({ kind: 'beg', stateId: 'beg', durationMs: 6200 });
+      petBusyUntil = Date.now() + 6200;
+    }, 6000),
+  ];
+}
+
+async function readSelection(): Promise<void> {
+  const result = await speakSelection();
+  // 念的时候他挥挥手当「我来读」，不额外加台词，免得盖住正在念的内容。
+  if (result === 'speaking') sendActivity({ kind: 'read-aloud', stateId: 'waving', durationMs: 3000 });
+  else sendActivity({ kind: 'read-empty', stateId: 'failed', durationMs: 2400 });
+  void logger?.write('info', 'read-aloud', { result });
 }
 
 // 动作开关是小屋改的、桌宠和小屋都要立刻跟上：谁改的谁自己已经重绘，这里只负责把新设置推给别的窗口。
@@ -832,6 +1107,15 @@ function buildPetMenu(): Electron.MenuItemConstructorOptions[] {
   items.push({ label: menuLabel('menu.entrance'), click: () => void entranceFromMenu() });
   items.push({ label: menuLabel('menu.faceWall'), click: () => faceWallThenHide() });
   if (spec.features.reminders) items.push({ label: menuLabel('menu.reminder'), click: showReminderComposer });
+  items.push({
+    label: focusStatus().active
+      ? menuLabel('menu.focusStop')
+      : menuText(settings.lang, 'menu.focusOn', { n: String(FOCUS_MINUTES_DEFAULT) }),
+    click: () => {
+      if (focusStatus().active) endFocus('menu');
+      else beginFocus(FOCUS_MINUTES_DEFAULT);
+    },
+  });
   if (spec.features.dashboard) items.push({ label: menuLabel('menu.dashboard'), click: showDashboard });
   if (spec.features.filePocket) items.push({ label: menuLabel('menu.pocket'), click: () => void openPocket() });
   items.push({ type: 'separator' });
@@ -855,6 +1139,11 @@ function buildPetMenu(): Electron.MenuItemConstructorOptions[] {
     label: menuLabel(settings.freeRoam ? 'menu.roamOn' : 'menu.roamOff'),
     click: () => void saveSettings({ ...settings, freeRoam: !settings.freeRoam }),
   });
+  items.push({
+    label: menuLabel(settings.autoQuiet ? 'menu.autoQuietOn' : 'menu.autoQuietOff'),
+    click: () => void saveSettings({ ...settings, autoQuiet: !settings.autoQuiet }),
+  });
+  items.push({ label: menuLabel('menu.readAloud'), click: () => void readSelection() });
   return items;
 }
 
@@ -863,6 +1152,26 @@ function trayMenuItems(): Electron.MenuItemConstructorOptions[] {
     { label: menuLabel('menu.show'), click: () => void entranceFromMenu() },
     { label: menuLabel('menu.faceWall'), click: () => faceWallThenHide() },
     { label: menuLabel('menu.dashboard'), click: showDashboard },
+    {
+      label: focusStatus().active
+        ? menuLabel('menu.focusStop')
+        : menuText(settings.lang, 'menu.focusOn', { n: String(FOCUS_MINUTES_DEFAULT) }),
+      click: () => {
+        if (focusStatus().active) endFocus('tray');
+        else beginFocus(FOCUS_MINUTES_DEFAULT);
+        createTrayMenuRefresh();
+      },
+    },
+    { label: menuLabel('menu.readAloud'), click: () => void readSelection() },
+    { type: 'separator' },
+    {
+      label: menuLabel(settings.autoQuiet ? 'menu.autoQuietOn' : 'menu.autoQuietOff'),
+      click: () => void saveSettings({ ...settings, autoQuiet: !settings.autoQuiet }),
+    },
+    {
+      label: menuLabel(settings.systemReactions ? 'menu.systemOn' : 'menu.systemOff'),
+      click: () => void saveSettings({ ...settings, systemReactions: !settings.systemReactions }),
+    },
     {
       label: menuLabel(settings.clickThrough ? 'menu.clickThroughOff' : 'menu.clickThroughOn'),
       click: () => void saveSettings({ ...settings, clickThrough: !settings.clickThrough }),
@@ -1062,6 +1371,19 @@ function registerIpc(): void {
     if (!state) return;
     sendActivity({ kind: 'preview', stateId: state.id, durationMs: 8000 });
   });
+  ipcMain.handle('focus:start', (event, minutes: unknown) => {
+    assertSender(event, ['pet', 'dashboard', 'reminder']);
+    if (typeof minutes !== 'number' || !Number.isFinite(minutes)) throw new TypeError('Invalid focus minutes');
+    return beginFocus(minutes);
+  });
+  ipcMain.handle('focus:stop', (event) => {
+    assertSender(event, ['pet', 'dashboard', 'reminder']);
+    return endFocus('manual');
+  });
+  ipcMain.handle('focus:status', (event) => {
+    assertSender(event, ['pet', 'dashboard', 'reminder']);
+    return focusStatus();
+  });
   ipcMain.handle('files:put', async (event, paths: unknown) => {
     assertSender(event, ['pet']);
     if (!spec.features.filePocket) throw new Error('File pocket is disabled');
@@ -1105,10 +1427,16 @@ function registerIpc(): void {
       // 不能带动画：animate=true 时 setBounds 立刻返回、窗口还在路上，紧随其后的判边读到的是半路坐标，
       // 「丢到边上却没缩回去」多半就是这一步丢了。
       petWindow.setBounds(snapBounds(petWindow.getBounds(), workArea), false);
-      const state = stateForTrigger('window:edge-snap');
-      sendActivity({ kind: 'edge-snap', stateId: state?.id, durationMs: 900 });
+      const dock = computeEdgeDock();
+      if (dock) {
+        const state = stateForTrigger('window:edge-snap');
+        sendActivity({ kind: 'edge-snap', stateId: state?.id, durationMs: 900 });
+        syncEdgeDock(true);
+        return;
+      }
     }
-    syncEdgeDock(true);
+    // 没丢到边上就是被「扔」下来的：掉到地上，先摔一下再求饶。
+    dropToGround();
   });
   ipcMain.handle('window:show-context-menu', (event) => {
     assertSender(event, ['pet']);
@@ -1128,6 +1456,9 @@ function registerIpc(): void {
     if (typeof stateId !== 'string') return;
     const ms = typeof durationMs === 'number' && Number.isFinite(durationMs) ? durationMs : 0;
     petBusyUntil = Date.now() + Math.max(0, ms);
+    // 日记里的「举铁/吃东西」次数：自主动作由桌宠自己挑，主进程只能从这条回报里数。
+    if (stateId === 'lift' || stateId === 'lift2') stats.lifts += 1;
+    else if (stateId === 'eat') stats.eats += 1;
   });
   // 被戳：心情 +20，头上那个「心情值+N」用返回值，数值和实际涨幅永远一致。
   ipcMain.handle('runtime:interacted', async (event) => {
@@ -1136,6 +1467,7 @@ function registerIpc(): void {
     applyMoodDecay();
     const gained = bumpMood(MOOD_TAP_GAIN);
     stats.todayInteractions += 1;
+    stats.taps += 1;
     // 戳贴在屏幕边上的他等于「叫他出来」：不解除贴边就只会在屏幕外演动画。
     if (edgeDock) releaseEdgeDock();
     markInteracted();
@@ -1143,6 +1475,16 @@ function registerIpc(): void {
     broadcastStats();
     return gained;
   });
+}
+
+function registerReadAloudShortcut(): void {
+  try {
+    // 用 Control+Alt+R 而不是 CommandOrControl：这是 Windows 桌面应用，写成 CommandOrControl 反而迷惑。
+    const registered = globalShortcut.register('Control+Alt+R', () => { void readSelection(); });
+    if (!registered) void logger?.write('warn', 'read-aloud-shortcut-unavailable', {});
+  } catch (error) {
+    void logger?.write('warn', 'read-aloud-shortcut-failed', { message: error instanceof Error ? error.message : String(error) });
+  }
 }
 
 async function initialize(): Promise<void> {
@@ -1165,7 +1507,19 @@ async function initialize(): Promise<void> {
   restartTypingListener();
   startMoodTicker();
   scheduleRoam();
+  // E2E 里不跑这些外壳进程：测试要的是确定性，不能被「用户桌面上有没有全屏窗口」影响。
+  if (!e2eMode) {
+    watchDispose = startSystemWatch((signal) => {
+      systemSignal = signal;
+      applyQuiet();
+    });
+    systemTicker = setInterval(systemTick, 60_000);
+    registerReadAloudShortcut();
+  }
 }
+
+let watchDispose: (() => void) | undefined;
+let systemTicker: ReturnType<typeof setInterval> | undefined;
 
 /** 心情每分钟 -1：只广播不落盘太勤，每 5 分钟才写一次文件，退出时反正会写。 */
 let moodTicker: ReturnType<typeof setInterval> | undefined;
@@ -1175,6 +1529,7 @@ function startMoodTicker(): void {
   if (moodTicker) clearInterval(moodTicker);
   moodTicker = setInterval(() => {
     applyMoodDecay();
+    sampleMoodDay();
     broadcastStats();
     moodBeatsSincePersist += 1;
     if (moodBeatsSincePersist >= 5) {
@@ -1182,6 +1537,19 @@ function startMoodTicker(): void {
       void persistStats();
     }
   }, 60_000);
+}
+
+/** 每分钟记一次心情采样，日记那条曲线才画得出来；只留最近 30 天，文件不会越滚越大。 */
+function sampleMoodDay(): void {
+  const today = localDateKey();
+  const bucket = stats.moodByDay[today] ?? { sum: 0, count: 0 };
+  bucket.sum += stats.mood;
+  bucket.count += 1;
+  stats.moodByDay[today] = bucket;
+  const keepFrom = dayKeyOffset(29);
+  for (const day of Object.keys(stats.moodByDay)) {
+    if (day < keepFrom) delete stats.moodByDay[day];
+  }
 }
 
 if (hasSingleInstanceLock) {
@@ -1201,6 +1569,16 @@ app.on('window-all-closed', () => { /* tray app stays alive */ });
 app.on('before-quit', (event) => {
   isQuitting = true;
   typingListener.stop();
+  globalShortcut.unregisterAll();
+  watchDispose?.();
+  watchDispose = undefined;
+  if (systemTicker) clearInterval(systemTicker);
+  systemTicker = undefined;
+  clearFocusTimers();
+  for (const timer of dropTimers) clearTimeout(timer);
+  dropTimers = [];
+  if (dropAnim) clearInterval(dropAnim);
+  dropAnim = undefined;
   for (const timer of reminderTimers.values()) clearTimeout(timer);
   reminderTimers.clear();
   if (quitPersisting || !stats) return;

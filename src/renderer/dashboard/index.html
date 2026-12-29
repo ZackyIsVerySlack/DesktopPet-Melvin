@@ -39,6 +39,25 @@
 
       <section class="panel">
         <div class="panel-head">
+          <h2 data-i18n="focus.title">专注模式</h2>
+          <span class="panel-hint" data-i18n="focus.hint">专注时他不吵也不跑</span>
+        </div>
+        <div class="setting-row">
+          <div><b id="focus-clock">25:00</b><small data-i18n="focus.desc">开始后他安静待在旁边，结束时跳起来叫你休息</small></div>
+          <div class="toggle" id="toggle-focus" role="switch" aria-checked="false"></div>
+        </div>
+        <div class="setting-row">
+          <div><b data-i18n="focus.length">专注时长</b><small data-i18n="focus.lengthDesc">按番茄钟的节奏来</small></div>
+          <div class="size-row" id="focus-row">
+            <button class="size-btn" data-focus-min="5" data-i18n="focus.min5">5 分钟</button>
+            <button class="size-btn active" data-focus-min="25" data-i18n="focus.min25">25 分钟</button>
+            <button class="size-btn" data-focus-min="45" data-i18n="focus.min45">45 分钟</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
           <h2 data-i18n="actions.title">动作</h2>
           <span class="panel-hint" data-i18n="actions.hint">关掉的动作不会再出现</span>
         </div>
@@ -55,6 +74,15 @@
           <span class="panel-hint" data-i18n="voice.hint">每行是这个动作会说的话</span>
         </div>
         <div class="voice-list scroll-box" id="voice-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 data-i18n="diary.title">陪伴日记</h2>
+          <span class="panel-hint" data-i18n="diary.hint">只记在这台电脑上</span>
+        </div>
+        <div class="diary-grid" id="diary-grid"></div>
+        <div class="mood-chart" id="mood-chart"></div>
       </section>
 
       <section class="panel">
@@ -80,6 +108,14 @@
           <div class="setting-row">
             <div><b data-i18n="settings.voice">新加坡腔配音</b><small data-i18n="settings.voiceDesc">每个动作一句，整点报一次钟点</small></div>
             <div class="toggle active" id="toggle-voice"></div>
+          </div>
+          <div class="setting-row">
+            <div><b data-i18n="settings.autoQuiet">全屏时自动安静</b><small data-i18n="settings.autoQuietDesc">看片、开会、打游戏时他闭嘴并躲起来</small></div>
+            <div class="toggle active" id="toggle-auto-quiet" role="switch"></div>
+          </div>
+          <div class="setting-row">
+            <div><b data-i18n="settings.systemReactions">电脑吃紧时吐槽</b><small data-i18n="settings.systemReactionsDesc">CPU 高、电量低、磁盘满时他会念叨</small></div>
+            <div class="toggle active" id="toggle-system" role="switch"></div>
           </div>
           <div class="setting-row">
             <div><b data-i18n="settings.size">桌宠大小</b><small data-i18n="settings.sizeDesc">桌面那个小窗口</small></div>

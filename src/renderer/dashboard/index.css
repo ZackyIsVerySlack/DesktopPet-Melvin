@@ -442,3 +442,76 @@ button {
   color: #cdc5da;
   overflow-wrap: anywhere;
 }
+
+/* 陪伴日记：两列小卡片 + 一条 7 天心情柱，纯本地统计，不用图表库。 */
+.diary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.diary-card {
+  padding: 8px 10px;
+  background: #211b2c;
+  border: 2px solid #000;
+  box-shadow: inset 0 0 0 1px #392f4b;
+}
+
+.diary-card b {
+  display: block;
+  font-size: 16px;
+  line-height: 1.2;
+  color: #ffe9a8;
+}
+
+.diary-card small {
+  display: block;
+  margin: 2px 0 0;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.mood-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 64px;
+  margin-top: 8px;
+  padding: 6px 8px 4px;
+  background: #1b1626;
+  border: 2px solid #000;
+  box-shadow: inset 0 0 0 1px #322a45;
+}
+
+.mood-bar {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.mood-bar i {
+  display: block;
+  width: 100%;
+  background: #7d6cff;
+  border: 1px solid #000;
+}
+
+.mood-bar span {
+  text-align: center;
+  font-size: 8px;
+  line-height: 1;
+  color: #cdc5da;
+}
+
+.focus-clock {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 没采样的那天留一根压暗的地板线，比空白更像「还没记」而不是「崩了」。 */
+.mood-bar.is-empty i {
+  background: #332b45;
+}

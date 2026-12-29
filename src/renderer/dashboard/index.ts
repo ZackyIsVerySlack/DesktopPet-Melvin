@@ -1,4 +1,4 @@
-import type { PetStats, Settings } from '../../shared/contracts';
+import type { FocusStatus, PetStats, Settings } from '../../shared/contracts';
 import { applyStaticText, getLang, onLangChange, setLang, t } from '../shared/i18n';
 import type { Lang } from '../shared/i18n';
 import { playVoice, setVoiceEnabled, STATE_LINES, EDGE_LINES, VOICE_LINES } from '../shared/voice';
@@ -24,6 +24,13 @@ const el = {
   langRow: must<HTMLElement>('lang-row'),
   actionList: must<HTMLElement>('action-list'),
   voiceList: must<HTMLElement>('voice-list'),
+  focusClock: must<HTMLElement>('focus-clock'),
+  toggleFocus: must<HTMLElement>('toggle-focus'),
+  focusRow: must<HTMLElement>('focus-row'),
+  diaryGrid: must<HTMLElement>('diary-grid'),
+  moodChart: must<HTMLElement>('mood-chart'),
+  toggleAutoQuiet: must<HTMLElement>('toggle-auto-quiet'),
+  toggleSystem: must<HTMLElement>('toggle-system'),
 };
 
 let settings: Settings | null = null;
@@ -79,7 +86,7 @@ const ACTION_ROWS: string[] = [
   'happy', 'happy2', 'happy3', 'waving', 'jumping', 'failed', 'notify', 'peek',
   'eat', 'lift', 'lift2', 'dance', 'dance2',
   'taunt', 'taunt2', 'taunt3', 'taunt4',
-  'show-off', 'showoff2', 'jail', 'beg',
+  'show-off', 'showoff2', 'jail', 'beg', 'fell',
   'edge-dock', 'edge-peek',
 ];
 
@@ -184,6 +191,83 @@ async function demoAction(key: string, lines: readonly string[]): Promise<void> 
   }
 }
 
+/* ---------------- 专注模式 ---------------- */
+
+let focusStatus: FocusStatus | null = null;
+let focusMinutes = 25;
+
+function renderFocusClock(): void {
+  const active = focusStatus?.active ?? false;
+  el.toggleFocus.classList.toggle('active', active);
+  el.toggleFocus.setAttribute('aria-checked', String(active));
+  const remaining = active && focusStatus ? Math.max(0, Date.parse(focusStatus.endsAt) - Date.now()) : focusMinutes * 60_000;
+  const minutes = Math.floor(remaining / 60_000);
+  const seconds = Math.floor((remaining % 60_000) / 1000);
+  el.focusClock.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  el.focusClock.classList.add('focus-clock');
+}
+
+async function startFocus(minutes: number): Promise<void> {
+  focusMinutes = minutes;
+  for (const button of Array.from(el.focusRow.querySelectorAll<HTMLButtonElement>('[data-focus-min]'))) {
+    button.classList.toggle('active', Number(button.dataset.focusMin) === minutes);
+  }
+  try {
+    focusStatus = (await window.petAPI?.focus.start(minutes)) ?? focusStatus;
+  } catch {
+    toast(t('toast.settingsFail'));
+  }
+  renderFocusClock();
+}
+
+async function stopFocus(): Promise<void> {
+  try {
+    focusStatus = (await window.petAPI?.focus.stop()) ?? focusStatus;
+  } catch {
+    toast(t('toast.settingsFail'));
+  }
+  renderFocusClock();
+}
+
+/* ---------------- 陪伴日记 ---------------- */
+
+function renderDiary(): void {
+  el.diaryGrid.innerHTML = '';
+  el.moodChart.innerHTML = '';
+  if (!stats) return;
+  const cards: Array<{ value: string; label: string }> = [
+    { value: String(stats.companionDays), label: t('diary.days') },
+    { value: t('diary.minutes', { n: stats.companionMinutes }), label: t('diary.companion') },
+    { value: String(stats.taps), label: t('diary.taps') },
+    { value: String(stats.lifts), label: t('diary.lifts') },
+    { value: String(stats.eats), label: t('diary.eats') },
+    { value: t('diary.minutes', { n: stats.focusMaxMinutes }), label: t('diary.focusMax') },
+  ];
+  for (const card of cards) {
+    const node = document.createElement('div');
+    node.className = 'diary-card';
+    const value = document.createElement('b');
+    value.textContent = card.value;
+    const label = document.createElement('small');
+    label.textContent = card.label;
+    node.append(value, label);
+    el.diaryGrid.appendChild(node);
+  }
+  const week = stats.moodWeek ?? [];
+  for (const day of week) {
+    const column = document.createElement('div');
+    column.className = day.mood > 0 ? 'mood-bar' : 'mood-bar is-empty';
+    const bar = document.createElement('i');
+    // 没有采样的那天画一根 4% 的短柱，别画成零高让人以为崩了。
+    bar.style.height = `${day.mood > 0 ? Math.max(6, day.mood) : 4}%`;
+    bar.title = `${day.date} · ${day.mood > 0 ? day.mood : t('diary.noData')}`;
+    const label = document.createElement('span');
+    label.textContent = day.date.slice(5);
+    column.append(bar, label);
+    el.moodChart.appendChild(column);
+  }
+}
+
 /* ---------------- 设置 ---------------- */
 
 async function loadSettings(): Promise<void> {
@@ -201,6 +285,10 @@ function renderSettings(): void {
   el.toggleVoice.classList.toggle('active', voiceOn);
   el.toggleFreeRoam.classList.toggle('active', settings?.freeRoam ?? true);
   el.toggleFreeRoam.setAttribute('aria-checked', String(settings?.freeRoam ?? true));
+  el.toggleAutoQuiet.classList.toggle('active', settings?.autoQuiet ?? true);
+  el.toggleAutoQuiet.setAttribute('aria-checked', String(settings?.autoQuiet ?? true));
+  el.toggleSystem.classList.toggle('active', settings?.systemReactions ?? true);
+  el.toggleSystem.setAttribute('aria-checked', String(settings?.systemReactions ?? true));
   for (const button of Array.from(el.sizeRow.querySelectorAll<HTMLButtonElement>('.size-btn'))) {
     button.classList.toggle('active', Number(button.dataset.scale) === (settings?.petScale ?? 0.8));
   }
@@ -244,6 +332,8 @@ async function refreshStats(): Promise<void> {
     stats = stats ?? null;
   }
   renderFoot();
+  renderDiary();
+  renderFocusClock();
 }
 
 /* ---------------- 汇总渲染 ---------------- */
@@ -278,6 +368,31 @@ function bindEvents(): void {
   el.toggleFreeRoam.addEventListener('click', () => {
     void patchSettings({ freeRoam: !(settings?.freeRoam ?? true) });
   });
+  el.toggleAutoQuiet.addEventListener('click', () => {
+    void patchSettings({ autoQuiet: !(settings?.autoQuiet ?? true) });
+  });
+  el.toggleSystem.addEventListener('click', () => {
+    void patchSettings({ systemReactions: !(settings?.systemReactions ?? true) });
+  });
+  el.toggleFocus.addEventListener('click', () => {
+    if (focusStatus?.active) void stopFocus();
+    else void startFocus(focusMinutes);
+  });
+  for (const button of Array.from(el.focusRow.querySelectorAll<HTMLButtonElement>('[data-focus-min]'))) {
+    button.addEventListener('click', () => {
+      const minutes = Number(button.dataset.focusMin);
+      if (!Number.isFinite(minutes)) return;
+      // 已经在专注就按新时长重开，改时间这件事上「再点一下」比先进设置更符合直觉。
+      if (focusStatus?.active) void startFocus(minutes);
+      else {
+        focusMinutes = minutes;
+        renderFocusClock();
+        for (const other of Array.from(el.focusRow.querySelectorAll<HTMLButtonElement>('[data-focus-min]'))) {
+          other.classList.toggle('active', other === button);
+        }
+      }
+    });
+  }
   el.toggleVoice.addEventListener('click', () => {
     voiceOn = !voiceOn;
     setVoiceEnabled(voiceOn);
@@ -323,6 +438,17 @@ async function boot(): Promise<void> {
   });
   // 设置里存的语言是权威值：换机器、清 localStorage 之后界面和菜单都还跟着它。
   if (settings && settings.lang !== getLang()) setLang(settings.lang);
+  try {
+    focusStatus = (await window.petAPI?.focus.status()) ?? null;
+  } catch {
+    focusStatus = null;
+  }
+  window.petAPI?.events.onFocusStatus((next) => {
+    focusStatus = next;
+    renderFocusClock();
+  });
+  // 倒计时是本地时钟推进的，主进程只在开始/结束时推一次状态。
+  window.setInterval(renderFocusClock, 1000);
   await refreshStats();
   renderAll();
   // 开场招呼挪到第一次真正露脸时再喊，免得隐藏窗口抢在自我介绍前面出声。

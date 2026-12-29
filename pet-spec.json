@@ -4,7 +4,7 @@
     "name": "Melvin修炼手册",
     "executableName": "MelvinHandbook",
     "appId": "com.melvin.diary",
-    "version": "2.6.2",
+    "version": "2.7.0",
     "language": "zh-CN"
   },
   "targets": {
@@ -769,6 +769,31 @@
       "frameDurationMs": 200,
       "loop": true,
       "priority": 82,
+      "interrupt": "restart",
+      "cooldownMs": 0,
+      "direction": "neutral",
+      "anchor": {
+        "x": 0.5,
+        "y": 0.944
+      },
+      "mirrorSafe": true
+    },
+    {
+      "id": "fell",
+      "triggers": [
+        "window:drop"
+      ],
+      "frames": [
+        "fell/fell-01.png",
+        "fell/fell-02.png",
+        "fell/fell-03.png",
+        "fell/fell-04.png",
+        "fell/fell-05.png",
+        "fell/fell-06.png"
+      ],
+      "frameDurationMs": 200,
+      "loop": true,
+      "priority": 93,
       "interrupt": "restart",
       "cooldownMs": 0,
       "direction": "neutral",

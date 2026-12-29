@@ -5,8 +5,8 @@
   "criticalFileHashes": {
     "forge.config.js": "b5f8ddc8a5b52c9d734c5dfc1f1cab9806032bb7f1d1a7fcb6c4b7d6f72c2a60",
     "webpack.renderer.config.js": "f0cbfe9f4f805126d0dd854b4024df83b2d08c2d67145ecae6bc29e5268ddda1",
-    "src/preload.ts": "2a8c1444ea571d849f19bba985fbbf1c705bcc497c8f23648d4a77708b5c5334",
-    "src/main/data-validation.ts": "074c6e5b53e1891e83ae98963859b2c7ffe442758cec7552ef7610aed244c525",
+    "src/preload.ts": "1e7230e523b205536638068ce3c9f62ddeb93ebfcf40c423caabc20e1c8bb655",
+    "src/main/data-validation.ts": "c3381ac0d0fb44e689c12c3adae4dc65838ea5d8d2e4bd762f292df27d9d7da2",
     "src/renderer/pet/state-machine.ts": "dabe4c728843e4a87999dd828a0b8595a39c00fc2ca8b44bdd539af0995c4ee3",
     "tools/collect-release.mjs": "7965db403ed0c5cee0449830c5478a59d8f21d00d7d85f6277aa151cc57456ba",
     "tools/process-assets.mjs": "b250726741cc1cd68127ad989b5c925be8a7338c62a98efaf20464a2166671e4",
@@ -19,17 +19,17 @@
     "tools/dev-ports.mjs": "33c3f354450ee0b4454117a3eba544e0e89f351c2a3656aeffe4ab9c0a4f2275",
     "tools/doctor.mjs": "2f79b020df8f71522d735802c1095f104e6438fe7b2629ebb6fd99dcf2f0d565",
     "tools/inspect-assets.mjs": "2b70044609d3868913ec0db7ba69470078d843fcfa5e7b7a9cabfbbc9e67f5a5",
-    "package.json": "33460e3ec1c73114856c9e03a24df39029fb304075b53aa7ae1ce6479d21bdba",
-    "package-lock.json": "d1513bfd2859a5697d9d4035a554497c8cb90eae63007ecdb95027cfc9813317",
-    "src/shared/contracts.ts": "7ef278eaba9a03f4d30aa61a4ae6778e69c70887d20b66e8f03d1dbb646aa6a5",
+    "package.json": "c3df734ed6d1e3e0e57bd2720ad7a9f82950af2e0e6145380b3e4e0bee394888",
+    "package-lock.json": "284d29fe654479cf268dc6465692b12cb99772e2651f2c075d622b99c36bbad1",
+    "src/shared/contracts.ts": "deb4c5fadde544f9857551188325d3750aa1e3c2180c223cde610d25bbdee4b0",
     "tests/e2e/app.e2e.ts": "549b49b032dc04bec78267f5dd8e4d31fd73bd0b5d2ad424fa9bdb0f11789ff4",
     "tools/semantic-cutout.mjs": "4bec63f395adb94209e0d79f3f6f6fd7ad4050a77fffc3106ba56cbfb7177480",
     "tools/vision-cutout.swift": "47cd7606dde925be36d2f053265c95070a4d75d0b63b516825a15bf0045a6cdf",
-    "tools/validate-spec.mjs": "4ec48efabf1ffc0b673f19be25a7d252352d76557547e28b288bca925396831c",
+    "tools/validate-spec.mjs": "39474f8a83cd56b15c5e9e4089b1d491b0cf0e9f0b9410d475e153ffedd74565",
     "tools/validate-asset-links.mjs": "b5b48dd1388b5b342a2320e1a9aaaff792802381f5d574c582c0e2bf3473e041",
     "tools/qa-ui.mjs": "5459f5cf8efe037c51a5c71bbba0fda953de63584a59bd887d0ed0243b4c3fd1",
     "tools/qa-experience.mjs": "7aa32b8f1232c3eed1f785e540572d1b3fb2ebaabed1dfdb1e32a40156fd23b1",
-    "src/main.ts": "62b105cf1057520fb5a335984e166da1837ff824e0264e1f277344f765d15b0b",
-    "src/renderer/pet/index.ts": "ad4dc0d5773980b37141e15732663012a961c870edbbd441b83174b26ec870ac"
+    "src/main.ts": "cee0ce4cda214641c722be4dd117ef83f76b8920d79e8b996b7addcc1cb2846e",
+    "src/renderer/pet/index.ts": "6c30deb683be0efc167ed8f08afe288e1c26ad6c42270402f8e58329156f7e33"
   }
 }

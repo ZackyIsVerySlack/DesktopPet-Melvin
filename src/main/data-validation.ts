@@ -7,6 +7,14 @@ export interface PersistedStats {
   lastInteractionDate: string;
   /** 上次扣心情的时刻：关着软件那段时间也要按分钟补扣，不然一开机心情永远满的。 */
   moodAt: number;
+  /** 第一次装上他的日期，日记里「陪了几天」从这天算。 */
+  firstSeenDate: string;
+  taps: number;
+  lifts: number;
+  eats: number;
+  focusMaxMinutes: number;
+  /** 按天累计的心情采样：日记曲线直接读，不必留整年明细。 */
+  moodByDay: Record<string, { sum: number; count: number }>;
 }
 
 export const MAX_TIMER_DELAY_MS = 2_147_000_000;
@@ -26,11 +34,11 @@ export function localDateKey(date = new Date()): string {
 
 export function parseSettings(value: unknown): Settings {
   const obj = record(value, 'settings');
-  // 老版本 settings.json 没有 lang / mutedActions / freeRoam，缺省补上，升级不该因为少个字段起不来。
-  const raw: Record<string, unknown> = { lang: 'zh', mutedActions: [], freeRoam: true, ...obj };
-  const expected = new Set(['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough', 'petScale', 'lang', 'mutedActions', 'freeRoam']);
+  // 老版本 settings.json 没有 lang / mutedActions / freeRoam / autoQuiet / systemReactions，缺省补上，升级不该因为少个字段起不来。
+  const raw: Record<string, unknown> = { lang: 'zh', mutedActions: [], freeRoam: true, autoQuiet: true, systemReactions: true, ...obj };
+  const expected = new Set(['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough', 'petScale', 'lang', 'mutedActions', 'freeRoam', 'autoQuiet', 'systemReactions']);
   for (const key of Object.keys(raw)) if (!expected.has(key)) throw new TypeError(`Unknown settings field: ${key}`);
-  for (const key of ['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough', 'freeRoam'] as const) {
+  for (const key of ['edgeSnap', 'alwaysOnTop', 'typingReaction', 'clickThrough', 'freeRoam', 'autoQuiet', 'systemReactions'] as const) {
     if (typeof raw[key] !== 'boolean') throw new TypeError(`Invalid settings field: ${key}`);
   }
   if (raw.lang !== 'zh' && raw.lang !== 'en') throw new TypeError('Invalid settings field: lang');
@@ -49,6 +57,8 @@ export function parseSettings(value: unknown): Settings {
     lang: raw.lang,
     mutedActions: raw.mutedActions as string[],
     freeRoam: raw.freeRoam as boolean,
+    autoQuiet: raw.autoQuiet as boolean,
+    systemReactions: raw.systemReactions as boolean,
   };
 }
 
@@ -67,12 +77,35 @@ export function parsePersistedStats(value: unknown): PersistedStats {
   if (!Number.isInteger(todayInteractions)) throw new TypeError('Invalid stats field: todayInteractions');
   // 旧文件的 affection / 没有 moodAt 都当升级：好感值整个玩法已经去掉，只补时间戳。
   const moodAt = typeof obj.moodAt === 'number' && Number.isFinite(obj.moodAt) ? obj.moodAt : Date.now();
+  // 2.7 才有的陪伴统计：老文件没有这几项，按 0 补，不能让升级报错清档。
+  const counter = (key: string): number => {
+    const item = obj[key];
+    if (typeof item !== 'number' || !Number.isFinite(item) || item < 0) return 0;
+    return Math.floor(item);
+  };
+  const firstSeenDate = typeof obj.firstSeenDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(obj.firstSeenDate) ? obj.firstSeenDate : lastInteractionDate;
+  const moodByDay: PersistedStats['moodByDay'] = {};
+  if (obj.moodByDay && typeof obj.moodByDay === 'object' && !Array.isArray(obj.moodByDay)) {
+    for (const [day, entry] of Object.entries(obj.moodByDay as Record<string, unknown>)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !entry || typeof entry !== 'object') continue;
+      const { sum, count } = entry as { sum?: unknown; count?: unknown };
+      if (typeof sum === 'number' && Number.isFinite(sum) && typeof count === 'number' && Number.isFinite(count) && count > 0) {
+        moodByDay[day] = { sum, count };
+      }
+    }
+  }
   return {
     mood: finite('mood', 0, 100),
     todayInteractions,
     totalCompanionMs: finite('totalCompanionMs', 0),
     lastInteractionDate,
     moodAt,
+    firstSeenDate,
+    taps: counter('taps'),
+    lifts: counter('lifts'),
+    eats: counter('eats'),
+    focusMaxMinutes: counter('focusMaxMinutes'),
+    moodByDay,
   };
 }
 
