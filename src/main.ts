@@ -1594,11 +1594,25 @@ app.on('before-quit', (event) => {
 app.on('render-process-gone', (_event, webContents, details) => {
   if (isQuitting || details.reason === 'clean-exit' || details.reason === 'killed') return;
   if (['crashed', 'oom', 'integrity-failure'].includes(details.reason)) {
+    // 桌宠渲染进程崩了只重建它自己：进程挂掉就整只退出，用户看到的是「软件自己关了」。
+    if (webContents === petWindow?.webContents && recoverPetRenderer()) return;
     void fatalExit('render-process-gone', new Error(details.reason), { webContentsId: webContents.id, exitCode: details.exitCode });
   } else {
     void logger?.write('warn', 'render-process-gone', { webContentsId: webContents.id, reason: details.reason, exitCode: details.exitCode });
   }
 });
+
+// 崩溃重建最多三分钟三次，防止素材坏了之后无限崩溃-重启打转。
+const petRecoveries: number[] = [];
+function recoverPetRenderer(): boolean {
+  const now = Date.now();
+  while (petRecoveries.length > 0 && now - petRecoveries[0]! > 3 * 60_000) petRecoveries.shift();
+  if (petRecoveries.length >= 3) return false;
+  petRecoveries.push(now);
+  void logger?.write('warn', 'pet-renderer-recovering', { attempt: petRecoveries.length });
+  if (petWindow && !petWindow.isDestroyed()) petWindow.webContents.reload();
+  return true;
+}
 
 process.on('uncaughtException', (error) => {
   void fatalExit('uncaught-exception', error, { stack: error.stack });

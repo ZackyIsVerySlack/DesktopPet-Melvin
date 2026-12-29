@@ -19,8 +19,8 @@
     "tools/dev-ports.mjs": "33c3f354450ee0b4454117a3eba544e0e89f351c2a3656aeffe4ab9c0a4f2275",
     "tools/doctor.mjs": "2f79b020df8f71522d735802c1095f104e6438fe7b2629ebb6fd99dcf2f0d565",
     "tools/inspect-assets.mjs": "2b70044609d3868913ec0db7ba69470078d843fcfa5e7b7a9cabfbbc9e67f5a5",
-    "package.json": "384d7f49f689a7cd9b66497946b83f318bbff83cc6c6c39e7b582132256f4eac",
-    "package-lock.json": "c129c9cb3bbf7842bbef7b14f5a09933aa346951d7880577ac30b335e05f40d7",
+    "package.json": "5fc23099d9f66e2399f2f7287f71afb98970130f6664e6bc82430c92d1ad37b8",
+    "package-lock.json": "97c452a45a28dd87f49f34fd71cd86d867ada98ce07c72774a8819349bab2853",
     "src/shared/contracts.ts": "deb4c5fadde544f9857551188325d3750aa1e3c2180c223cde610d25bbdee4b0",
     "tests/e2e/app.e2e.ts": "549b49b032dc04bec78267f5dd8e4d31fd73bd0b5d2ad424fa9bdb0f11789ff4",
     "tools/semantic-cutout.mjs": "4bec63f395adb94209e0d79f3f6f6fd7ad4050a77fffc3106ba56cbfb7177480",
@@ -29,7 +29,7 @@
     "tools/validate-asset-links.mjs": "b5b48dd1388b5b342a2320e1a9aaaff792802381f5d574c582c0e2bf3473e041",
     "tools/qa-ui.mjs": "5459f5cf8efe037c51a5c71bbba0fda953de63584a59bd887d0ed0243b4c3fd1",
     "tools/qa-experience.mjs": "7aa32b8f1232c3eed1f785e540572d1b3fb2ebaabed1dfdb1e32a40156fd23b1",
-    "src/main.ts": "553935b7861bc131735c1980a7901bf0b08e9bf84bc3ba536a31ffae944c26fb",
-    "src/renderer/pet/index.ts": "2b7775ac311ea7d8e430de6fcfaf49009dd27de6889936f371cdf664deb13a5c"
+    "src/main.ts": "361eba975ef2b4e2e7cc5eff2d44452d6c41653061b3b64e1ae804b51fec5f18",
+    "src/renderer/pet/index.ts": "2e7716af92abc3c671c3c4cdc62f1eb7a874d81e88a945e2522073f5d493625b"
   }
 }

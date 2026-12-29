@@ -76,8 +76,12 @@ function setState(stateId: string, durationMs?: number): boolean {
   if (frameUrl) sprite.src = frameUrl;
   // 主进程只知道它自己发的动作，点击和待机自选动作的时长得由这边报，不然它会在这时候发动「自己溜达」。
   window.petAPI?.runtime.state(stateId, Math.max(0, durationMs ?? 0));
+  lastPlayedStateId = stateId;
   return true;
 }
+
+// 刚演过的动作不再进抽签池，连戳两下才会是两段不同的动画。
+let lastPlayedStateId: string | undefined;
 
 // 模板脚本只能听见主进程发的活动，自己触发的动作要主动喊一声，配音才不会断。
 function announceState(stateId: string): void {
@@ -178,7 +182,7 @@ const TAP_ACTIONS: Array<{ id: string; durationMs: number; weight: number }> = [
   { id: 'taunt', durationMs: 4300, weight: 2 },
   { id: 'taunt2', durationMs: 6400, weight: 2 },
   { id: 'taunt3', durationMs: 3800, weight: 1 },
-  { id: 'taunt4', durationMs: 4800, weight: 1 },
+  { id: 'taunt4', durationMs: 7500, weight: 1 },
   { id: 'lift2', durationMs: 5300, weight: 1 },
   { id: 'showoff2', durationMs: 5400, weight: 1 },
 ].filter((action) => stateById.has(action.id));
@@ -219,7 +223,9 @@ function scheduleAmbient(): void {
       // 自主动作现在也出声：安静交给「专注中」「全屏」两把开关管，闲着的时候他本来就该自己唠两句。
       if (Date.now() - lastInteractedAt >= AMBIENT_QUIET_BEFORE_MS) {
         const pool = AMBIENT_ACTIONS.filter((action) => !isMuted(action.id));
-        const action = pool[Math.floor(Math.random() * pool.length)];
+        const fresh = pool.filter((action) => action.id !== lastPlayedStateId);
+        const candidates = fresh.length > 0 ? fresh : pool;
+        const action = candidates[Math.floor(Math.random() * candidates.length)];
         if (action && setState(action.id, action.durationMs)) announceState(action.id);
       }
     }
@@ -240,14 +246,17 @@ function scheduleIdleEvents(): void {
 
 function pickTapAction(): { id: string; durationMs: number } | undefined {
   const pool = TAP_ACTIONS.filter((action) => !isMuted(action.id));
-  const total = pool.reduce((sum, action) => sum + action.weight, 0);
+  // 只剩一个可用动作时允许重复，否则会直接没反应。
+  const fresh = pool.filter((action) => action.id !== lastPlayedStateId);
+  const candidates = fresh.length > 0 ? fresh : pool;
+  const total = candidates.reduce((sum, action) => sum + action.weight, 0);
   if (total <= 0) return undefined;
   let roll = Math.random() * total;
-  for (const action of pool) {
+  for (const action of candidates) {
     roll -= action.weight;
     if (roll <= 0) return action;
   }
-  return pool[pool.length - 1];
+  return candidates[candidates.length - 1];
 }
 
 // 点击事件
@@ -260,7 +269,7 @@ container.addEventListener('click', () => {
   lastInteractedAt = Date.now();
   const action = pickTapAction();
   // 动画没被允许（优先级/冷却）就别出声：这正是「连戳几下音画不同步」的来源。
-  if (action && setState(action.id, action.durationMs)) announceState(action.id);
+  if (action && setState(action.id, durationFor(action.id, action.durationMs))) announceState(action.id);
   // 心情由主进程记，实际涨了多少就显示多少；戳到封顶也要给反馈，否则看着像没反应。
   void window.petAPI?.runtime.interacted().then((gained) => {
     showMoodGain(gained);
@@ -286,7 +295,10 @@ function showMoodGain(amount: number): void {
 }
 
 // 拖拽
+const LIFT_HOLD_MS = 2000;
 let isDragging = false;
+let lifted = false;
+let holdTimer = 0;
 let pointerStart = { x: 0, y: 0 };
 let activePointerId: number | undefined;
 let dragUpdatePending = false;
@@ -298,6 +310,16 @@ container.addEventListener('pointerdown', (event) => {
   activePointerId = event.pointerId;
   pointerStart = { x: event.clientX, y: event.clientY };
   container.setPointerCapture(event.pointerId);
+  // 按住两秒才算「把人拎起来」：短按仍然只是戳一下，快速拖动也不会一碰就演悬空。
+  holdTimer = window.setTimeout(() => {
+    holdTimer = 0;
+    if (activePointerId === undefined || lifted) return;
+    lifted = true;
+    isDragging = true;
+    dragBegin = window.petAPI?.window.beginDrag() ?? Promise.resolve();
+    lastInteractedAt = Date.now();
+    setState('held', 120_000);
+  }, LIFT_HOLD_MS);
 });
 
 container.addEventListener('pointermove', (event) => {
@@ -305,9 +327,7 @@ container.addEventListener('pointermove', (event) => {
   if (!isDragging && exceedsDragThreshold(pointerStart, { x: event.clientX, y: event.clientY })) {
     isDragging = true;
     dragBegin = window.petAPI?.window.beginDrag() ?? Promise.resolve();
-    // 被拎起来就演「领口被提住、四肢垂着」的样子，不出声；松手由 finishPointer 收回待机。
     lastInteractedAt = Date.now();
-    setState('held', 120_000);
   }
   if (!isDragging) return;
   if (dragUpdatePending) return;
@@ -323,10 +343,15 @@ container.addEventListener('pointermove', (event) => {
 
 function finishPointer(event: PointerEvent): void {
   if (event.pointerId !== activePointerId) return;
+  if (holdTimer) {
+    clearTimeout(holdTimer);
+    holdTimer = 0;
+  }
   if (container.hasPointerCapture(event.pointerId)) container.releasePointerCapture(event.pointerId);
   activePointerId = undefined;
-  const dragged = isDragging;
+  const dragged = isDragging || lifted;
   isDragging = false;
+  lifted = false;
   dragUpdatePending = false;
   if (dragged) {
     suppressNextClick = true;
