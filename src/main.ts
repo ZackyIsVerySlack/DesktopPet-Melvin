@@ -286,19 +286,52 @@ type EdgeDock = { edge: 'left' | 'right' | 'top'; full: Rect; tucked: Rect; peek
 const EDGE_DOCK_TOUCH_PX = 28;
 const EDGE_TUCK_VISIBLE_PX = 16;
 const EDGE_PEEK_VISIBLE_RATIO = 0.55;
+// 一旦藏好，窗口本体在屏幕外一大截，任何再用「离边几像素」来重判都会判成没贴边。
+// 所以藏好的位置按「与已知 tucked 位置的距离」认，留 6px 给系统取整。
+const EDGE_RECT_TOLERANCE_PX = 6;
+// 鼠标贴着屏幕边走过（滚动条、侧栏、窗口边框都在那条线上）不算叫他：停够 260ms 才探头。
+const EDGE_HOVER_DWELL_MS = 260;
+// 离开后 500ms 才缩回去，快速划过去不会让他一出一收地抖。
+const EDGE_LEAVE_BEFORE_TUCK_MS = 500;
 let edgeDock: EdgeDock | undefined;
 let edgeDockEnabled = true;
 let edgeWatch: ReturnType<typeof setInterval> | undefined;
-let edgeInsideAt = 0;
+let edgeHoverSince = 0;
+let edgeLeaveAt = 0;
 // 自己 setBounds 也会触发 move，靠这个时间窗把手动的搬动和自己搬的区分开，否则会自激。
 let edgeSelfMoveUntil = 0;
 let edgeSyncTimer: ReturnType<typeof setTimeout> | undefined;
-function markSelfMove(): void { edgeSelfMoveUntil = Date.now() + 600; }
+function markSelfMove(ms = 600): void { edgeSelfMoveUntil = Date.now() + ms; }
+
+function samePoint(rect: Rect, bounds: Rect, tolerance = EDGE_RECT_TOLERANCE_PX): boolean {
+  return Math.abs(rect.x - bounds.x) <= tolerance && Math.abs(rect.y - bounds.y) <= tolerance;
+}
+
+function buildDock(edge: EdgeDock['edge'], full: Rect, size: number): EdgeDock {
+  const peekVisible = Math.round(size * EDGE_PEEK_VISIBLE_RATIO);
+  const tuck = size - EDGE_TUCK_VISIBLE_PX;
+  const peek = size - peekVisible;
+  if (edge === 'left') {
+    return { edge, full, tucked: { ...full, x: full.x - tuck }, peeked: { ...full, x: full.x - peek }, out: false };
+  }
+  if (edge === 'right') {
+    const right = full.x + size;
+    return { edge, full, tucked: { ...full, x: right - EDGE_TUCK_VISIBLE_PX }, peeked: { ...full, x: right - peekVisible }, out: false };
+  }
+  const bottom = full.y;
+  return { edge, full, tucked: { ...full, y: bottom - tuck }, peeked: { ...full, y: bottom - peek }, out: false };
+}
 
 function computeEdgeDock(): EdgeDock | undefined {
   if (!petWindow || petWindow.isDestroyed() || !edgeDockEnabled) return undefined;
   const bounds = petWindow.getBounds();
   const work = screen.getDisplayMatching(bounds).workArea;
+  const size = bounds.width;
+  // 已经在 dock 里：窗口只要还待在这三个位置之一，就按原样继续 dock。
+  // 少了这一条，任何一次「改尺寸 / 背包同步 / 系统自己挪一下」后的重判都会把 dock 丢掉，窗口留在屏幕外，过一会儿自由活动又把它跑回来。
+  if (edgeDock && (samePoint(edgeDock.full, bounds) || samePoint(edgeDock.tucked, bounds) || samePoint(edgeDock.peeked, bounds))) {
+    return edgeDock;
+  }
   const gaps: Array<[EdgeDock['edge'], number]> = [
     ['left', Math.abs(bounds.x - work.x)],
     ['right', Math.abs(work.x + work.width - (bounds.x + bounds.width))],
@@ -306,24 +339,10 @@ function computeEdgeDock(): EdgeDock | undefined {
   ];
   const hit = gaps.filter(([, gap]) => gap <= EDGE_DOCK_TOUCH_PX).sort((a, b) => a[1] - b[1])[0];
   if (!hit) return undefined;
-  const edge = hit[0];
-  const bounded = petWindow.getBounds();
-  const size = bounded.width;
-  const peekVisible = Math.round(size * EDGE_PEEK_VISIBLE_RATIO);
-  const tuck = size - EDGE_TUCK_VISIBLE_PX;
-  const peek = size - peekVisible;
   // full 先吸到边缘上：判进来的容差是 28px，不吸的话「躲起来」会留一条黑缝，看着像没贴住。
-  if (edge === 'left') {
-    const full = { ...bounded, x: work.x };
-    return { edge, full, tucked: { ...full, x: work.x - tuck }, peeked: { ...full, x: work.x - peek }, out: false };
-  }
-  if (edge === 'right') {
-    const right = work.x + work.width;
-    const full = { ...bounded, x: right - size };
-    return { edge, full, tucked: { ...full, x: right - EDGE_TUCK_VISIBLE_PX }, peeked: { ...full, x: right - peekVisible }, out: false };
-  }
-  const full = { ...bounded, y: work.y };
-  return { edge, full, tucked: { ...full, y: work.y - tuck }, peeked: { ...full, y: work.y - peekVisible }, out: false };
+  if (hit[0] === 'left') return buildDock('left', { ...bounds, x: work.x }, size);
+  if (hit[0] === 'right') return buildDock('right', { ...bounds, x: work.x + work.width - size }, size);
+  return buildDock('top', { ...bounds, y: work.y }, size);
 }
 
 let edgeAnim: ReturnType<typeof setInterval> | undefined;
@@ -360,34 +379,61 @@ function animateBounds(target: Rect, durationMs: number): void {
 function peekFromEdge(): void {
   if (!edgeDock || !petWindow || petWindow.isDestroyed() || edgeDock.out) return;
   edgeDock.out = true;
-  edgeInsideAt = Date.now();
+  edgeHoverSince = 0;
+  edgeLeaveAt = 0;
   // 先出声再挪窗口：模板那边收到 edge-peek 会同时放「叫我做莫？」和弹跳动画。
   sendActivity({ kind: 'edge-peek', stateId: 'peek', durationMs: 2600 });
   animateBounds(edgeDock.peeked, 320);
-  void logger?.write('info', 'edge-peek', { edge: edgeDock.edge, bounds: edgeDock.peeked });
+  void logger?.write('info', 'edge-peek', { edge: edgeDock.edge, bounds: edgeDock.peeked, cursor: screen.getCursorScreenPoint() });
 }
 
 function tuckToEdge(): void {
   if (!edgeDock || !petWindow || petWindow.isDestroyed() || !edgeDock.out) return;
   edgeDock.out = false;
+  edgeHoverSince = 0;
+  edgeLeaveAt = 0;
   // 躲回去时先喊一句「饿 liǎo，我去 Tapao Mac」，再慢慢滑出去，别一帧消失。
   sendActivity({ kind: 'edge-dock', durationMs: 700 });
   animateBounds(edgeDock.tucked, 420);
   void logger?.write('info', 'edge-tuck', { edge: edgeDock.edge, bounds: edgeDock.tucked });
 }
 
+// 鼠标要落在「露在外面的那条」上才算叫他。窗口藏起来后本体大半在屏幕外，
+// 拿整块 bounds 判命中会把贴边的滚动条、侧栏也算成「鼠标在桌宠身上」，于是他一天到晚自己弹出来。
+function hoverEdgeSliver(): boolean {
+  if (!edgeDock || !petWindow || petWindow.isDestroyed()) return false;
+  const bounds = petWindow.getBounds();
+  const work = screen.getDisplayMatching(bounds).workArea;
+  const cursor = screen.getCursorScreenPoint();
+  const withinY = cursor.y >= bounds.y && cursor.y <= bounds.y + bounds.height;
+  const withinX = cursor.x >= bounds.x && cursor.x <= bounds.x + bounds.width;
+  if (edgeDock.edge === 'left') return withinY && cursor.x >= work.x - 1 && cursor.x <= work.x + EDGE_TUCK_VISIBLE_PX;
+  if (edgeDock.edge === 'right') {
+    const right = work.x + work.width;
+    return withinY && cursor.x >= right - EDGE_TUCK_VISIBLE_PX && cursor.x <= right + 1;
+  }
+  return withinX && cursor.y >= work.y - 1 && cursor.y <= work.y + EDGE_TUCK_VISIBLE_PX;
+}
+
 function watchEdgeDock(): void {
   if (edgeWatch) return;
   edgeWatch = setInterval(() => {
     if (!edgeDock || !petWindow || petWindow.isDestroyed()) return;
-    const cursor = screen.getCursorScreenPoint();
     const bounds = petWindow.getBounds();
-    const inside = cursor.x >= bounds.x && cursor.x <= bounds.x + bounds.width
-      && cursor.y >= bounds.y && cursor.y <= bounds.y + bounds.height;
-    if (inside) edgeInsideAt = Date.now();
-    if (!edgeDock.out && inside) peekFromEdge();
-    else if (edgeDock.out && Date.now() - edgeInsideAt > 900) tuckToEdge();
-  }, 150);
+    // 滑动动画没停到位就判，贴边过程本身会被当成「鼠标已经在上面」，一放上去就自己弹出来。
+    const settled = samePoint(edgeDock.out ? edgeDock.peeked : edgeDock.tucked, bounds);
+    if (!settled) return;
+    if (hoverEdgeSliver()) {
+      if (!edgeHoverSince) edgeHoverSince = Date.now();
+      edgeLeaveAt = 0;
+      if (!edgeDock.out && Date.now() - edgeHoverSince >= EDGE_HOVER_DWELL_MS) peekFromEdge();
+      return;
+    }
+    edgeHoverSince = 0;
+    if (!edgeDock.out) return;
+    if (!edgeLeaveAt) edgeLeaveAt = Date.now();
+    if (Date.now() - edgeLeaveAt >= EDGE_LEAVE_BEFORE_TUCK_MS) tuckToEdge();
+  }, 120);
 }
 
 /**
@@ -396,17 +442,23 @@ function watchEdgeDock(): void {
  */
 function syncEdgeDock(announce = false): void {
   if (!petWindow || petWindow.isDestroyed()) return;
+  const before = petWindow.getBounds();
   const next = computeEdgeDock();
   edgeDock = next;
   if (!next) return;
-  // 先吸到边缘（full）再滑出去：这样躲起来的过程是一段可见的位移，不像瞬间跳到屏幕外。
-  if (petWindow.getBounds().x !== next.full.x || petWindow.getBounds().y !== next.full.y) {
+  // 已经待在 full/tucked/peeked 三个位置之一就别再吸一次 full 了：
+  // 以前每次重判都先把窗口拽回屏幕内再缩回去，改个尺寸或同步一次设置他就弹出来一下，看着像「隐藏时灵时不灵」。
+  const known = samePoint(next.full, before) || samePoint(next.tucked, before) || samePoint(next.peeked, before);
+  const edge = next.edge;
+  if (!known) {
+    // 先吸到边缘（full）再滑出去：这样躲起来的过程是一段可见的位移，不像瞬间跳到屏幕外。
     markSelfMove();
     petWindow.setBounds(next.full, false);
+    if (announce) sendActivity({ kind: 'edge-dock', durationMs: 700 });
   }
-  if (announce) sendActivity({ kind: 'edge-dock', durationMs: 700 });
-  animateBounds(next.tucked, 420);
-  void logger?.write('info', 'edge-dock', { edge: next.edge, tucked: next.tucked, peeked: next.peeked });
+  markSelfMove();
+  animateBounds(next.out ? next.peeked : next.tucked, 420);
+  void logger?.write('info', 'edge-dock', { edge, tucked: next.tucked, peeked: next.peeked });
   watchEdgeDock();
 }
 
@@ -467,6 +519,8 @@ function stopRoam(reason: string): void {
   if (reason !== 'done') sendActivity({ kind: 'roam-stop', stateId: 'idle' });
   void logger?.write('info', 'roam-stop', { reason });
   // 自己走到边上不贴边隐藏：躲进去就再也不会自己走出来了，停在边上等着掉头更像个宠物。
+  // 收尾那几帧 setBounds 的 move 会在 450ms 后才被判定，这里护住 900ms，别让「跑到边上」被当成「用户把它放到边上」。
+  markSelfMove(900);
   scheduleRoam();
 }
 
@@ -474,8 +528,8 @@ function stopRoam(reason: string): void {
 function startRoam(): void {
   if (!settings.freeRoam || !petWindow || petWindow.isDestroyed() || !petWindow.isVisible()) return;
   if (dragSession || edgeAnim) return scheduleRoam();
-  // 贴在屏幕边缩着也得能出来：不先解除贴边，冷启动落右下角之后他就永远跑不了。
-  if (edgeDock) releaseEdgeDock();
+  // 已经躲进屏幕边就别自己跑出来了：躲起来是他「睡了」的意思，只有人把鼠标凑过去才探头出来。
+  if (edgeDock) return scheduleRoam(60_000);
   if (Date.now() < petBusyUntil || Date.now() - lastInteractedAt < ROAM_QUIET_BEFORE_MS) return scheduleRoam(30_000);
   const bounds = petWindow.getBounds();
   const display = screen.getDisplayMatching(bounds);
@@ -559,9 +613,8 @@ function createWindows(): void {
       if (!petWindow || petWindow.isDestroyed() || dragSession || Date.now() < edgeSelfMoveUntil) return;
       const bounds = petWindow.getBounds();
       if (edgeDock) {
-        // 自己摆的 tucked/peeked 也算一次 move，认出来就放过；认不出来说明是用户把它挪走了。
-        const same = (rect: Rect): boolean => rect.x === bounds.x && rect.y === bounds.y;
-        if (same(edgeDock.tucked) || same(edgeDock.peeked)) return;
+        // 自己摆的 full/tucked/peeked 也算一次 move，认出来就放过；认不出来说明是用户把它挪走了。
+        if (samePoint(edgeDock.full, bounds) || samePoint(edgeDock.tucked, bounds) || samePoint(edgeDock.peeked, bounds)) return;
         void logger?.write('info', 'edge-undock', { bounds });
         edgeDock = undefined;
         // 被挪走之后可能又贴在另一条边上，再判一次，否则会卡在「整只贴在边缘却不隐藏」。
@@ -1049,7 +1102,9 @@ function registerIpc(): void {
     if (settings.edgeSnap) {
       const point = screen.getCursorScreenPoint();
       const workArea = screen.getDisplayNearestPoint(point).workArea;
-      petWindow.setBounds(snapBounds(petWindow.getBounds(), workArea), true);
+      // 不能带动画：animate=true 时 setBounds 立刻返回、窗口还在路上，紧随其后的判边读到的是半路坐标，
+      // 「丢到边上却没缩回去」多半就是这一步丢了。
+      petWindow.setBounds(snapBounds(petWindow.getBounds(), workArea), false);
       const state = stateForTrigger('window:edge-snap');
       sendActivity({ kind: 'edge-snap', stateId: state?.id, durationMs: 900 });
     }
@@ -1081,6 +1136,8 @@ function registerIpc(): void {
     applyMoodDecay();
     const gained = bumpMood(MOOD_TAP_GAIN);
     stats.todayInteractions += 1;
+    // 戳贴在屏幕边上的他等于「叫他出来」：不解除贴边就只会在屏幕外演动画。
+    if (edgeDock) releaseEdgeDock();
     markInteracted();
     await persistStats();
     broadcastStats();

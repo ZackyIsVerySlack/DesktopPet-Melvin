@@ -71,12 +71,6 @@
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
-      "file": "src/main.ts",
-      "after": "d6a13f4821412fe63688d94cafd0a33cc9fcd262e88875f5173d14eae62af7f3",
-      "reason": "applyPetSettings 用 setSize(size, size, true)：透明无边框不可缩放窗口只能变大不能变小（实测 264→176 不动），桌宠大小切不回去，改为 setBounds 并以脚底为锚点；另加贴边自动隐藏/鼠标扫过探头（屏幕外轮询光标）与从托盘唤回时先解除贴边；改名「Melvin修炼手册」后加 userData 迁移，把旧目录的 settings/stats 搬过来，避免老用户升级清零。2.5.1：小屋是开机预加载、之后只 show/hide，脚注只在 boot 取一次 stats，戳桌宠加的心情永远进不去，dashboardWindow 的 show 事件补一次 broadcastStats。2.5.2：冷启动落右下角会自动贴边缩起来，startRoam 见到 edgeDock 就 return，导致开机后再也不朝鼠标跑；改为先 releaseEdgeDock 再计算路线。",
-      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
-    },
-    {
       "file": "src/renderer/pet/index.ts",
       "before": "1b387691a7484bc786a0d90ae2d7d3e4455427592148109223e611e2c4604d21",
       "after": "ad4dc0d5773980b37141e15732663012a961c870edbbd441b83174b26ec870ac",
@@ -92,16 +86,23 @@
     },
     {
       "file": "package.json",
-      "before": "6b3edf6e373bdf00fee5885d228a2facafc8f3f84be14dbfe948d8ae57205dc9",
-      "after": "70251834f81e8606ec7c30b07352d286f97e1fa9b66d9310ab2604f0bf99c3d3",
+      "before": "70251834f81e8606ec7c30b07352d286f97e1fa9b66d9310ab2604f0bf99c3d3",
+      "after": "33460e3ec1c73114856c9e03a24df39029fb304075b53aa7ae1ce6479d21bdba",
       "reason": "版本号随功能性更新推进（如 1.1.0 贴边/无文字/俚语配音；1.2.0 改名 Melvin修炼手册；2.0.0 换平滑卡通 768 帧、九态动作、自己走动；2.1.0 拆三项特训与能力值、跑步改左右两套帧、戳一下随机跳舞嘲讽；2.2.0 重画全部 18 个动作帧、每动作一句专属配音、闪亮登场/面壁隐居显隐、整点报钟点、中英切换覆盖全软件），需要新版本号才能让 Squirrel 干净地装成 app-<ver>，不必清缓存覆盖安装。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     },
     {
       "file": "package-lock.json",
-      "before": "a69703168f62b9a99f5743551a652a43684e27c6e373ff45bbf8f34eeaa12cc9",
-      "after": "5118935fd15edc68c40a7c6b1321eeab7bb88972da8061c2f15afcd29c185929",
+      "before": "5118935fd15edc68c40a7c6b1321eeab7bb88972da8061c2f15afcd29c185929",
+      "after": "d1513bfd2859a5697d9d4035a554497c8cb90eae63007ecdb95027cfc9813317",
       "reason": "与 package.json 的版本号同步。",
+      "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
+    },
+    {
+      "file": "src/main.ts",
+      "before": "ab38509525a3732afe5c11f2ded835cf54ef497b069522c4ece15192f9ce33db",
+      "after": "62b105cf1057520fb5a335984e166da1837ff824e0264e1f277344f765d15b0b",
+      "reason": "applyPetSettings 用 setSize(size, size, true)：透明无边框不可缩放窗口只能变大不能变小（实测 264→176 不动），桌宠大小切不回去，改为 setBounds 并以脚底为锚点；另加贴边自动隐藏/鼠标扫过探头（屏幕外轮询光标）与从托盘唤回时先解除贴边；改名「Melvin修炼手册」后加 userData 迁移，把旧目录的 settings/stats 搬过来，避免老用户升级清零。2.5.1：小屋是开机预加载、之后只 show/hide，脚注只在 boot 取一次 stats，戳桌宠加的心情永远进不去，dashboardWindow 的 show 事件补一次 broadcastStats。2.5.2：冷启动落右下角会自动贴边缩起来，startRoam 见到 edgeDock 就 return，导致开机后再也不朝鼠标跑；改为先 releaseEdgeDock 再计算路线。",
       "verification": "npm run check 全绿；相关复现脚本见 work/（size、click-pool、edge-anim、audio）；安装包实测 --silent 安装后 exe 与快捷方式可用。"
     }
   ],
