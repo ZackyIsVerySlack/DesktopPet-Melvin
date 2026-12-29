@@ -314,6 +314,11 @@ async function boot(): Promise<void> {
     petVisible = visible;
     renderPetVisible();
   });
+  // 脚注只在 boot 时取过一次，戳桌宠加的心情到不了这里：跟主进程广播走。
+  window.petAPI?.events.onStats((next) => {
+    stats = next;
+    renderFoot();
+  });
   // 设置里存的语言是权威值：换机器、清 localStorage 之后界面和菜单都还跟着它。
   if (settings && settings.lang !== getLang()) setLang(settings.lang);
   await refreshStats();
@@ -321,7 +326,9 @@ async function boot(): Promise<void> {
   // 开场招呼挪到第一次真正露脸时再喊，免得隐藏窗口抢在自我介绍前面出声。
   let greeted = false;
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !greeted) {
+    if (document.hidden) return;
+    void refreshStats();
+    if (!greeted) {
       greeted = true;
       playVoice('greet');
     }

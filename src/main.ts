@@ -619,6 +619,8 @@ function createWindows(): void {
   dashboardWindow.on('close', (event) => {
     if (!isQuitting) { event.preventDefault(); dashboardWindow?.hide(); }
   });
+  // 小屋是开机预加载、之后只 show/hide 的：不推一次，脚注会一直停在开机那一刻的数值。
+  dashboardWindow.on('show', () => broadcastStats());
 }
 
 function publicStats(): PetStats {
