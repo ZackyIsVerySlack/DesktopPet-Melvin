@@ -85,4 +85,10 @@ export class PetStateMachine {
   currentStateId(): string {
     return this.active.state.id;
   }
+
+  // 用户松手时用：被拖着求饶那段没有「自然播完」的时刻，得由外部强制回到待机。
+  reset(now = 0): void {
+    this.completedAt.delete(this.idleState.id);
+    this.active = this.makeActive(this.idleState, now);
+  }
 }

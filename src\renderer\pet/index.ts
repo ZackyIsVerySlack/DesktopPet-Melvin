@@ -84,6 +84,16 @@ function announceState(stateId: string): void {
   window.dispatchEvent(new CustomEvent('melvin:activity', { detail: { stateId, kind: 'ambient' } }));
 }
 
+// 拖着求饶没有「播完」的时机：松手时强制回待机，并把占用时长归零，否则主进程会以为他还在忙。
+function resetToIdle(): void {
+  stateMachine.reset(performance.now());
+  container.dataset.state = 'idle';
+  const idleFrame = stateById.get('idle')?.frames[0];
+  const frameUrl = idleFrame ? assetMap.get(idleFrame) : undefined;
+  if (frameUrl) sprite.src = frameUrl;
+  window.petAPI?.runtime.state('idle', 0);
+}
+
 // 动画循环：用定时器而不是 requestAnimationFrame，透明置顶窗口被判定遮挡时 rAF 会掉到 1fps，
 // 走路时就只剩窗口在动、腿不迈。30fps 对 90-200ms 的帧间隔足够。
 function animate(): void {
@@ -284,6 +294,9 @@ container.addEventListener('pointermove', (event) => {
   if (!isDragging && exceedsDragThreshold(pointerStart, { x: event.clientX, y: event.clientY })) {
     isDragging = true;
     dragBegin = window.petAPI?.window.beginDrag() ?? Promise.resolve();
+    // 被拖起来就求饶：时长先给足，松手时由 finishPointer 强制收回待机。
+    lastInteractedAt = Date.now();
+    if (setState('beg', 120_000)) announceState('beg');
   }
   if (!isDragging) return;
   if (dragUpdatePending) return;
@@ -309,6 +322,7 @@ function finishPointer(event: PointerEvent): void {
     void (dragBegin ?? Promise.resolve())
       .then(() => window.petAPI?.window.endDrag())
       .catch(() => {});
+    resetToIdle();
   }
   dragBegin = undefined;
 }
